@@ -1,1 +1,168 @@
 @import "tailwindcss";
+
+/* Eliminate tap delay on buttons and links for instant click response */
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Top instant-navigation progress bar */
+#bpg-top-nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 100000;
+  pointer-events: none;
+  background: linear-gradient(90deg, #2563eb 0%, #4f46e5 50%, #ef4444 100%);
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.75);
+  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+  opacity: 0;
+}
+
+#bpg-top-nav-bar.active {
+  width: 85%;
+  opacity: 1;
+}
+
+/* Custom Stylish Precision Cursor (Desktop fine-pointer devices only) */
+@media (hover: hover) and (pointer: fine) {
+  body.bpg-cursor-enabled,
+  body.bpg-cursor-enabled * {
+    cursor: none !important;
+  }
+
+  body.bpg-cursor-enabled input[type="text"],
+  body.bpg-cursor-enabled input[type="email"],
+  body.bpg-cursor-enabled input[type="search"],
+  body.bpg-cursor-enabled input[type="tel"],
+  body.bpg-cursor-enabled input[type="url"],
+  body.bpg-cursor-enabled input[type="password"],
+  body.bpg-cursor-enabled input[type="number"],
+  body.bpg-cursor-enabled textarea,
+  body.bpg-cursor-enabled [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  body.bpg-cursor-enabled select {
+    cursor: pointer !important;
+  }
+}
+
+.bpg-cursor-pointer,
+.bpg-cursor-ring {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 120ms ease;
+}
+
+.bpg-cursor-arrow {
+  position: absolute;
+  top: -2px;
+  left: -3px;
+  filter: drop-shadow(0 3px 8px rgba(37, 99, 235, 0.35));
+  transform-origin: 3px 2px;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
+}
+
+.bpg-cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #2563eb 0%, #ef4444 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.65);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
+}
+
+.bpg-cursor-pointer[data-state="interactive"] .bpg-cursor-arrow {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.bpg-cursor-pointer[data-state="interactive"] .bpg-cursor-dot {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.bpg-cursor-pointer[data-state="pressed"] .bpg-cursor-arrow {
+  transform: scale(0.84);
+}
+
+.bpg-cursor-pointer[data-state="pressed"] .bpg-cursor-dot {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(0.82);
+}
+
+.bpg-cursor-ring-inner {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) scale(1);
+  border: 1.5px solid rgba(59, 130, 246, 0.45);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(239, 68, 68, 0.04) 70%, transparent 100%);
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.18);
+  transition:
+    width 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms ease,
+    background 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.bpg-cursor-ring[data-state="interactive"] .bpg-cursor-ring-inner {
+  width: 44px;
+  height: 44px;
+  border-color: rgba(37, 99, 235, 0.85);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.16) 0%, rgba(99, 102, 241, 0.08) 65%, transparent 100%);
+  box-shadow: 0 0 24px rgba(37, 99, 235, 0.32), inset 0 0 10px rgba(255, 255, 255, 0.35);
+}
+
+.bpg-cursor-ring[data-state="pressed"] .bpg-cursor-ring-inner {
+  transform: translate(-50%, -50%) scale(0.76);
+  border-color: rgba(239, 68, 68, 0.9);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.38);
+}
+
+.bpg-cursor-ripple {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 2px solid rgba(59, 130, 246, 0.75);
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: bpgCursorRipple 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+.bpg-cursor-ripple-interactive {
+  border-color: rgba(239, 68, 68, 0.85);
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.45);
+}
+
+@keyframes bpgCursorRipple {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.4);
+  }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .bpg-cursor-pointer,
+  .bpg-cursor-ring,
+  .bpg-cursor-layer {
+    display: none !important;
+  }
+}

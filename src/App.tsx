@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ServicesSection } from './components/ServicesSection';
@@ -10,39 +10,42 @@ import { GuidesSection } from './components/GuidesSection';
 import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { OrderModal } from './components/OrderModal';
-import { CartDrawer } from './components/CartDrawer';
-import { AccountCheckerModal } from './components/AccountCheckerModal';
-import { OrderTrackingModal } from './components/OrderTrackingModal';
 import { LiveSupportWidget } from './components/LiveSupportWidget';
 import { FloatingSocialButtons } from './components/FloatingSocialButtons';
-import { PageLoader } from './components/PageLoader';
+import { CustomCursor } from './components/CustomCursor';
 
-// Standalone dedicated pages
-import { ServicesCatalogPage } from './components/pages/ServicesCatalogPage';
-import { ServiceDetailPage } from './components/pages/ServiceDetailPage';
-import { PricingPage } from './components/pages/PricingPage';
-import { AboutUsPage } from './components/pages/AboutUsPage';
-import { BlogPage } from './components/pages/BlogPage';
-import { FaqPage } from './components/pages/FaqPage';
-import { ContactPage } from './components/pages/ContactPage';
-import { PrivacyPolicyPage } from './components/pages/PrivacyPolicyPage';
-import { TermsOfServicePage } from './components/pages/TermsOfServicePage';
-import { WarrantyGuidelinesPage } from './components/pages/WarrantyGuidelinesPage';
-import { SitemapPage } from './components/pages/SitemapPage';
-import { NotFoundPage } from './components/pages/NotFoundPage';
-import { InstantIndexingPage } from './components/pages/InstantIndexingPage';
-import { SmtpCategoryPage } from './components/pages/SmtpCategoryPage';
-import { ReviewCategoryPage } from './components/pages/ReviewCategoryPage';
-import { SeoAnalyticsModal } from './components/SeoAnalyticsModal';
+// Lazy-loaded heavy modals (loaded on demand so initial page render is instant)
+const OrderModal = lazy(() => import('./components/OrderModal').then((m) => ({ default: m.OrderModal })));
+const CartDrawer = lazy(() => import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer })));
+const AccountCheckerModal = lazy(() => import('./components/AccountCheckerModal').then((m) => ({ default: m.AccountCheckerModal })));
+const OrderTrackingModal = lazy(() => import('./components/OrderTrackingModal').then((m) => ({ default: m.OrderTrackingModal })));
+const SeoAnalyticsModal = lazy(() => import('./components/SeoAnalyticsModal').then((m) => ({ default: m.SeoAnalyticsModal })));
+
+// Lazy-loaded standalone pages (code-split per route for instant page loads)
+const ServicesCatalogPage = lazy(() => import('./components/pages/ServicesCatalogPage').then((m) => ({ default: m.ServicesCatalogPage })));
+const ServiceDetailPage = lazy(() => import('./components/pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage })));
+const PricingPage = lazy(() => import('./components/pages/PricingPage').then((m) => ({ default: m.PricingPage })));
+const AboutUsPage = lazy(() => import('./components/pages/AboutUsPage').then((m) => ({ default: m.AboutUsPage })));
+const BlogPage = lazy(() => import('./components/pages/BlogPage').then((m) => ({ default: m.BlogPage })));
+const FaqPage = lazy(() => import('./components/pages/FaqPage').then((m) => ({ default: m.FaqPage })));
+const ContactPage = lazy(() => import('./components/pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const PrivacyPolicyPage = lazy(() => import('./components/pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
+const TermsOfServicePage = lazy(() => import('./components/pages/TermsOfServicePage').then((m) => ({ default: m.TermsOfServicePage })));
+const WarrantyGuidelinesPage = lazy(() => import('./components/pages/WarrantyGuidelinesPage').then((m) => ({ default: m.WarrantyGuidelinesPage })));
+const SitemapPage = lazy(() => import('./components/pages/SitemapPage').then((m) => ({ default: m.SitemapPage })));
+const NotFoundPage = lazy(() => import('./components/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const InstantIndexingPage = lazy(() => import('./components/pages/InstantIndexingPage').then((m) => ({ default: m.InstantIndexingPage })));
+const SmtpCategoryPage = lazy(() => import('./components/pages/SmtpCategoryPage').then((m) => ({ default: m.SmtpCategoryPage })));
+const ReviewCategoryPage = lazy(() => import('./components/pages/ReviewCategoryPage').then((m) => ({ default: m.ReviewCategoryPage })));
+
 import { initGoogleAnalytics, trackPageView, trackAddToCart, trackRemoveFromCart, trackPurchase } from './utils/analytics';
 
-import { ServiceProduct, CartItem, OrderDetails } from './types';
+import { ServiceProduct, CartItem } from './types';
 import { servicesData, detailedServicesData, getServiceById } from './data/servicesData';
 import { blogGuides } from './data/blogData';
 import { calculateProductPricing, sanitizeCart } from './utils/pricing';
 import { isSmtpProduct, isReviewProduct, getServiceIdFromSlugOrId, getServiceSlug, getProductPath, getProductFullUrl, getProductSeoTitle } from './utils/urlHelpers';
-import { navigateWithFullReload } from './utils/navigation';
+import { navigateWithFullReload, initInstantLinkPrefetch } from './utils/navigation';
 import { Check, ShoppingBag } from 'lucide-react';
 
 export type AppView = 
@@ -316,14 +319,10 @@ export default function App() {
   const [isTrackingModalOpen, setIsTrackingModalOpen] = useState(false);
   const [isSeoAnalyticsOpen, setIsSeoAnalyticsOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [isPageLoading, setIsPageLoading] = useState(true);
 
-  // Smooth page loading transition on reload / mount
+  // Prefetch internal links on hover/touch for near-instant full-page opens
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsPageLoading(false);
-    }, 850);
-    return () => clearTimeout(timer);
+    return initInstantLinkPrefetch();
   }, []);
 
   // SEO & Dynamic Metadata Engine (Title, Meta Description, Canonical, OG Tags & Robots)
@@ -696,13 +695,30 @@ export default function App() {
     }
   }, [currentView, selectedServiceId]);
 
-  // Initialize GA on application mount
+  // Defer non-critical GA initialization to idle time so initial render is unblocked
   useEffect(() => {
-    try {
-      initGoogleAnalytics();
-    } catch {
-      // ignore
+    if (typeof window === 'undefined') return;
+    const runInit = () => {
+      try {
+        initGoogleAnalytics();
+      } catch {
+        // ignore
+      }
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(runInit);
+      return () => {
+        if (typeof win.cancelIdleCallback === 'function') {
+          win.cancelIdleCallback(idleId);
+        }
+      };
     }
+    const timer = window.setTimeout(runInit, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Clean URL and View Synchronization with standard pathnames (/contact, /blog, /services, /services/:id, etc.)
@@ -1302,11 +1318,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans antialiased selection:bg-blue-600 selection:text-white">
       
-      {/* Full Page Reload & Mount Brand Logo Loader */}
-      <PageLoader 
-        isLoading={isPageLoading} 
-        onFinish={() => setIsPageLoading(false)} 
-      />
+      {/* Stylish Zero-Lag Desktop Custom Cursor */}
+      <CustomCursor />
 
       {/* Sticky Top Header */}
       <Header
@@ -1325,6 +1338,7 @@ export default function App() {
 
       {/* Dynamic Page Router */}
       <main>
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
         {currentView === 'services-catalog' && (
           <ServicesCatalogPage
             onSelectServicePage={(id) => navigateToPage('service-detail', id)}
@@ -1502,6 +1516,7 @@ export default function App() {
             <ContactSection />
           </>
         )}
+        </Suspense>
       </main>
 
       {/* Footer */}
@@ -1515,79 +1530,87 @@ export default function App() {
         }}
       />
 
-      {/* Slide-out Cart Drawer */}
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        cart={cart}
-        onUpdateQuantity={handleUpdateCartQuantity}
-        onRemoveItem={handleRemoveCartItem}
-        onClearCart={handleClearCart}
-        onProceedToCheckout={(discountPercent, couponCode) => {
-          setIsCartOpen(false);
-          setIsCartCheckout(true);
-          setCartDiscountPercent(discountPercent || 0);
-          setCartCouponCode(couponCode || '');
-          setIsOrderModalOpen(true);
-        }}
-      />
+      {/* Lazy-Loaded Modals (mounted only when opened for maximum page speed) */}
+      <Suspense fallback={null}>
+        {isCartOpen && (
+          <CartDrawer
+            isOpen={isCartOpen}
+            onClose={() => setIsCartOpen(false)}
+            cart={cart}
+            onUpdateQuantity={handleUpdateCartQuantity}
+            onRemoveItem={handleRemoveCartItem}
+            onClearCart={handleClearCart}
+            onProceedToCheckout={(discountPercent, couponCode) => {
+              setIsCartOpen(false);
+              setIsCartCheckout(true);
+              setCartDiscountPercent(discountPercent || 0);
+              setCartCouponCode(couponCode || '');
+              setIsOrderModalOpen(true);
+            }}
+          />
+        )}
 
-      {/* Order & Checkout Modal */}
-      <OrderModal
-        isOpen={isOrderModalOpen}
-        onClose={() => {
-          setIsOrderModalOpen(false);
-          setIsCartCheckout(false);
-        }}
-        initialProduct={orderModalProduct}
-        initialQuantity={orderModalQuantity}
-        initialPackageId={orderModalPackageId}
-        cartItems={cart.length > 0 ? cart : []}
-        isCartCheckout={isCartCheckout}
-        cartDiscountPercent={cartDiscountPercent}
-        cartCouponCode={cartCouponCode}
-        onUpdateCartQuantity={handleUpdateCartQuantity}
-        onRemoveCartItem={handleRemoveCartItem}
-        onOrderSuccess={(order) => {
-          setCart([]);
-          setIsCartCheckout(false);
-          try {
-            localStorage.setItem('buypvagmail_last_order', JSON.stringify(order));
-            // GA4 Enhanced E-commerce track conversion
-            trackPurchase(
-              order.orderId || 'ORD-NEW', 
-              order.items || [{ id: order.productId, name: order.productName, price: order.unitPrice, quantity: order.quantity }], 
-              order.totalAmount || 0, 
-              order.paymentMethod || 'Cryptocurrency'
-            );
-          } catch (e) {
-            // ignore
-          }
-        }}
-      />
+        {isOrderModalOpen && (
+          <OrderModal
+            isOpen={isOrderModalOpen}
+            onClose={() => {
+              setIsOrderModalOpen(false);
+              setIsCartCheckout(false);
+            }}
+            initialProduct={orderModalProduct}
+            initialQuantity={orderModalQuantity}
+            initialPackageId={orderModalPackageId}
+            cartItems={cart.length > 0 ? cart : []}
+            isCartCheckout={isCartCheckout}
+            cartDiscountPercent={cartDiscountPercent}
+            cartCouponCode={cartCouponCode}
+            onUpdateCartQuantity={handleUpdateCartQuantity}
+            onRemoveCartItem={handleRemoveCartItem}
+            onOrderSuccess={(order) => {
+              setCart([]);
+              setIsCartCheckout(false);
+              try {
+                localStorage.setItem('buypvagmail_last_order', JSON.stringify(order));
+                // GA4 Enhanced E-commerce track conversion
+                trackPurchase(
+                  order.orderId || 'ORD-NEW', 
+                  order.items || [{ id: order.productId, name: order.productName, price: order.unitPrice, quantity: order.quantity }], 
+                  order.totalAmount || 0, 
+                  order.paymentMethod || 'Cryptocurrency'
+                );
+              } catch (e) {
+                // ignore
+              }
+            }}
+          />
+        )}
 
-      {/* Order Tracking & Delivery Progress Modal */}
-      <OrderTrackingModal
-        isOpen={isTrackingModalOpen}
-        onClose={() => setIsTrackingModalOpen(false)}
-        onOpenChecker={() => {
-          setIsTrackingModalOpen(false);
-          setIsCheckerModalOpen(true);
-        }}
-      />
+        {isTrackingModalOpen && (
+          <OrderTrackingModal
+            isOpen={isTrackingModalOpen}
+            onClose={() => setIsTrackingModalOpen(false)}
+            onOpenChecker={() => {
+              setIsTrackingModalOpen(false);
+              setIsCheckerModalOpen(true);
+            }}
+          />
+        )}
 
-      {/* Account Syntax & 2FA Validator Modal */}
-      <AccountCheckerModal
-        isOpen={isCheckerModalOpen}
-        onClose={() => setIsCheckerModalOpen(false)}
-      />
+        {isCheckerModalOpen && (
+          <AccountCheckerModal
+            isOpen={isCheckerModalOpen}
+            onClose={() => setIsCheckerModalOpen(false)}
+          />
+        )}
 
-      {/* Google Analytics 4 & Rank Math SEO Telemetry Hub Modal */}
-      <SeoAnalyticsModal
-        isOpen={isSeoAnalyticsOpen}
-        onClose={() => setIsSeoAnalyticsOpen(false)}
-        onNavigateToPage={(page) => navigateToPage(page)}
-      />
+        {isSeoAnalyticsOpen && (
+          <SeoAnalyticsModal
+            isOpen={isSeoAnalyticsOpen}
+            onClose={() => setIsSeoAnalyticsOpen(false)}
+            onNavigateToPage={(page) => navigateToPage(page)}
+          />
+        )}
+      </Suspense>
 
       {/* 24/7 Live Support Bubble (Left) */}
       <LiveSupportWidget />
