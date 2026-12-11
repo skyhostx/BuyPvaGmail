@@ -112,10 +112,10 @@ export const Footer: React.FC<FooterProps> = ({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10 pb-12 border-b border-slate-850">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-12 border-b border-slate-850">
           
-          {/* Brand Info (2 Columns on large screen) */}
-          <div className="lg:col-span-2 space-y-4">
+          {/* Brand Info (3 Columns on large screen) */}
+          <div className="md:col-span-2 lg:col-span-3 space-y-4">
             <a 
               href="/"
               onClick={(e) => {
@@ -158,7 +158,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Column 1: Gmail Accounts */}
-          <div>
+          <div className="lg:col-span-3">
             <h4 className="text-xs font-black text-white uppercase tracking-wider mb-4 flex items-center gap-2">
               <span className="w-1.5 h-3 bg-blue-500 rounded-xs" />
               Gmail Accounts
@@ -274,7 +274,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Column 2: Agency Guides */}
-          <div>
+          <div className="lg:col-span-2">
             <h4 className="text-xs font-black text-white uppercase tracking-wider mb-4 flex items-center gap-2">
               <span className="w-1.5 h-3 bg-red-500 rounded-xs" />
               Agency Protocols
@@ -361,8 +361,70 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
           </div>
 
-          {/* Column 3: Payment Methods & Gateways */}
-          <div>
+          {/* Column 3: Company & Quick Links */}
+          <div className="lg:col-span-2">
+            <h4 className="text-xs font-black text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+              <span className="w-1.5 h-3 bg-emerald-400 rounded-xs" />
+              Company
+            </h4>
+            <ul className="space-y-2.5">
+              <li>
+                <a 
+                  href="/faq"
+                  onClick={(e) => {
+                    handleLinkClick(e, () => {
+                      if (onNavigateToPage) onNavigateToPage('faq');
+                    });
+                  }} 
+                  className="hover:text-white transition-colors cursor-pointer text-left block"
+                >
+                  FAQ
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="/blog"
+                  onClick={(e) => {
+                    handleLinkClick(e, () => {
+                      if (onNavigateToPage) onNavigateToPage('blog');
+                    });
+                  }} 
+                  className="hover:text-white transition-colors cursor-pointer text-left block"
+                >
+                  Blog
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="/about"
+                  onClick={(e) => {
+                    handleLinkClick(e, () => {
+                      if (onNavigateToPage) onNavigateToPage('about');
+                    });
+                  }} 
+                  className="hover:text-white transition-colors cursor-pointer text-left block"
+                >
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="/contact"
+                  onClick={(e) => {
+                    handleLinkClick(e, () => {
+                      if (onNavigateToPage) onNavigateToPage('contact');
+                    });
+                  }} 
+                  className="hover:text-white transition-colors cursor-pointer text-left block"
+                >
+                  Contact Us
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Payment Methods & Gateways */}
+          <div className="lg:col-span-2">
             <h4 className="text-xs font-black text-white uppercase tracking-wider mb-4 flex items-center gap-2">
               <span className="w-1.5 h-3 bg-amber-400 rounded-xs" />
               Accepted Payment Gateways
