@@ -207,6 +207,11 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                 <img
                   src={activeArticle.image}
                   alt={activeArticle.title}
+                  width={896}
+                  height={500}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
                   onError={(e) => {
                     const fallback = getBlogImageFallback(activeArticle.id);
@@ -357,7 +362,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
           /* Guides Grid View */
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredGuides.map((guide) => (
+              {filteredGuides.map((guide, idx) => (
                 <a
                   key={guide.id}
                   href={`/blog/${guide.slug}`}
@@ -373,8 +378,12 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                         <img
                           src={guide.image}
                           alt={guide.title}
+                          width={896}
+                          height={500}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
+                          loading={idx < 3 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          fetchPriority={idx < 3 ? 'high' : 'auto'}
                           onError={(e) => {
                             const fallback = getBlogImageFallback(guide.id);
                             if (e.currentTarget.src !== fallback && !e.currentTarget.src.endsWith(fallback)) {

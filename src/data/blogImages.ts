@@ -1,15 +1,15 @@
 // Robust Vite asset imports for all blog featured images
 // Using direct imports ensures Vite processes and bundles these images in both dev and production.
 
-import blogUsaGmail from '../assets/images/blog_usa_gmail_1790689984839.jpg';
-import blogPvaSim from '../assets/images/blog_pva_sim_1790690287751.jpg';
-import blogFreshBulk from '../assets/images/blog_fresh_bulk_1790690300098.jpg';
-import blogAgedGmail from '../assets/images/blog_aged_gmail_1790689993769.jpg';
-import blogGoogleReviews from '../assets/images/blog_google_reviews_1790690010688.jpg';
-import blogGoogleAds from '../assets/images/blog_google_ads_1790690320607.jpg';
-import blogSmtpServers from '../assets/images/blog_smtp_servers_1790690021554.jpg';
-import blogBrevoSmtp from '../assets/images/blog_brevo_smtp_1790690333460.jpg';
-import blogDedicatedRelay from '../assets/images/blog_dedicated_relay_1790690350402.jpg';
+import blogUsaGmail from '../assets/images/blog_usa_gmail.webp';
+import blogPvaSim from '../assets/images/blog_pva_sim.webp';
+import blogFreshBulk from '../assets/images/blog_fresh_bulk.webp';
+import blogAgedGmail from '../assets/images/blog_aged_gmail.webp';
+import blogGoogleReviews from '../assets/images/blog_google_reviews.webp';
+import blogGoogleAds from '../assets/images/blog_google_ads.webp';
+import blogSmtpServers from '../assets/images/blog_smtp_servers.webp';
+import blogBrevoSmtp from '../assets/images/blog_brevo_smtp.webp';
+import blogDedicatedRelay from '../assets/images/blog_dedicated_relay.webp';
 
 export const BLOG_IMAGES = {
   usaGmail: blogUsaGmail,
@@ -24,15 +24,15 @@ export const BLOG_IMAGES = {
 } as const;
 
 export const PUBLIC_BLOG_IMAGES = {
-  usaGmail: '/images/blog/blog_usa_gmail.jpg',
-  pvaSim: '/images/blog/blog_pva_sim.jpg',
-  freshBulk: '/images/blog/blog_fresh_bulk.jpg',
-  agedGmail: '/images/blog/blog_aged_gmail.jpg',
-  googleReviews: '/images/blog/blog_google_reviews.jpg',
-  googleAds: '/images/blog/blog_google_ads.jpg',
-  smtpServers: '/images/blog/blog_smtp_servers.jpg',
-  brevoSmtp: '/images/blog/blog_brevo_smtp.jpg',
-  dedicatedRelay: '/images/blog/blog_dedicated_relay.jpg',
+  usaGmail: '/images/blog/blog_usa_gmail.webp',
+  pvaSim: '/images/blog/blog_pva_sim.webp',
+  freshBulk: '/images/blog/blog_fresh_bulk.webp',
+  agedGmail: '/images/blog/blog_aged_gmail.webp',
+  googleReviews: '/images/blog/blog_google_reviews.webp',
+  googleAds: '/images/blog/blog_google_ads.webp',
+  smtpServers: '/images/blog/blog_smtp_servers.webp',
+  brevoSmtp: '/images/blog/blog_brevo_smtp.webp',
+  dedicatedRelay: '/images/blog/blog_dedicated_relay.webp',
 } as const;
 
 export const getBlogImageFallback = (guideId: string): string => {

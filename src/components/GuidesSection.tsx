@@ -12,6 +12,7 @@ import {
   Bookmark
 } from 'lucide-react';
 import { blogGuides, allGuideTopics } from '../data/blogData';
+import { getBlogImageFallback } from '../data/blogImages';
 import { BlogGuide } from '../types';
 import { handleLinkClick } from '../utils/navigation';
 
@@ -105,9 +106,18 @@ export const GuidesSection: React.FC = () => {
                     <img
                       src={guide.image}
                       alt={guide.title}
+                      width={896}
+                      height={500}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        const fallback = getBlogImageFallback(guide.id);
+                        if (e.currentTarget.src !== fallback && !e.currentTarget.src.endsWith(fallback)) {
+                          e.currentTarget.src = fallback;
+                        }
+                      }}
                     />
                     {guide.productId && (
                       <span className="absolute bottom-2 left-2 bg-slate-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-700/80">
