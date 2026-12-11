@@ -42,6 +42,7 @@ import { servicesData, detailedServicesData, getServiceById } from './data/servi
 import { blogGuides } from './data/blogData';
 import { calculateProductPricing, sanitizeCart } from './utils/pricing';
 import { isSmtpProduct, isReviewProduct, getServiceIdFromSlugOrId, getServiceSlug, getProductPath, getProductFullUrl, getProductSeoTitle } from './utils/urlHelpers';
+import { navigateWithFullReload } from './utils/navigation';
 import { Check, ShoppingBag } from 'lucide-react';
 
 export type AppView = 
@@ -1160,16 +1161,8 @@ export default function App() {
     }
 
     if (!skipHistoryPush) {
-      try {
-        window.history.pushState({ view, serviceId }, '', targetUrl);
-      } catch {
-        // Fallback for restricted iframe environments
-        try {
-          window.location.hash = targetUrl.replace(/^\//, '');
-        } catch {
-          // ignore
-        }
-      }
+      navigateWithFullReload(targetUrl);
+      return;
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1517,8 +1510,8 @@ export default function App() {
         onOpenCheckerModal={() => setIsCheckerModalOpen(true)}
         onOpenTrackingModal={() => setIsTrackingModalOpen(true)}
         onOpenSeoAnalytics={() => setIsSeoAnalyticsOpen(true)}
-        onNavigateToPage={(page, serviceId) => {
-          navigateToPage(page as AppView, serviceId);
+        onNavigateToPage={(page, serviceId, skipHistoryPush, articleSlug) => {
+          navigateToPage(page as AppView, serviceId, skipHistoryPush, articleSlug);
         }}
       />
 

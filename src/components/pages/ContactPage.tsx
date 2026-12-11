@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { handleLinkClick } from '../../utils/navigation';
 import { TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_URL } from '../../utils/contactLinks';
+import { sendFormSubmissionEmail } from '../../utils/emailNotifications';
 
 interface ContactPageProps {
   onNavigateHome?: () => void;
@@ -34,14 +35,23 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigateHome }) => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 800);
+    await sendFormSubmissionEmail({
+      formSource: 'Contact Us Page — Priority Ticket Form',
+      name: formData.name,
+      email: formData.email,
+      topic: formData.inquiryType,
+      telegram: formData.telegram,
+      orderId: formData.orderId,
+      message: formData.message,
+    });
+
+    setIsSubmitting(false);
+    setIsSubmitted(true);
   };
 
   return (

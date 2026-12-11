@@ -577,30 +577,16 @@ function renderSiteFooter() {
       <footer style="max-width:1200px;margin:50px auto 0 auto;padding-top:32px;border-top:1px solid #1e293b;font-size:13px;color:#94a3b8;">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-bottom:32px;">
           <div>
-            <h3 style="color:#ffffff;font-size:14px;font-weight:700;margin-bottom:12px;">Gmail Accounts</h3>
+            <h3 style="color:#ffffff;font-size:14px;font-weight:700;margin-bottom:12px;">Product Category</h3>
             <ul style="list-style:none;padding:0;margin:0;line-height:2;">
-              <li><a href="https://buypvagmail.com/gmail/buy-usa-gmail-accounts/" style="color:#94a3b8;text-decoration:none;">USA Gmail Accounts</a></li>
-              <li><a href="https://buypvagmail.com/gmail/buy-pva-gmail-accounts/" style="color:#94a3b8;text-decoration:none;">PVA Gmail Accounts</a></li>
-              <li><a href="https://buypvagmail.com/gmail/buy-new-gmail-accounts/" style="color:#94a3b8;text-decoration:none;">New Fresh Gmail Accounts</a></li>
-              <li><a href="https://buypvagmail.com/gmail/buy-aged-mix-country-gmail/" style="color:#94a3b8;text-decoration:none;">Aged Mix Country Gmail</a></li>
-              <li><a href="https://buypvagmail.com/gmail/buy-aged-gmail-for-reviews/" style="color:#94a3b8;text-decoration:none;">Aged Gmail For Reviews</a></li>
-              <li><a href="https://buypvagmail.com/gmail/buy-aged-gmail-for-google-ads/" style="color:#94a3b8;text-decoration:none;">Aged Gmail For Google Ads</a></li>
+              <li><a href="https://buypvagmail.com/gmail" style="color:#94a3b8;text-decoration:none;">Gmail Accounts</a></li>
+              <li><a href="https://buypvagmail.com/smtp" style="color:#94a3b8;text-decoration:none;">SMTP Accounts</a></li>
+              <li><a href="https://buypvagmail.com/review" style="color:#94a3b8;text-decoration:none;">Review Services</a></li>
             </ul>
           </div>
           <div>
-            <h3 style="color:#ffffff;font-size:14px;font-weight:700;margin-bottom:12px;">SMTP &amp; Review Services</h3>
+            <h3 style="color:#ffffff;font-size:14px;font-weight:700;margin-bottom:12px;">Company</h3>
             <ul style="list-style:none;padding:0;margin:0;line-height:2;">
-              <li><a href="https://buypvagmail.com/smtp/buy-smtp-mailgun-accounts/" style="color:#94a3b8;text-decoration:none;">Mailgun SMTP Accounts</a></li>
-              <li><a href="https://buypvagmail.com/smtp/buy-smtp-brevo-accounts/" style="color:#94a3b8;text-decoration:none;">Brevo SMTP Accounts</a></li>
-              <li><a href="https://buypvagmail.com/smtp/buy-smtp-relay-services-account/" style="color:#94a3b8;text-decoration:none;">Dedicated SMTP Relays</a></li>
-              <li><a href="https://buypvagmail.com/review/buy-google-reviews/" style="color:#94a3b8;text-decoration:none;">Buy Google Reviews</a></li>
-              <li><a href="https://buypvagmail.com/review/buy-truatpilot-reviews/" style="color:#94a3b8;text-decoration:none;">Buy Trustpilot Reviews</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3 style="color:#ffffff;font-size:14px;font-weight:700;margin-bottom:12px;">Resources &amp; Support</h3>
-            <ul style="list-style:none;padding:0;margin:0;line-height:2;">
-              <li><a href="https://buypvagmail.com/pricing" style="color:#94a3b8;text-decoration:none;">Wholesale Tiered Pricing</a></li>
               <li><a href="https://buypvagmail.com/faq" style="color:#94a3b8;text-decoration:none;">FAQ</a></li>
               <li><a href="https://buypvagmail.com/blog" style="color:#94a3b8;text-decoration:none;">Blog</a></li>
               <li><a href="https://buypvagmail.com/about" style="color:#94a3b8;text-decoration:none;">About Us</a></li>

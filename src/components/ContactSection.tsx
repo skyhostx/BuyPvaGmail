@@ -11,22 +11,37 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_URL } from '../utils/contactLinks';
+import { sendFormSubmissionEmail } from '../utils/emailNotifications';
 
 export const ContactSection: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('Bulk Order Inquiry');
   const [message, setMessage] = useState('');
+  const [submittedEmail, setSubmittedEmail] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    const currentEmail = email;
+    await sendFormSubmissionEmail({
+      formSource: 'Homepage Contact Inquiry Form',
+      name,
+      email,
+      topic: subject,
+      message,
+    });
+
+    setSubmittedEmail(currentEmail);
+    setIsSubmitting(false);
     setIsSent(true);
-    setTimeout(() => {
-      setName('');
-      setEmail('');
-      setMessage('');
-    }, 1000);
+    setName('');
+    setEmail('');
+    setMessage('');
   };
 
   return (
@@ -142,7 +157,7 @@ export const ContactSection: React.FC = () => {
                 </div>
                 <h3 className="text-xl font-bold text-slate-900">Message Received!</h3>
                 <p className="text-xs text-slate-600 mt-2 max-w-sm mx-auto">
-                  Our team has received your message and will reply to <strong>{email || 'your email'}</strong> within 15 minutes.
+                  Our team has received your message and will reply to <strong>{submittedEmail || 'your email'}</strong> within 15 minutes.
                 </p>
                 <button
                   onClick={() => setIsSent(false)}
@@ -216,10 +231,11 @@ export const ContactSection: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold py-3.5 px-6 rounded-xl text-sm shadow-md shadow-blue-500/25 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
+                  disabled={isSubmitting}
+                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-70 text-white font-extrabold py-3.5 px-6 rounded-xl text-sm shadow-md shadow-blue-500/25 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
                 >
                   <Send className="w-4 h-4" />
-                  <span>Send Message to 24/7 Desk</span>
+                  <span>{isSubmitting ? 'Sending Message...' : 'Send Message to 24/7 Desk'}</span>
                 </button>
               </form>
             )}

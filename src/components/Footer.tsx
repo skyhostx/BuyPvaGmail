@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { SiteIdentityLogo } from './GmailLogo';
 import { handleLinkClick } from '../utils/navigation';
-import { getProductPath } from '../utils/urlHelpers';
 import { TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_URL } from '../utils/contactLinks';
 
 interface FooterProps {
@@ -38,14 +37,6 @@ export const Footer: React.FC<FooterProps> = ({
 }) => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleServiceClick = (serviceId: string) => {
-    if (onNavigateToPage) {
-      onNavigateToPage('service-detail', serviceId);
-    } else {
-      onOpenOrderModal(serviceId);
-    }
   };
 
   const cryptoNetworks = [
@@ -112,10 +103,10 @@ export const Footer: React.FC<FooterProps> = ({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-12 border-b border-slate-850">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10 pb-12 border-b border-slate-850">
           
-          {/* Brand Info (3 Columns on large screen) */}
-          <div className="md:col-span-2 lg:col-span-3 space-y-4">
+          {/* Brand Info (2 Columns on large screen) */}
+          <div className="md:col-span-2 lg:col-span-2 space-y-4">
             <a 
               href="/"
               onClick={(e) => {
@@ -157,86 +148,27 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
           </div>
 
-          {/* Column 1: Gmail Accounts */}
-          <div className="lg:col-span-3">
+          {/* Column 1: Product Category */}
+          <div>
             <h4 className="text-xs font-black text-white uppercase tracking-wider mb-4 flex items-center gap-2">
               <span className="w-1.5 h-3 bg-blue-500 rounded-xs" />
-              Gmail Accounts
+              Product Category
             </h4>
             <ul className="space-y-2.5">
               <li>
                 <a 
-                  href={getProductPath('usa-gmail-accounts')}
+                  href="/gmail"
                   onClick={(e) => {
-                    handleLinkClick(e, () => handleServiceClick('usa-gmail-accounts'));
+                    handleLinkClick(e, () => {
+                      if (onNavigateToPage) onNavigateToPage('services-catalog');
+                    });
                   }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left flex items-center justify-between group"
+                  className="hover:text-white transition-colors cursor-pointer text-left block"
                 >
-                  <span className="group-hover:translate-x-0.5 transition-transform">Buy USA Gmail Accounts</span>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">$6/2pcs</span>
+                  Gmail Accounts
                 </a>
               </li>
               <li>
-                <a 
-                  href={getProductPath('pva-gmail-accounts')}
-                  onClick={(e) => {
-                    handleLinkClick(e, () => handleServiceClick('pva-gmail-accounts'));
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left flex items-center justify-between group"
-                >
-                  <span className="group-hover:translate-x-0.5 transition-transform">Buy PVA Phone Verified</span>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">$6/2pcs</span>
-                </a>
-              </li>
-              <li>
-                <a 
-                  href={getProductPath('new-gmail-accounts')}
-                  onClick={(e) => {
-                    handleLinkClick(e, () => handleServiceClick('new-gmail-accounts'));
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left flex items-center justify-between group"
-                >
-                  <span className="group-hover:translate-x-0.5 transition-transform">Buy Fresh Bulk PVA</span>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">$3/2pcs</span>
-                </a>
-              </li>
-              <li>
-                <a 
-                  href={getProductPath('aged-mix-country-gmail')}
-                  onClick={(e) => {
-                    handleLinkClick(e, () => handleServiceClick('aged-mix-country-gmail'));
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left flex items-center justify-between group"
-                >
-                  <span className="group-hover:translate-x-0.5 transition-transform">Buy Aged Mix Country</span>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">$5/2pcs</span>
-                </a>
-              </li>
-              <li>
-                <a 
-                  href={getProductPath('aged-gmail-for-reviews')}
-                  onClick={(e) => {
-                    handleLinkClick(e, () => handleServiceClick('aged-gmail-for-reviews'));
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left flex items-center justify-between group"
-                >
-                  <span className="group-hover:translate-x-0.5 transition-transform">Buy Local Guide Reviews</span>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">$6/2pcs</span>
-                </a>
-              </li>
-              <li>
-                <a 
-                  href={getProductPath('aged-gmail-for-google-ads')}
-                  onClick={(e) => {
-                    handleLinkClick(e, () => handleServiceClick('aged-gmail-for-google-ads'));
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left flex items-center justify-between group"
-                >
-                  <span className="group-hover:translate-x-0.5 transition-transform">Buy Google Ads Aged</span>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">$5/1pc</span>
-                </a>
-              </li>
-              <li className="pt-1 mt-1 border-t border-slate-850">
                 <a 
                   href="/smtp"
                   onClick={(e) => {
@@ -244,16 +176,12 @@ export const Footer: React.FC<FooterProps> = ({
                       if (onNavigateToPage) onNavigateToPage('smtp');
                     });
                   }} 
-                  className="text-rose-400 hover:text-rose-300 transition-colors cursor-pointer text-left flex items-center justify-between group font-bold"
+                  className="hover:text-white transition-colors cursor-pointer text-left block"
                 >
-                  <span className="group-hover:translate-x-0.5 transition-transform flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-                    SMTP Sending Category
-                  </span>
-                  <span className="text-[9px] font-black uppercase text-rose-300 bg-rose-500/20 px-1.5 py-0.5 rounded border border-rose-500/30">Hot</span>
+                  SMTP Accounts
                 </a>
               </li>
-              <li className="pt-1 mt-1 border-t border-slate-850">
+              <li>
                 <a 
                   href="/review"
                   onClick={(e) => {
@@ -261,108 +189,16 @@ export const Footer: React.FC<FooterProps> = ({
                       if (onNavigateToPage) onNavigateToPage('review');
                     });
                   }} 
-                  className="text-amber-400 hover:text-amber-300 transition-colors cursor-pointer text-left flex items-center justify-between group font-bold"
+                  className="hover:text-white transition-colors cursor-pointer text-left block"
                 >
-                  <span className="group-hover:translate-x-0.5 transition-transform flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                    Review Services Category
-                  </span>
-                  <span className="text-[9px] font-black uppercase text-amber-300 bg-amber-500/20 px-1.5 py-0.5 rounded border border-amber-500/30">New</span>
+                  Review Services
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 2: Agency Guides */}
-          <div className="lg:col-span-2">
-            <h4 className="text-xs font-black text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-3 bg-red-500 rounded-xs" />
-              Agency Protocols
-            </h4>
-            <ul className="space-y-2.5">
-              <li>
-                <a 
-                  href="/blog/warming-up-aged-gmail-accounts-cold-outreach"
-                  onClick={(e) => {
-                    handleLinkClick(e, () => {
-                      if (onNavigateToPage) onNavigateToPage('blog', undefined, false, 'warming-up-aged-gmail-accounts-cold-outreach');
-                    });
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left block"
-                >
-                  Aged Gmail Warmup Plan
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="/blog/safe-login-multiple-gmails-antidetect-browsers"
-                  onClick={(e) => {
-                    handleLinkClick(e, () => {
-                      if (onNavigateToPage) onNavigateToPage('blog', undefined, false, 'safe-login-multiple-gmails-antidetect-browsers');
-                    });
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left block"
-                >
-                  AdsPower &amp; Dolphin Anti-Detect
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="/blog/google-ads-aged-account-warmup-guide"
-                  onClick={(e) => {
-                    handleLinkClick(e, () => {
-                      if (onNavigateToPage) onNavigateToPage('blog', undefined, false, 'google-ads-aged-account-warmup-guide');
-                    });
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left block"
-                >
-                  Google Ads Suspension Bypass
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="/blog/google-maps-reviews-stick-strategy"
-                  onClick={(e) => {
-                    handleLinkClick(e, () => {
-                      if (onNavigateToPage) onNavigateToPage('blog', undefined, false, 'google-maps-reviews-stick-strategy');
-                    });
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left block"
-                >
-                  Google Maps Review Stick Protocol
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="/blog/gmail-credential-format-explained-2fa-recovery"
-                  onClick={(e) => {
-                    handleLinkClick(e, () => {
-                      if (onNavigateToPage) onNavigateToPage('blog', undefined, false, 'gmail-credential-format-explained-2fa-recovery');
-                    });
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left block"
-                >
-                  2FA TOTP Secret Key Guide
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="/warranty"
-                  onClick={(e) => {
-                    handleLinkClick(e, () => {
-                      if (onNavigateToPage) onNavigateToPage('warranty');
-                    });
-                  }} 
-                  className="hover:text-white transition-colors cursor-pointer text-left block"
-                >
-                  7-Day Replacement Policy
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Company & Quick Links */}
-          <div className="lg:col-span-2">
+          {/* Column 2: Company & Quick Links */}
+          <div>
             <h4 className="text-xs font-black text-white uppercase tracking-wider mb-4 flex items-center gap-2">
               <span className="w-1.5 h-3 bg-emerald-400 rounded-xs" />
               Company
@@ -423,8 +259,8 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
           </div>
 
-          {/* Column 4: Payment Methods & Gateways */}
-          <div className="lg:col-span-2">
+          {/* Column 3: Payment Methods & Gateways */}
+          <div>
             <h4 className="text-xs font-black text-white uppercase tracking-wider mb-4 flex items-center gap-2">
               <span className="w-1.5 h-3 bg-amber-400 rounded-xs" />
               Accepted Payment Gateways

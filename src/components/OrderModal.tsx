@@ -39,6 +39,7 @@ import { detailedServicesData } from '../data/servicesData';
 import { calculateProductPricing } from '../utils/pricing';
 import { GmailLogo } from './GmailLogo';
 import { TELEGRAM_SUPPORT_URL } from '../utils/contactLinks';
+import { sendOrderSummaryEmail } from '../utils/emailNotifications';
 
 interface OrderModalProps {
   isOpen: boolean;
@@ -684,7 +685,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
   };
 
   // Submit Order
-  const handleSubmitOrder = () => {
+  const handleSubmitOrder = async () => {
     if (!txHash.trim()) {
       setVerifyError(
         paymentMode === 'bank'
@@ -698,60 +699,85 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     setVerifyError('');
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      const orderId = 'BPG-' + Math.floor(100000 + Math.random() * 900000);
-      
-      let paymentLabel = activeCrypto.symbol;
-      if (paymentMode === 'bank') {
-        paymentLabel = `${activeBank.tabLabel} Bank Wire`;
-      } else if (paymentMode === 'skrill') {
-        paymentLabel = 'Skrill E-Wallet (USD)';
-      }
+    const orderId = 'BPG-' + Math.floor(100000 + Math.random() * 900000);
 
-      const orderItems = isCartMode
-        ? cartItems
-        : [
-            {
-              product: activeProduct,
-              quantity: selectedQuantity,
-              totalPrice: currentPricing.totalPrice,
-              packageName: currentPricing.packageName,
-              packageId: selectedPackageId
-            }
-          ];
+    let paymentLabel = activeCrypto.symbol;
+    let paymentMethodSummary = `Crypto (${activeCrypto.name} / ${activeCrypto.network})`;
+    let paymentDestinationDetails = `${activeCrypto.name} (${activeCrypto.network}) — Wallet: ${activeCrypto.address}`;
 
-      const order: OrderDetails = {
-        orderId,
+    if (paymentMode === 'bank') {
+      paymentLabel = `${activeBank.tabLabel} Bank Wire`;
+      paymentMethodSummary = `Bank Transfer (${activeBank.name} - ${activeBank.currency})`;
+      paymentDestinationDetails = `${activeBank.name} (${activeBank.currency}) — Beneficiary: ${activeBank.accountTitle}`;
+    } else if (paymentMode === 'skrill') {
+      paymentLabel = 'Skrill E-Wallet (USD)';
+      paymentMethodSummary = 'Skrill E-Wallet (USD)';
+      paymentDestinationDetails = `${SKRILL_CONFIG.name} — Email: ${SKRILL_CONFIG.email}`;
+    }
+
+    const orderItems: CartItem[] = isCartMode
+      ? cartItems
+      : [
+          {
+            product: activeProduct,
+            quantity: selectedQuantity,
+            totalPrice: currentPricing.totalPrice,
+            packageName: currentPricing.packageName,
+            packageId: selectedPackageId
+          }
+        ];
+
+    const order: OrderDetails = {
+      orderId,
+      items: orderItems,
+      email: deliveryEmail,
+      telegramOrSkype: telegramUsername || fullName,
+      paymentMethod: paymentMode,
+      bankAccountTitle: paymentMode === 'bank' ? activeBank.accountTitle : undefined,
+      bankTransferType: paymentMode === 'bank' ? `${activeBank.name} (${activeBank.currency})` : undefined,
+      skrillEmail: paymentMode === 'skrill' ? SKRILL_CONFIG.email : undefined,
+      cryptoCurrency: paymentLabel,
+      txHash: txHash.trim(),
+      totalAmount: effectiveTotal,
+      date: new Date().toLocaleDateString(),
+      status: 'delivered'
+    };
+
+    try {
+      await sendOrderSummaryEmail({
+        order,
         items: orderItems,
-        email: deliveryEmail,
-        telegramOrSkype: telegramUsername || fullName,
-        paymentMethod: paymentMode,
-        bankAccountTitle: paymentMode === 'bank' ? activeBank.accountTitle : undefined,
-        bankTransferType: paymentMode === 'bank' ? `${activeBank.name} (${activeBank.currency})` : undefined,
-        skrillEmail: paymentMode === 'skrill' ? SKRILL_CONFIG.email : undefined,
-        cryptoCurrency: paymentLabel,
-        txHash: txHash,
-        totalAmount: effectiveTotal,
-        date: new Date().toLocaleDateString(),
-        status: 'delivered'
-      };
+        customerName: fullName,
+        deliveryEmail,
+        telegramUsername,
+        country,
+        orderNotes,
+        paymentMethodSummary,
+        paymentDestinationDetails,
+        subtotalAmount: isCartMode ? cartSubtotal : currentPricing.totalPrice,
+        couponCode: isCartMode ? cartCouponCode : undefined,
+        discountPercent: isCartMode ? cartDiscountPercent : currentPricing.discountPercent,
+        screenshotFile
+      });
+    } catch {
+      // Do not block customer order confirmation if email relay encounters a transient network error
+    }
 
-      setCompletedOrder(order);
-      if (onOrderSuccess) onOrderSuccess(order);
+    setIsSubmitting(false);
+    setCompletedOrder(order);
+    if (onOrderSuccess) onOrderSuccess(order);
 
-      try {
-        if (typeof confetti === 'function') {
-          confetti({
-            particleCount: 140,
-            spread: 80,
-            origin: { y: 0.6 }
-          });
-        }
-      } catch (e) {
-        // safe fallback
+    try {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 140,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
       }
-    }, 1500);
+    } catch {
+      // safe fallback
+    }
   };
 
   const getTelegramDeliveryUrl = () => {
