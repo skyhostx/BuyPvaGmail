@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   ShoppingCart, 
@@ -27,8 +27,8 @@ interface CartDrawerProps {
   onExploreServices?: () => void;
 }
 
-const VALID_COUPONS: Record<string, { discount: number; label: string; minSubtotal?: number }> = {
-  'BUYUSA15': { discount: 0.15, label: '15% OFF Instant Discount' },
+const VALID_COUPONS: Record<string, { discount: number; label: string; minSubtotal?: number; strictAbove?: boolean }> = {
+  'BUYUSAG10': { discount: 0.10, label: '10% OFF Bulk Discount (Orders Over $500)', minSubtotal: 500, strictAbove: true },
   'PVA10': { discount: 0.10, label: '10% OFF PVA Special' },
   'WELCOME': { discount: 0.10, label: '10% OFF Welcome Bonus' },
   'SAVE20': { discount: 0.20, label: '20% OFF Bulk Discount', minSubtotal: 100 },
@@ -50,8 +50,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   // Safe subtotal calculation
   const subtotal = cart.reduce((sum, item) => {
     const itemPrice = typeof item.totalPrice === 'number' && !isNaN(item.totalPrice)
@@ -62,9 +60,33 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const totalAccountsCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
-  // Applied discount
+  // Validate active coupon against current subtotal
   const activeCouponConfig = appliedCoupon ? VALID_COUPONS[appliedCoupon] : null;
-  const discountPercent = activeCouponConfig ? activeCouponConfig.discount : 0;
+  const isCouponEligible = Boolean(
+    activeCouponConfig &&
+      (!activeCouponConfig.minSubtotal ||
+        (activeCouponConfig.strictAbove
+          ? subtotal > activeCouponConfig.minSubtotal
+          : subtotal >= activeCouponConfig.minSubtotal))
+  );
+
+  // Automatically revoke coupon if cart subtotal drops below minimum requirement
+  useEffect(() => {
+    if (appliedCoupon && activeCouponConfig && !isCouponEligible && activeCouponConfig.minSubtotal) {
+      setAppliedCoupon(null);
+      setCouponSuccess(null);
+      setCouponError(
+        activeCouponConfig.strictAbove
+          ? `Coupon ${appliedCoupon} was removed because it only applies to orders above $${activeCouponConfig.minSubtotal}. (Current: $${subtotal.toFixed(2)})`
+          : `Coupon ${appliedCoupon} was removed because it requires a minimum order of $${activeCouponConfig.minSubtotal}. (Current: $${subtotal.toFixed(2)})`
+      );
+    }
+  }, [appliedCoupon, activeCouponConfig, isCouponEligible, subtotal]);
+
+  if (!isOpen) return null;
+
+  // Applied discount
+  const discountPercent = isCouponEligible && activeCouponConfig ? activeCouponConfig.discount : 0;
   const discountAmount = subtotal * discountPercent;
   const total = Math.max(0, subtotal - discountAmount);
 
@@ -80,13 +102,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
     const found = VALID_COUPONS[targetCode];
     if (!found) {
-      setCouponError(`Invalid coupon "${targetCode}". Try code "BUYUSA15" for 15% OFF!`);
+      setCouponError(`Invalid coupon "${targetCode}". Try code "BUYUSAG10" for 10% OFF orders above $500!`);
       return;
     }
 
-    if (found.minSubtotal && subtotal < found.minSubtotal) {
-      setCouponError(`Coupon ${targetCode} requires a minimum order of $${found.minSubtotal}. (Current: $${subtotal.toFixed(2)})`);
-      return;
+    if (found.minSubtotal) {
+      const meetsRequirement = found.strictAbove ? subtotal > found.minSubtotal : subtotal >= found.minSubtotal;
+      if (!meetsRequirement) {
+        setCouponError(
+          found.strictAbove
+            ? `Coupon ${targetCode} is only valid for orders above $${found.minSubtotal}. (Current: $${subtotal.toFixed(2)})`
+            : `Coupon ${targetCode} requires a minimum order of $${found.minSubtotal}. (Current: $${subtotal.toFixed(2)})`
+        );
+        return;
+      }
     }
 
     setAppliedCoupon(targetCode);
@@ -356,10 +385,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     {!appliedCoupon && (
                       <button
                         type="button"
-                        onClick={() => handleApplyCoupon('BUYUSA15')}
+                        onClick={() => handleApplyCoupon('BUYUSAG10')}
                         className="text-[10px] font-bold text-blue-600 hover:underline cursor-pointer"
                       >
-                        Try "BUYUSA15" (15% OFF)
+                        Try "BUYUSAG10" (10% OFF $500+)
                       </button>
                     )}
                   </div>
@@ -373,7 +402,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   >
                     <input
                       type="text"
-                      placeholder="e.g. BUYUSA15 or PVA10"
+                      placeholder="e.g. BUYUSAG10 or PVA10"
                       value={coupon}
                       onChange={(e) => {
                         setCoupon(e.target.value);
@@ -456,7 +485,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 type="button"
                 id="cart-proceed-checkout-btn"
                 onClick={() => {
-                  onProceedToCheckout(discountPercent, appliedCoupon || '');
+                  onProceedToCheckout(discountPercent, isCouponEligible ? (appliedCoupon || '') : '');
                 }}
                 className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold py-3.5 px-4 rounded-2xl text-sm sm:text-base shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 flex items-center justify-center gap-2 cursor-pointer active:scale-98 transition-all"
               >

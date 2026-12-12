@@ -335,7 +335,7 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
             <span className="hidden md:inline text-slate-400">|</span>
             <span className="text-slate-300">
-              ⚡ Flash Discount: Use code <span className="text-amber-300 font-semibold underline decoration-amber-400/50">BUYUSA15</span> for 15% OFF bulk orders
+              ⚡ Flash Discount: Use code <span className="text-amber-300 font-semibold underline decoration-amber-400/50">BUYUSAG10</span> for 10% OFF orders over $500
             </span>
           </div>
 

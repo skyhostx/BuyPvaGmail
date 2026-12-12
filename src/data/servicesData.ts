@@ -940,25 +940,6 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         }
       },
       {
-        id: 'reviews-local-guide',
-        name: 'Local Guide Level 3–5 Profile (High Stick)',
-        shortLabel: 'Local Guide Lvl 3-5',
-        description: 'Active Google Local Guide badge with historical photo contributions and 95%+ stick rate.',
-        unitPrice: 4.50,
-        inStock: 680,
-        badge: '🔥 95%+ Stick Rate',
-        isPopular: true,
-        specs: {
-          carrier: 'Physical Carrier Verified',
-          ipOrigin: 'Dedicated US/UK Local IP',
-          age: '3–6 Years Local History',
-          trustScore: '99.1%',
-          deliverability: '95%+ Permanent Stick Rate',
-          recoveryMail: true,
-          twoFA: true
-        }
-      },
-      {
         id: 'reviews-usa-master',
         name: 'USA Geo-Targeted Review Master Profile',
         shortLabel: 'USA Review Master',
@@ -972,6 +953,43 @@ export const detailedServicesData: DetailedServiceInfo[] = [
           age: '5–10 Years Aged Local History',
           trustScore: '99.6%',
           deliverability: '98%+ Guaranteed Stick Rate',
+          recoveryMail: true,
+          twoFA: true
+        }
+      },
+      {
+        id: 'reviews-local-guide',
+        name: 'Local Guide Level 3–5 Profile',
+        shortLabel: 'Local Guide Lvl 3-5',
+        description: 'Active Google Local Guide Level 3–5 badge with historical photo contributions and 96%+ stick rate.',
+        unitPrice: 8.00,
+        inStock: 680,
+        badge: '🔥 96%+ Stick Rate',
+        isPopular: true,
+        specs: {
+          carrier: 'Physical Carrier Verified',
+          ipOrigin: 'Dedicated US/UK Local IP',
+          age: '3–6 Years Local History',
+          trustScore: '99.1%',
+          deliverability: '96%+ Permanent Stick Rate',
+          recoveryMail: true,
+          twoFA: true
+        }
+      },
+      {
+        id: 'reviews-local-guide-6-9',
+        name: 'Local Guide Level 6–9 Profile',
+        shortLabel: 'Local Guide Lvl 6-9',
+        description: 'Elite Google Local Guide Level 6–9 authority profile with extensive Maps reviews, photo views, and 99%+ permanent stick rate.',
+        unitPrice: 25.00,
+        inStock: 185,
+        badge: '👑 Elite Lvl 6–9',
+        specs: {
+          carrier: 'Real US/UK Physical Carrier SIM',
+          ipOrigin: 'Clean Residential Metro ISP',
+          age: '6–12 Years Aged Local History',
+          trustScore: '99.9%',
+          deliverability: '99%+ Guaranteed Stick Rate',
           recoveryMail: true,
           twoFA: true
         }

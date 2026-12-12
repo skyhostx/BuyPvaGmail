@@ -148,9 +148,19 @@ export function calculateProductPricing(
     }
   }
 
+  // Check if packageId matches a product variant so variant unitPrice is always honored
+  const detailedForVariant = detailedServicesData.find((s) => s.id === product.id);
+  const matchedVariant = packageId
+    ? detailedForVariant?.variants?.find((v) => v.id === packageId)
+    : undefined;
+  const resolvedVariantUnitPrice =
+    variantUnitPrice && variantUnitPrice > 0
+      ? variantUnitPrice
+      : matchedVariant?.unitPrice;
+
   // Check if there is an exact package defined in detailedServicesData (only if no custom variant unit price was passed)
-  if (!variantUnitPrice) {
-    const detailed = detailedServicesData.find((s) => s.id === product.id) || product;
+  if (!resolvedVariantUnitPrice) {
+    const detailed = detailedForVariant || product;
     const exactPkg = packageId 
       ? detailed?.packages?.find((p) => p.id === packageId)
       : detailed?.packages?.find((p) => p.quantity === safeQty);
@@ -178,8 +188,8 @@ export function calculateProductPricing(
   else if (safeQty >= 25) discount = 0.10;
   else if (safeQty >= 10) discount = 0.05;
 
-  let baseUnitRate = variantUnitPrice && variantUnitPrice > 0
-    ? variantUnitPrice
+  let baseUnitRate = resolvedVariantUnitPrice && resolvedVariantUnitPrice > 0
+    ? resolvedVariantUnitPrice
     : (product.unitPrice || 3.0);
 
   // Fallback defaults only if unitPrice is completely missing or 0
@@ -229,10 +239,22 @@ export function sanitizeCart(rawItems: any[]): CartItem[] {
       rawProduct;
 
     const qty = Math.max(1, Number(raw.quantity) || matchedProduct.baseQuantity || 1);
-    const pricing = calculateProductPricing(matchedProduct, qty, raw.packageId);
+    const detailedMatch = detailedServicesData.find((s) => s.id === productId);
+    const matchedVariant = raw.packageId
+      ? detailedMatch?.variants?.find((v) => v.id === raw.packageId)
+      : undefined;
+    const pricing = calculateProductPricing(
+      matchedProduct,
+      qty,
+      raw.packageId,
+      matchedVariant?.unitPrice,
+      raw.packageName || matchedVariant?.name
+    );
 
     validItems.push({
-      product: matchedProduct,
+      product: matchedVariant
+        ? { ...matchedProduct, unitPrice: matchedVariant.unitPrice, basePrice: matchedVariant.unitPrice }
+        : matchedProduct,
       quantity: qty,
       totalPrice: pricing.totalPrice,
       packageName: raw.packageName || pricing.packageName,

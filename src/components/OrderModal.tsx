@@ -579,7 +579,12 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       : (Number(item.product?.unitPrice) || 3.0) * (Number(item.quantity) || 2);
     return sum + itemPrice;
   }, 0);
-  const cartDiscountAmount = cartSubtotal * (cartDiscountPercent || 0);
+  const isBuyUsaG10 = (cartCouponCode || '').trim().toUpperCase() === 'BUYUSAG10';
+  const effectiveCartDiscountPercent = isBuyUsaG10
+    ? (cartSubtotal > 500 ? 0.10 : 0)
+    : (cartDiscountPercent || 0);
+  const effectiveCartCouponCode = effectiveCartDiscountPercent > 0 ? cartCouponCode : '';
+  const cartDiscountAmount = cartSubtotal * effectiveCartDiscountPercent;
   const cartTotal = Math.max(0, +(cartSubtotal - cartDiscountAmount).toFixed(2));
   const totalCartAccounts = cartItems.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
@@ -755,8 +760,8 @@ export const OrderModal: React.FC<OrderModalProps> = ({
         paymentMethodSummary,
         paymentDestinationDetails,
         subtotalAmount: isCartMode ? cartSubtotal : currentPricing.totalPrice,
-        couponCode: isCartMode ? cartCouponCode : undefined,
-        discountPercent: isCartMode ? cartDiscountPercent : currentPricing.discountPercent,
+        couponCode: isCartMode ? (effectiveCartCouponCode || undefined) : undefined,
+        discountPercent: isCartMode ? effectiveCartDiscountPercent : currentPricing.discountPercent,
         screenshotFile
       });
     } catch {
@@ -1045,11 +1050,11 @@ Please provide delivery.`;
               </div>
 
               {/* Coupon / Discount Info */}
-              {cartDiscountPercent > 0 && (
+              {effectiveCartDiscountPercent > 0 && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between text-xs text-emerald-800 font-bold">
                   <div className="flex items-center gap-2">
                     <Tag className="w-4 h-4 text-emerald-600" />
-                    <span>Coupon Discount Applied: {cartCouponCode || 'PROMO'} ({(cartDiscountPercent * 100).toFixed(0)}% OFF)</span>
+                    <span>Coupon Discount Applied: {effectiveCartCouponCode || 'PROMO'} ({(effectiveCartDiscountPercent * 100).toFixed(0)}% OFF)</span>
                   </div>
                   <span className="text-emerald-700 font-black">-${cartDiscountAmount.toFixed(2)} USD</span>
                 </div>
@@ -1063,7 +1068,7 @@ Please provide delivery.`;
                     <span className="text-base sm:text-lg font-black text-slate-900">
                       ${cartSubtotal.toFixed(2)} USD
                     </span>
-                    {cartDiscountPercent > 0 && (
+                    {effectiveCartDiscountPercent > 0 && (
                       <span className="text-xs text-emerald-600 font-bold">
                         (Coupon Saved ${cartDiscountAmount.toFixed(2)})
                       </span>

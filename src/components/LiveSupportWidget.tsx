@@ -52,7 +52,7 @@ export const LiveSupportWidget: React.FC = () => {
       } else if (text.toLowerCase().includes('warranty') || text.toLowerCase().includes('replace')) {
         replyText = '🛡️ We provide a 7-Day Free Replacement Guarantee on all phone-verified and aged accounts with zero hassle!';
       } else if (text.toLowerCase().includes('bulk') || text.toLowerCase().includes('discount')) {
-        replyText = '🏷️ Bulk orders of 100+ accounts receive 20% to 30% OFF automatically in the checkout! Use promo code BUYUSA15 for extra 15% discount.';
+        replyText = '🏷️ Bulk orders of 100+ accounts receive 20% to 30% OFF automatically in the checkout! Use promo code BUYUSAG10 for an extra 10% OFF on orders above $500.';
       }
 
       setChatMessages((prev) => [

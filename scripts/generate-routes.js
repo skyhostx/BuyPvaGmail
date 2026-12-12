@@ -91,7 +91,7 @@ const products = [
     description: 'Aged Gmail accounts optimized for Google Business Profile and Maps reviews. High stick rate, realistic user activity history, and geo-targeted residential IP setup.',
     price: '3.00',
     minPrice: '3.00',
-    maxPrice: '4.50',
+    maxPrice: '25.00',
     sku: 'BPG-AGED-REVIEWS-04',
     image: 'https://buypvagmail.com/images/products/aged-gmail-for-reviews.png',
     ratingValue: '4.94',
