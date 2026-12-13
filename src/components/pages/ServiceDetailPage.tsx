@@ -71,6 +71,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
   const effectiveBaseUnitRate = activeVariant ? activeVariant.unitPrice : service.unitPrice;
   const isSmtp = service.category === 'smtp';
   const isReview = service.category === 'review' || service.id === 'buy-google-reviews' || service.id === 'buy-truatpilot-reviews';
+  const isSmm = service.category === 'smm' || service.id.includes('-smm-');
 
   const [copiedFormat, setCopiedFormat] = useState(false);
   const [copiedPageLink, setCopiedPageLink] = useState(false);
@@ -142,13 +143,15 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             <a 
-              href="/gmail"
+              href={isSmm ? '/smm' : isReview ? '/review' : isSmtp ? '/smtp' : '/gmail'}
               onClick={(e) => {
-                handleLinkClick(e, onBackToCatalog);
+                if (!isSmm && !isReview && !isSmtp) {
+                  handleLinkClick(e, onBackToCatalog);
+                }
               }}
               className="hover:text-blue-600 transition-colors cursor-pointer"
             >
-              Gmail
+              {isSmm ? 'SMM' : isReview ? 'Review' : isSmtp ? 'SMTP' : 'Gmail'}
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             <span className="text-slate-900 font-bold">{service.name}</span>
@@ -174,14 +177,18 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
             </button>
 
             <a
-              href="/gmail"
+              href={isSmm ? '/smm' : isReview ? '/review' : isSmtp ? '/smtp' : '/gmail'}
               onClick={(e) => {
-                handleLinkClick(e, onBackToCatalog);
+                if (!isSmm && !isReview && !isSmtp) {
+                  handleLinkClick(e, onBackToCatalog);
+                }
               }}
               className="text-xs font-bold text-slate-600 hover:text-blue-600 inline-flex items-center gap-1.5 cursor-pointer px-2 py-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Back to All Gmail Accounts</span>
+              <span className="hidden sm:inline">
+                {isSmm ? 'Back to All SMM Services' : isReview ? 'Back to All Review Services' : isSmtp ? 'Back to All SMTP Accounts' : 'Back to All Gmail Accounts'}
+              </span>
             </a>
           </div>
         </div>
@@ -330,7 +337,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                         ${discountedUnitPrice.toFixed(2)}
                       </span>
                       <span className="text-xs text-slate-500 font-medium">
-                        / {isSmtp ? 'mo' : isReview ? 'pack' : 'account'}
+                        / {isSmtp ? 'mo' : isReview || isSmm ? 'pack' : 'account'}
                       </span>
                       {currentDiscount > 0 && (
                         <span className="line-through text-xs text-slate-400">
@@ -420,7 +427,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
               <div className="py-4 border-b border-slate-100">
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                   <span className="text-xs font-black uppercase tracking-wider text-slate-800">
-                    {isReview ? 'Order Quantity (Packs):' : `Order Quantity (${isSmtp ? 'Accounts' : 'Pcs'}):`}
+                    {isReview || isSmm ? 'Order Quantity (Packs):' : `Order Quantity (${isSmtp ? 'Accounts' : 'Pcs'}):`}
                   </span>
                   {currentDiscount > 0 && (
                     <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
@@ -431,7 +438,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
 
                 {/* Quick Presets */}
                 <div className="grid grid-cols-4 gap-1.5 mb-3">
-                  {(isReview ? [1, 2, 3, 5] : isSmtp ? [1, 2, 5, 10] : [1, 5, 10, 25]).map((qty) => (
+                  {(isReview || isSmm ? [1, 2, 3, 5] : isSmtp ? [1, 2, 5, 10] : [1, 5, 10, 25]).map((qty) => (
                     <button
                       key={qty}
                       type="button"
@@ -442,7 +449,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
-                      {qty} {isReview ? (qty === 1 ? 'Pack' : 'Packs') : isSmtp ? (qty === 1 ? 'Acct' : 'Accts') : (qty === 1 ? 'Pc' : 'Pcs')}
+                      {qty} {isReview || isSmm ? (qty === 1 ? 'Pack' : 'Packs') : isSmtp ? (qty === 1 ? 'Acct' : 'Accts') : (qty === 1 ? 'Pc' : 'Pcs')}
                     </button>
                   ))}
                 </div>

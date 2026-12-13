@@ -22,7 +22,8 @@ import {
   Calendar,
   Layers,
   Sparkles,
-  Star
+  Star,
+  TrendingUp
 } from 'lucide-react';
 import { detailedServicesData, VINTAGE_YEAR_TIERS } from '../../data/servicesData';
 import { blogGuides } from '../../data/blogData';
@@ -88,6 +89,16 @@ export const SitemapPage: React.FC<SitemapPageProps> = ({
       view: 'review' as AppView,
       desc: 'Buy sticky Google Maps and Trustpilot reviews from aged Local Guide profiles and verified accounts.',
       icon: Star,
+      priority: '0.95',
+      changefreq: 'Daily'
+    },
+    { 
+      title: 'SMM Services Category', 
+      url: 'https://buypvagmail.com/smm', 
+      path: '/smm', 
+      view: 'smm' as AppView,
+      desc: 'High-retention Instagram followers, YouTube subscribers & watch hours, TikTok Live followers, and Facebook growth packs.',
+      icon: TrendingUp,
       priority: '0.95',
       changefreq: 'Daily'
     },

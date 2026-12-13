@@ -1980,6 +1980,489 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         }
       }
     ]
+  },
+  {
+    id: 'buy-instagram-smm-services',
+    name: 'Buy Instagram Followers & Engagement',
+    shortDesc: 'High-retention Instagram followers, likes, and Reels reach from real-looking active profiles. Natural drip-feed & 30-day refill warranty.',
+    shortDescription: 'Boost Instagram authority with real-looking active followers, organic likes, and Reels engagement delivered via safe drip-feed pacing with a 30-day refill guarantee.',
+    description: 'Scale your Instagram brand presence, creator credibility, and conversion rate with our high-retention SMM growth packages. Every follower profile includes realistic avatars, bio history, and natural delivery pacing designed to stay safe under Instagram anti-spam filters. Backed by a 30-day automated refill guarantee.',
+    heroTagline: 'High-Retention Instagram Followers & Engagement Built for Agencies & Creators',
+    longDescription: 'Building social proof on Instagram accelerates ad performance, sponsorship approval, and organic discovery. Our Instagram SMM packages deliver active-looking profiles through gradual drip-feed schedules so growth patterns appear completely natural. No password is ever required—just provide your public handle or post URL.',
+    focusKeyword: 'buy instagram followers',
+    tags: [
+      'buy instagram followers',
+      'instagram smm panel',
+      'non drop instagram followers',
+      'instagram reels engagement',
+      'real looking ig followers',
+      'smm growth services'
+    ],
+    basePrice: 12,
+    baseQuantity: 1,
+    unitPrice: 12.0,
+    popular: true,
+    bestValue: true,
+    age: 'Active Aged Profiles',
+    category: 'smm',
+    country: 'USA / Tier-1 / Global',
+    countryCode: 'US',
+    inStock: 1200,
+    rating: 4.96,
+    reviewsCount: 540,
+    features: [
+      '1,000 ($12), 5,000 ($49) & 10,000 ($89) Growth Packs',
+      'High-Retention Non-Drop Profiles With Avatars & Bios',
+      'No Password Required — Public Username / URL Only',
+      'Natural Drip-Feed Pacing (Algorithm Safe)',
+      'Supports Personal, Creator & Business Accounts',
+      'Starts Within 15–60 Minutes of Confirmation',
+      '30-Day Free Automated Refill Guarantee'
+    ],
+    specs: {
+      phoneType: 'Verified Active Social Profiles',
+      recoveryMail: true,
+      twoFA: true,
+      ipOrigin: 'Residential Mobile & ISP IPs',
+      deliveryTime: 'Starts within 15–60 mins',
+      warranty: '30-Day Free Refill Guarantee'
+    },
+    useCases: [
+      'Brand & E-Commerce Store Social Proof Optimization',
+      'Creator Sponsorship & Verification Readiness',
+      'Increasing Paid Meta Ads Profile Click-Through Trust',
+      'Agency Client Social Media Management Scaling',
+      'Product Launch & Reels Virality Momentum'
+    ],
+    loginInstructions: [
+      'Ensure your Instagram account is set to Public before ordering.',
+      'Enter your Instagram username or profile URL in the order notes.',
+      'Delivery begins automatically within 15 to 60 minutes.',
+      'Contact 24/7 Telegram support anytime for custom drip speed or refill checks.'
+    ],
+    bestTools: ['Instagram Insights', 'Meta Business Suite', 'Sprout Social', 'Later', 'Hootsuite'],
+    sampleFormat: 'Instagram Handle / URL : Package Selected : Drip Speed : 30-Day Refill Active',
+    packages: [
+      {
+        id: 'ig-1000-followers',
+        name: '1,000 Real-Look Followers',
+        quantity: 1,
+        price: 12,
+        unitPrice: 12.0,
+        discountPercent: 0,
+        badge: 'Starter Growth',
+        features: [
+          '1,000 High-Retention Followers',
+          'Realistic Profiles & Avatars',
+          'No Password Needed',
+          'Gradual Natural Delivery',
+          '30-Day Free Refill'
+        ]
+      },
+      {
+        id: 'ig-5000-followers',
+        name: '5,000 Real-Look Followers',
+        quantity: 1,
+        price: 49,
+        unitPrice: 49.0,
+        discountPercent: 0,
+        badge: 'Most Popular',
+        isPopular: true,
+        features: [
+          '5,000 High-Retention Followers',
+          'Bonus 500 Post/Reel Likes Included',
+          'Tier-1 Mixed Active Profiles',
+          'Drip-Feed Algorithm Protection',
+          '30-Day Free Refill'
+        ]
+      },
+      {
+        id: 'ig-10000-followers',
+        name: '10,000 Agency Authority Pack',
+        quantity: 1,
+        price: 89,
+        unitPrice: 89.0,
+        discountPercent: 0,
+        badge: 'Agency Tier',
+        features: [
+          '10,000 High-Retention Followers',
+          'Bonus 1,500 Likes & Reels Views',
+          'Priority Queue Dispatch',
+          'Custom Drip Schedule Support',
+          '30-Day Free Refill'
+        ]
+      }
+    ],
+    variants: [
+      {
+        id: 'ig-1000-followers',
+        name: '1,000 Real-Look Followers ($12)',
+        shortLabel: '1,000 Followers',
+        description: '1,000 high-retention Instagram followers with natural drip delivery and 30-day refill.',
+        unitPrice: 12.00,
+        inStock: 500,
+        badge: 'Starter',
+        specs: {
+          trustScore: '99.1%',
+          deliverability: 'Non-Drop Refill',
+          age: 'Active Profiles',
+          ipOrigin: 'Residential Mobile'
+        }
+      },
+      {
+        id: 'ig-5000-followers',
+        name: '5,000 Real-Look Followers ($49)',
+        shortLabel: '5,000 Followers',
+        description: '5,000 high-retention followers plus 500 bonus likes for rapid social authority.',
+        unitPrice: 49.00,
+        inStock: 420,
+        badge: 'Most Popular',
+        isPopular: true,
+        specs: {
+          trustScore: '99.5%',
+          deliverability: 'Non-Drop Refill',
+          age: 'Aged Active Profiles',
+          ipOrigin: 'USA / Tier-1 Mixed'
+        }
+      },
+      {
+        id: 'ig-10000-followers',
+        name: '10,000 Agency Authority Pack ($89)',
+        shortLabel: '10,000 Followers',
+        description: '10,000 authority followers plus 1,500 bonus engagement signals for agencies & brands.',
+        unitPrice: 89.00,
+        inStock: 280,
+        badge: 'Best Value',
+        specs: {
+          trustScore: '99.7%',
+          deliverability: 'Priority Drip-Feed',
+          age: 'Seasoned Profiles',
+          ipOrigin: 'USA / Tier-1 Residential'
+        }
+      }
+    ]
+  },
+  {
+    id: 'buy-youtube-smm-services',
+    name: 'Buy YouTube Subscribers & Watch Hours',
+    shortDesc: 'Monetization-safe YouTube subscribers and high-retention 4,000 watch hours from real active Google accounts.',
+    shortDescription: 'Accelerate YouTube Partner Program (YPP) eligibility with high-retention subscribers and organic watch hours delivered safely from active accounts.',
+    description: 'Reach YouTube monetization milestones faster with monetization-safe subscribers and genuine watch-time hours. Our YouTube SMM infrastructure uses diverse residential sessions and organic referrer pathways so retention stays stable without risking channel warnings.',
+    heroTagline: 'Monetization-Safe YouTube Subscribers & 4,000 Watch Hours for Channel Growth',
+    longDescription: 'Meeting the 1,000 subscribers and 4,000 public watch hours requirement is the hardest hurdle for new channels and automation agencies. Our YouTube growth packs deliver steady daily subscribers and long-session watch hours on videos 15+ minutes long—helping channels qualify cleanly for AdSense and brand deals.',
+    focusKeyword: 'buy youtube subscribers and watch hours',
+    tags: [
+      'buy youtube subscribers',
+      'buy 4000 youtube watch hours',
+      'youtube monetization package',
+      'non drop youtube subs',
+      'youtube smm services',
+      'youtube channel growth'
+    ],
+    basePrice: 29,
+    baseQuantity: 1,
+    unitPrice: 29.0,
+    popular: true,
+    bestValue: false,
+    age: 'Monetization Safe',
+    category: 'smm',
+    country: 'USA / UK / CA / Global',
+    countryCode: 'US',
+    inStock: 760,
+    rating: 4.98,
+    reviewsCount: 415,
+    features: [
+      '500 Subs ($29), 1,000 Subs ($55) & 4,000 Watch Hours ($95)',
+      '100% YouTube Partner Program (YPP) Compliant Traffic',
+      'Organic Referrer Sources (Browse, Suggested & Search)',
+      'Real Active Google Accounts — Zero Bot Patterns',
+      'No Channel Login Required — Channel/Video URL Only',
+      'Steady Daily Delivery Rate for Maximum Retention',
+      '30-Day Free Refill & Drop Protection Guarantee'
+    ],
+    specs: {
+      phoneType: 'Aged Active Google Accounts',
+      recoveryMail: true,
+      twoFA: true,
+      ipOrigin: 'Diverse Residential ISP Network',
+      deliveryTime: 'Starts within 2–6 hrs (Drip-fed)',
+      warranty: '30-Day Free Refill Guarantee'
+    },
+    useCases: [
+      'Unlocking YouTube Partner Program (YPP) AdSense Monetization',
+      'Faceless YouTube Automation Channel Launches',
+      'SaaS & Agency Brand Authority Channels',
+      'Boosting Initial Video Ranking Velocity',
+      'Client Reputation & Video Marketing Campaigns'
+    ],
+    loginInstructions: [
+      'Provide your public YouTube channel URL (and a 30+ min video URL for Watch Hours).',
+      'Ensure subscriber count is visible and videos allow embedding.',
+      'Delivery starts smoothly within 2 to 6 hours.',
+      'Monitor progress directly in YouTube Studio Analytics.'
+    ],
+    bestTools: ['YouTube Studio', 'vidIQ', 'TubeBuddy', 'Google Analytics 4'],
+    sampleFormat: 'YouTube Channel / Video URL : Selected Package : Organic Referrer Drip : 30-Day Refill',
+    packages: [
+      {
+        id: 'yt-500-subs',
+        name: '500 High-Retention Subscribers',
+        quantity: 1,
+        price: 29,
+        unitPrice: 29.0,
+        discountPercent: 0,
+        badge: 'Starter Pack',
+        features: [
+          '500 High-Retention Subscribers',
+          'Drip-Fed 50–100 Subs/Day',
+          'Active Google User Accounts',
+          'Safe for AdSense Channels',
+          '30-Day Refill Guarantee'
+        ]
+      },
+      {
+        id: 'yt-1000-subs',
+        name: '1,000 Monetization Subscribers',
+        quantity: 1,
+        price: 55,
+        unitPrice: 55.0,
+        discountPercent: 0,
+        badge: 'Most Popular',
+        isPopular: true,
+        features: [
+          '1,000 High-Retention Subscribers',
+          'Full YPP Subscriber Milestone',
+          'Natural Organic Pacing',
+          'Zero Password Needed',
+          '30-Day Refill Guarantee'
+        ]
+      },
+      {
+        id: 'yt-4000-watch-hours',
+        name: '4,000 Watch Hours Pack',
+        quantity: 1,
+        price: 95,
+        unitPrice: 95.0,
+        discountPercent: 0,
+        badge: 'YPP Ready',
+        features: [
+          '4,000 Public Watch Hours',
+          'High Audience Retention Sessions',
+          'Monetization Review Safe',
+          'Works Best on 30–60 Min Videos',
+          '30-Day Refill Guarantee'
+        ]
+      }
+    ],
+    variants: [
+      {
+        id: 'yt-500-subs',
+        name: '500 High-Retention Subscribers ($29)',
+        shortLabel: '500 Subscribers',
+        description: '500 non-drop YouTube subscribers delivered organically over 5–7 days.',
+        unitPrice: 29.00,
+        inStock: 310,
+        badge: 'Starter',
+        specs: {
+          trustScore: '99.4%',
+          deliverability: 'Monetization Safe',
+          age: 'Active Google Profiles',
+          ipOrigin: 'USA / Global Residential'
+        }
+      },
+      {
+        id: 'yt-1000-subs',
+        name: '1,000 Monetization Subscribers ($55)',
+        shortLabel: '1,000 Subscribers',
+        description: '1,000 high-retention subscribers to hit the YouTube Partner Program threshold.',
+        unitPrice: 55.00,
+        inStock: 290,
+        badge: 'Most Popular',
+        isPopular: true,
+        specs: {
+          trustScore: '99.7%',
+          deliverability: 'YPP Compliant',
+          age: 'Aged Google Accounts',
+          ipOrigin: 'Tier-1 Residential IPs'
+        }
+      },
+      {
+        id: 'yt-4000-watch-hours',
+        name: '4,000 Watch Hours Pack ($95)',
+        shortLabel: '4,000 Watch Hours',
+        description: '4,000 organic public watch hours from diverse residential viewers for monetization.',
+        unitPrice: 95.00,
+        inStock: 160,
+        badge: 'YPP Milestone',
+        specs: {
+          trustScore: '99.8%',
+          deliverability: 'High Retention',
+          age: 'Long-Session Viewers',
+          ipOrigin: 'Clean Residential Pool'
+        }
+      }
+    ]
+  },
+  {
+    id: 'buy-tiktok-facebook-smm-services',
+    name: 'Buy TikTok & Facebook Growth Packs',
+    shortDesc: 'Targeted TikTok Live-ready followers, Facebook page likes, and multi-platform engagement packs with fast drip delivery.',
+    shortDescription: 'Unlock TikTok Live & Shop eligibility and grow Facebook Business Pages with authentic-looking followers, likes, and cross-platform engagement.',
+    description: 'Grow across TikTok and Facebook simultaneously with clean, non-drop follower and engagement packs. Unlock TikTok Live streaming (1,000+ followers), strengthen Facebook Business Page credibility before launching ad campaigns, or deploy a full 5,000 multi-platform agency bundle.',
+    heroTagline: 'TikTok Live-Ready Followers & Facebook Business Page Authority Packs',
+    longDescription: 'Running paid ads on fresh Facebook Pages or launching TikTok Shop without social proof lowers conversion rates and triggers higher CPAs. Our TikTok & Facebook SMM packs establish instant authority using active residential profiles with gradual delivery and 30-day drop protection.',
+    focusKeyword: 'buy tiktok and facebook followers',
+    tags: [
+      'buy tiktok followers',
+      'tiktok 1000 followers live',
+      'buy facebook page likes',
+      'facebook page followers',
+      'social media marketing panel',
+      'multi platform smm bundle'
+    ],
+    basePrice: 15,
+    baseQuantity: 1,
+    unitPrice: 15.0,
+    popular: false,
+    bestValue: true,
+    age: 'Active Social Profiles',
+    category: 'smm',
+    country: 'USA / UK / Global',
+    countryCode: 'US',
+    inStock: 940,
+    rating: 4.95,
+    reviewsCount: 380,
+    features: [
+      'TikTok 1k ($15), Facebook 1k ($18) & 5k Bundle ($65)',
+      'Unlocks TikTok Live & Link-in-Bio Thresholds',
+      'Builds Facebook Business Page Trust Before Meta Ads',
+      'Active Profiles With Realistic Posting History',
+      'Zero Account Access or Password Required',
+      'Fast Automated Start (15–60 Minutes)',
+      '30-Day Free Automated Refill Warranty'
+    ],
+    specs: {
+      phoneType: 'Verified Active Social Profiles',
+      recoveryMail: true,
+      twoFA: true,
+      ipOrigin: 'Residential Mobile & Wi-Fi IPs',
+      deliveryTime: 'Starts within 15–60 mins',
+      warranty: '30-Day Free Refill Guarantee'
+    },
+    useCases: [
+      'Unlocking TikTok Live Streaming & Bio Links (1,000+ Followers)',
+      'Warming Up New Facebook Business Pages Before Ad Spend',
+      'E-Commerce Dropshipping Brand Trust Building',
+      'Affiliate & Influencer Cross-Channel Growth',
+      'Multi-Platform Digital Agency Client Onboarding'
+    ],
+    loginInstructions: [
+      'Provide your public TikTok profile URL or Facebook Page link at checkout.',
+      'For the Multi-Platform Bundle, list how you want followers split across links.',
+      'Our system begins smooth drip-feed delivery within 15–60 minutes.',
+      'All orders include 30-day free refill support via Telegram or Email.'
+    ],
+    bestTools: ['TikTok Creator Center', 'Meta Business Manager', 'TikTok Ads Manager', 'Buffer'],
+    sampleFormat: 'Profile / Page URL : Platform Pack : Natural Drip Schedule : 30-Day Refill',
+    packages: [
+      {
+        id: 'tt-1000-followers',
+        name: '1,000 TikTok Followers (Live Ready)',
+        quantity: 1,
+        price: 15,
+        unitPrice: 15.0,
+        discountPercent: 0,
+        badge: 'Live Unlock',
+        features: [
+          '1,000 High-Retention TikTok Followers',
+          'Unlocks TikTok Live & Bio Link',
+          'Active Profiles With Avatars',
+          'Fast Natural Delivery',
+          '30-Day Free Refill'
+        ]
+      },
+      {
+        id: 'fb-1000-page-likes',
+        name: '1,000 Facebook Page Followers',
+        quantity: 1,
+        price: 18,
+        unitPrice: 18.0,
+        discountPercent: 0,
+        badge: 'Most Popular',
+        isPopular: true,
+        features: [
+          '1,000 Facebook Page Likes & Followers',
+          'Ideal for Meta Ads Page Credibility',
+          'Active Consumer Profiles',
+          'Safe Drip-Feed Pacing',
+          '30-Day Free Refill'
+        ]
+      },
+      {
+        id: 'smm-cross-platform-pro',
+        name: '5,000 Multi-Platform Bundle',
+        quantity: 1,
+        price: 65,
+        unitPrice: 65.0,
+        discountPercent: 0,
+        badge: 'Agency Bundle',
+        features: [
+          '5,000 Followers Split Across IG, TikTok & FB',
+          'Custom Channel Allocation Included',
+          'Bonus 1,000 Engagement Likes/Views',
+          'Priority Agency Support Desk',
+          '30-Day Free Refill'
+        ]
+      }
+    ],
+    variants: [
+      {
+        id: 'tt-1000-followers',
+        name: '1,000 TikTok Followers ($15)',
+        shortLabel: '1k TikTok',
+        description: '1,000 active-looking TikTok followers to unlock TikTok Live and bio links.',
+        unitPrice: 15.00,
+        inStock: 390,
+        badge: 'Live Ready',
+        specs: {
+          trustScore: '99.2%',
+          deliverability: 'Non-Drop Refill',
+          age: 'Active TikTok Profiles',
+          ipOrigin: 'Residential Mobile'
+        }
+      },
+      {
+        id: 'fb-1000-page-likes',
+        name: '1,000 Facebook Page Followers ($18)',
+        shortLabel: '1k Facebook',
+        description: '1,000 Facebook Page followers & likes for immediate business page authority.',
+        unitPrice: 18.00,
+        inStock: 350,
+        badge: 'Most Popular',
+        isPopular: true,
+        specs: {
+          trustScore: '99.4%',
+          deliverability: 'Ads-Safe Delivery',
+          age: 'Aged Consumer Profiles',
+          ipOrigin: 'USA / Global IPs'
+        }
+      },
+      {
+        id: 'smm-cross-platform-pro',
+        name: '5,000 Multi-Platform Bundle ($65)',
+        shortLabel: '5k Multi-Platform',
+        description: '5,000 high-retention followers split across Instagram, TikTok, and Facebook.',
+        unitPrice: 65.00,
+        inStock: 200,
+        badge: 'Best Value',
+        specs: {
+          trustScore: '99.6%',
+          deliverability: 'Priority Drip',
+          age: 'Seasoned Profiles',
+          ipOrigin: 'Tier-1 Residential'
+        }
+      }
+    ]
   }
 ];
 

@@ -24,6 +24,12 @@ export const REVIEW_SLUGS = {
   TRUATPILOT: 'buy-truatpilot-reviews',
 } as const;
 
+export const SMM_SLUGS = {
+  INSTAGRAM: 'buy-instagram-smm-services',
+  YOUTUBE: 'buy-youtube-smm-services',
+  TIKTOK_FACEBOOK: 'buy-tiktok-facebook-smm-services',
+} as const;
+
 const SLUG_TO_ID_MAP: Record<string, string> = {
   'buy-usa-gmail-accounts': 'usa-gmail-accounts',
   'usa-gmail-accounts': 'usa-gmail-accounts',
@@ -46,6 +52,9 @@ const SLUG_TO_ID_MAP: Record<string, string> = {
   'buy-google-reviews': 'buy-google-reviews',
   'buy-truatpilot-reviews': 'buy-truatpilot-reviews',
   'buy-trustpilot-reviews': 'buy-truatpilot-reviews',
+  'buy-instagram-smm-services': 'buy-instagram-smm-services',
+  'buy-youtube-smm-services': 'buy-youtube-smm-services',
+  'buy-tiktok-facebook-smm-services': 'buy-tiktok-facebook-smm-services',
 };
 
 const ID_TO_SLUG_MAP: Record<string, string> = {
@@ -60,7 +69,23 @@ const ID_TO_SLUG_MAP: Record<string, string> = {
   'smtp-relay-services-account': 'buy-smtp-relay-services-account',
   'buy-google-reviews': 'buy-google-reviews',
   'buy-truatpilot-reviews': 'buy-truatpilot-reviews',
+  'buy-instagram-smm-services': 'buy-instagram-smm-services',
+  'buy-youtube-smm-services': 'buy-youtube-smm-services',
+  'buy-tiktok-facebook-smm-services': 'buy-tiktok-facebook-smm-services',
 };
+
+export function isSmmProduct(idOrProduct: string | { id: string; category?: string }): boolean {
+  if (!idOrProduct) return false;
+  const id = typeof idOrProduct === 'string' ? idOrProduct : idOrProduct.id;
+  const category = typeof idOrProduct === 'object' ? idOrProduct.category : undefined;
+  return (
+    category === 'smm' ||
+    id === SMM_SLUGS.INSTAGRAM ||
+    id === SMM_SLUGS.YOUTUBE ||
+    id === SMM_SLUGS.TIKTOK_FACEBOOK ||
+    id.includes('-smm-')
+  );
+}
 
 export function isReviewProduct(idOrProduct: string | { id: string; category?: string }): boolean {
   if (!idOrProduct) return false;
@@ -109,6 +134,9 @@ export function getServiceSlug(idOrProduct: string | { id: string; category?: st
 export function getProductPath(idOrProduct: string | { id: string; category?: string }): string {
   const id = typeof idOrProduct === 'string' ? idOrProduct : idOrProduct.id;
   const slug = getServiceSlug(id);
+  if (isSmmProduct(idOrProduct)) {
+    return `/smm/${slug}/`;
+  }
   if (isReviewProduct(idOrProduct)) {
     return `/review/${slug}/`;
   }
@@ -124,6 +152,11 @@ export function getProductFullUrl(idOrProduct: string | { id: string; category?:
 
 export function getProductSeoTitle(product: { name: string; id: string; category?: string }): string {
   const isReview = isReviewProduct(product);
-  const suffix = isReview ? '100% Verified Sticky Review' : '100% Verified Account';
+  const isSmm = isSmmProduct(product);
+  const suffix = isSmm
+    ? '100% Real-Retention SMM Growth'
+    : isReview
+      ? '100% Verified Sticky Review'
+      : '100% Verified Account';
   return `${product.name} - ${suffix}`;
 }

@@ -18,7 +18,10 @@ import {
   TrendingUp,
   Send,
   Mail,
-  Server
+  Server,
+  Users,
+  PlayCircle,
+  Share2
 } from 'lucide-react';
 import { SiteIdentityLogo } from './GmailLogo';
 import { CartItem } from '../types';
@@ -57,12 +60,16 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileSmtpOpen, setMobileSmtpOpen] = useState(false);
   const [reviewDropdownOpen, setReviewDropdownOpen] = useState(false);
   const [mobileReviewOpen, setMobileReviewOpen] = useState(false);
+  const [smmDropdownOpen, setSmmDropdownOpen] = useState(false);
+  const [mobileSmmOpen, setMobileSmmOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const smtpDropdownRef = useRef<HTMLDivElement>(null);
   const smtpTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const reviewDropdownRef = useRef<HTMLDivElement>(null);
   const reviewTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const smmDropdownRef = useRef<HTMLDivElement>(null);
+  const smmTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleDropdownMouseEnter = () => {
     if (hoverTimeoutRef.current) {
@@ -115,6 +122,23 @@ export const Header: React.FC<HeaderProps> = ({
     }, 180);
   };
 
+  const handleSmmMouseEnter = () => {
+    if (smmTimeoutRef.current) {
+      clearTimeout(smmTimeoutRef.current);
+      smmTimeoutRef.current = null;
+    }
+    setSmmDropdownOpen(true);
+  };
+
+  const handleSmmMouseLeave = () => {
+    if (smmTimeoutRef.current) {
+      clearTimeout(smmTimeoutRef.current);
+    }
+    smmTimeoutRef.current = setTimeout(() => {
+      setSmmDropdownOpen(false);
+    }, 180);
+  };
+
   const totalCartItems = cart.length;
 
   useEffect(() => {
@@ -136,6 +160,9 @@ export const Header: React.FC<HeaderProps> = ({
       if (reviewDropdownRef.current && !reviewDropdownRef.current.contains(event.target as Node)) {
         setReviewDropdownOpen(false);
       }
+      if (smmDropdownRef.current && !smmDropdownRef.current.contains(event.target as Node)) {
+        setSmmDropdownOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
@@ -148,6 +175,9 @@ export const Header: React.FC<HeaderProps> = ({
       }
       if (reviewTimeoutRef.current) {
         clearTimeout(reviewTimeoutRef.current);
+      }
+      if (smmTimeoutRef.current) {
+        clearTimeout(smmTimeoutRef.current);
       }
     };
   }, []);
@@ -260,11 +290,42 @@ export const Header: React.FC<HeaderProps> = ({
     }
   ];
 
+  const smmSubmenuItems = [
+    {
+      id: 'buy-instagram-smm-services',
+      title: 'Buy Instagram Followers & Engagement',
+      price: 'From $12',
+      subtitle: '1k, 5k & 10k Packs · 30-Day Refill',
+      icon: Users,
+      iconBg: 'bg-indigo-50 text-indigo-600',
+      priceBg: 'bg-indigo-50 text-indigo-600 border border-indigo-100'
+    },
+    {
+      id: 'buy-youtube-smm-services',
+      title: 'Buy YouTube Subscribers & Watch Hours',
+      price: 'From $29',
+      subtitle: '500–1k Subs & 4,000 Watch Hours',
+      icon: PlayCircle,
+      iconBg: 'bg-red-50 text-red-600',
+      priceBg: 'bg-red-50 text-red-600 border border-red-100'
+    },
+    {
+      id: 'buy-tiktok-facebook-smm-services',
+      title: 'Buy TikTok & Facebook Growth Packs',
+      price: 'From $15',
+      subtitle: 'TikTok Live 1k, FB Page & 5k Bundle',
+      icon: Share2,
+      iconBg: 'bg-sky-50 text-sky-600',
+      priceBg: 'bg-sky-50 text-sky-600 border border-sky-100'
+    }
+  ];
+
   const navItems: { label: string; id: string; badge?: string }[] = [
     { label: 'Home', id: 'home' },
     { label: 'Gmail', id: 'services' },
     { label: 'Smtp', id: 'smtp' },
     { label: 'Review', id: 'review' },
+    { label: 'SMM', id: 'smm' },
     { label: 'Pricing', id: 'pricing' }
   ];
 
@@ -274,6 +335,7 @@ export const Header: React.FC<HeaderProps> = ({
     setServicesDropdownOpen(false);
     setSmtpDropdownOpen(false);
     setReviewDropdownOpen(false);
+    setSmmDropdownOpen(false);
 
     if (onNavigateToPage) {
       if (id === 'services') {
@@ -282,6 +344,8 @@ export const Header: React.FC<HeaderProps> = ({
         onNavigateToPage('smtp');
       } else if (id === 'review') {
         onNavigateToPage('review');
+      } else if (id === 'smm') {
+        onNavigateToPage('smm');
       } else if (id === 'pricing') {
         onNavigateToPage('pricing');
       } else if (id === 'about') {
@@ -692,6 +756,104 @@ export const Header: React.FC<HeaderProps> = ({
                   );
                 }
 
+                if (item.id === 'smm') {
+                  return (
+                    <div
+                      key="smm"
+                      className="relative"
+                      ref={smmDropdownRef}
+                      onMouseEnter={handleSmmMouseEnter}
+                      onMouseLeave={handleSmmMouseLeave}
+                    >
+                      <a
+                        href="/smm"
+                        onClick={(e) => {
+                          handleLinkClick(e, () => {
+                            handleNavClick('smm');
+                            setSmmDropdownOpen(false);
+                          });
+                        }}
+                        className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150 relative flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap ${
+                          smmDropdownOpen || activeSection === 'smm'
+                            ? 'text-indigo-600 bg-indigo-50/90 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span>SMM</span>
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${smmDropdownOpen ? 'rotate-180 text-indigo-600' : 'text-slate-400'}`} />
+                      </a>
+
+                      {/* SMM Dropdown Menu */}
+                      <div
+                        className={`absolute top-full left-0 pt-2 w-[390px] z-50 transition-all duration-200 ease-out origin-top-left transform ${
+                          smmDropdownOpen
+                            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto visible'
+                            : 'opacity-0 scale-95 -translate-y-2 pointer-events-none invisible'
+                        }`}
+                      >
+                        <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2.5 backdrop-blur-md">
+                          <div className="px-3 py-1.5 text-[10px] font-extrabold tracking-wider text-slate-400 uppercase flex items-center justify-between">
+                            <span>SOCIAL MEDIA MARKETING (SMM)</span>
+                            <span className="text-[10px] text-indigo-600 font-bold bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200">
+                              30-Day Refill
+                            </span>
+                          </div>
+
+                          <div className="space-y-1 mt-1">
+                            {smmSubmenuItems.map((subItem) => {
+                              const IconComponent = subItem.icon;
+                              return (
+                                <a
+                                  key={subItem.id}
+                                  href={getProductPath(subItem.id)}
+                                  onClick={(e) => {
+                                    handleLinkClick(e, () => handleSubmenuServiceClick(subItem.id));
+                                  }}
+                                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-all duration-150 cursor-pointer group"
+                                >
+                                  <div className="flex items-center gap-3">
+                                    <div className={`w-9 h-9 rounded-xl ${subItem.iconBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-150 shadow-xs`}>
+                                      <IconComponent className="w-4 h-4 stroke-[2.2]" />
+                                    </div>
+                                    <div className="flex flex-col text-left">
+                                      <span className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                                        {subItem.title}
+                                      </span>
+                                      <span className="text-[11px] text-slate-500 font-medium line-clamp-1">
+                                        {subItem.subtitle}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  <span className={`text-[11px] font-black px-2 py-0.5 rounded-md ${subItem.priceBg} shrink-0 ml-2 group-hover:scale-105 transition-transform duration-150`}>
+                                    {subItem.price}
+                                  </span>
+                                </a>
+                              );
+                            })}
+                          </div>
+
+                          <div className="pt-2 mt-1.5 border-t border-slate-100">
+                            <a
+                              href="/smm"
+                              onClick={(e) => {
+                                handleLinkClick(e, () => {
+                                  setSmmDropdownOpen(false);
+                                  handleNavClick('smm');
+                                });
+                              }}
+                              className="w-full py-2.5 text-center text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50/70 rounded-xl transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <span>Explore All SMM Growth Packages</span>
+                              <span className="text-sm font-black transition-transform group-hover:translate-x-0.5">→</span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
                 const targetHref = item.id === 'home' 
                   ? '/' 
                   : item.id === 'services' 
@@ -700,7 +862,9 @@ export const Header: React.FC<HeaderProps> = ({
                       ? '/smtp'
                       : item.id === 'review'
                         ? '/review'
-                        : `/${encodeURIComponent(item.id)}`;
+                        : item.id === 'smm'
+                          ? '/smm'
+                          : `/${encodeURIComponent(item.id)}`;
 
                 return (
                   <a
@@ -979,6 +1143,75 @@ export const Header: React.FC<HeaderProps> = ({
                   );
                 }
 
+                if (item.id === 'smm') {
+                  return (
+                    <div key="mobile-smm" className="space-y-1">
+                      <button
+                        onClick={() => setMobileSmmOpen(!mobileSmmOpen)}
+                        className={`w-full text-left px-4 py-3 rounded-xl text-base font-semibold flex items-center justify-between ${
+                          activeSection === 'smm' || mobileSmmOpen
+                            ? 'bg-indigo-50 text-indigo-600'
+                            : 'text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span>SMM</span>
+                          <span className="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded">
+                            3 Services
+                          </span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${mobileSmmOpen ? 'rotate-180 text-indigo-600' : 'text-slate-400'}`} />
+                      </button>
+
+                      {mobileSmmOpen && (
+                        <div className="pl-2 pr-1 py-1 space-y-1 bg-indigo-50/40 rounded-xl border border-indigo-100">
+                          {smmSubmenuItems.map((subItem) => {
+                            const IconComponent = subItem.icon;
+                            return (
+                              <a
+                                key={`m-${subItem.id}`}
+                                href={getProductPath(subItem.id)}
+                                onClick={(e) => {
+                                  handleLinkClick(e, () => {
+                                    handleSubmenuServiceClick(subItem.id);
+                                    setMobileMenuOpen(false);
+                                  });
+                                }}
+                                className="flex items-center justify-between p-2 rounded-lg hover:bg-white transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <div className={`w-7 h-7 rounded-lg ${subItem.iconBg} flex items-center justify-center shrink-0`}>
+                                    <IconComponent className="w-3.5 h-3.5" />
+                                  </div>
+                                  <div className="flex flex-col">
+                                    <span className="text-xs font-bold text-slate-800 line-clamp-1">{subItem.title}</span>
+                                    <span className="text-[10px] text-slate-500">{subItem.subtitle}</span>
+                                  </div>
+                                </div>
+                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${subItem.priceBg}`}>
+                                  {subItem.price}
+                                </span>
+                              </a>
+                            );
+                          })}
+                          <a
+                            href="/smm"
+                            onClick={(e) => {
+                              handleLinkClick(e, () => {
+                                handleNavClick('smm');
+                                setMobileMenuOpen(false);
+                              });
+                            }}
+                            className="block w-full text-center py-2 text-xs font-bold text-indigo-600 hover:underline"
+                          >
+                            View All SMM Services →
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
                 const targetMobileHref = item.id === 'home' 
                   ? '/' 
                   : item.id === 'services' 
@@ -987,7 +1220,9 @@ export const Header: React.FC<HeaderProps> = ({
                       ? '/smtp'
                       : item.id === 'review'
                         ? '/review'
-                        : `/${encodeURIComponent(item.id)}`;
+                        : item.id === 'smm'
+                          ? '/smm'
+                          : `/${encodeURIComponent(item.id)}`;
 
                 return (
                   <a

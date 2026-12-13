@@ -209,6 +209,8 @@ export function calculateProductPricing(
   const finalTotal = +(rawSubtotal * (1 - discount)).toFixed(2);
   const discountedUnitRate = +(finalTotal / safeQty).toFixed(2);
 
+  const isSmm = product.category === 'smm' || product.id.includes('-smm-');
+
   return {
     totalPrice: finalTotal,
     unitPrice: discountedUnitRate,
@@ -218,7 +220,7 @@ export function calculateProductPricing(
     variantName: variantName || matchedVariant?.name,
     variantId: matchedVariant?.id || packageId || matchedPkg?.id,
     isSmtp: false,
-    quantityLabel: `${safeQty} Accounts`
+    quantityLabel: isSmm ? `${safeQty} ${safeQty === 1 ? 'Pack' : 'Packs'}` : `${safeQty} Accounts`
   };
 }
 

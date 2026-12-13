@@ -42,6 +42,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
 
   const categories = [
     { id: 'all', label: `All Services (${servicesData.length})` },
+    { id: 'smm', label: 'SMM (3)' },
     { id: 'review', label: '⭐ Review (2)' },
     { id: 'smtp', label: '🚀 Smtp Sending (3)' },
     { id: 'usa', label: '🇺🇸 USA Residential' },
@@ -263,19 +264,19 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                     <div className="flex items-baseline justify-between">
                       <div>
                         <span className="text-xs font-medium text-slate-500">
-                          {product.category === 'smtp' ? 'Starting Plan: ' : product.category === 'review' ? 'Starting From: ' : 'Base Pack: '}
+                          {product.category === 'smtp' ? 'Starting Plan: ' : product.category === 'review' || product.category === 'smm' ? 'Starting From: ' : 'Base Pack: '}
                         </span>
                         <span className="text-lg font-black text-slate-900">${product.basePrice}</span>
                         <span className="text-xs text-slate-600 font-semibold"> 
-                          {product.category === 'smtp' ? ' (50k / mo)' : product.category === 'review' ? (product.id === 'buy-google-reviews' ? ' (03 Local Guide)' : ' (03 Verified)') : ` (${product.baseQuantity} ${product.baseQuantity === 1 ? 'pc' : 'pcs'})`}
+                          {product.category === 'smtp' ? ' (50k / mo)' : product.category === 'review' ? (product.id === 'buy-google-reviews' ? ' (03 Local Guide)' : ' (03 Verified)') : product.category === 'smm' ? ' / pack' : ` (${product.baseQuantity} ${product.baseQuantity === 1 ? 'pc' : 'pcs'})`}
                         </span>
                       </div>
                       <div className="text-right">
                         <span className="text-[11px] text-slate-500 block">
-                          {product.category === 'smtp' ? 'Monthly Plan' : product.category === 'review' ? 'Package Options' : 'Unit Rate:'}
+                          {product.category === 'smtp' ? 'Monthly Plan' : product.category === 'review' ? 'Package Options' : product.category === 'smm' ? 'SMM Growth' : 'Unit Rate:'}
                         </span>
                         <span className="text-xs font-bold text-blue-600">
-                          {product.category === 'smtp' ? 'Verified Sending' : product.category === 'review' ? '03 or 05 Reviews' : `$${product.unitPrice.toFixed(2)}/each`}
+                          {product.category === 'smtp' ? 'Verified Sending' : product.category === 'review' ? '03 or 05 Reviews' : product.category === 'smm' ? '30-Day Refill' : `$${product.unitPrice.toFixed(2)}/each`}
                         </span>
                       </div>
                     </div>
@@ -289,6 +290,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                           ? 'Select Email Volume / Month:' 
                           : product.category === 'review'
                           ? 'Select Review Package:'
+                          : product.category === 'smm'
+                          ? 'Select Packs:'
                           : 'Select Quantity:'}
                       </span>
                       <span className="text-blue-600 font-semibold">
@@ -298,6 +301,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                           ? (product.id === 'buy-google-reviews'
                               ? (currentQty === 5 ? '05 Google Review ($35)' : '03 Local Guide ($27)')
                               : (currentQty === 5 ? '05 Truatpilot Review ($45)' : '03 Verified Review ($39)'))
+                          : product.category === 'smm'
+                          ? `${currentQty} ${currentQty === 1 ? 'Pack' : 'Packs'}`
                           : `${currentQty} ${currentQty === 1 ? 'Account' : 'Accounts'}`}
                       </span>
                     </div>
@@ -528,6 +533,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                           pkgId = currentQty === 5 ? 'truatpilot-review-5-standard' : 'truatpilot-review-3-verified';
                         }
                         onAddToCart(product, currentQty, pkgId, pkgName);
+                      } else if (product.category === 'smm') {
+                        const defaultVariant = product.variants?.[0];
+                        onAddToCart(
+                          product,
+                          currentQty,
+                          defaultVariant?.id,
+                          defaultVariant ? `${product.name} (${defaultVariant.shortLabel || defaultVariant.name})` : undefined
+                        );
                       } else {
                         onAddToCart(product, currentQty);
                       }
@@ -540,6 +553,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                         ? `Add ${currentQty}k Plan to Cart` 
                         : product.category === 'review'
                         ? `Add to Cart (${currentQty} Reviews)`
+                        : product.category === 'smm'
+                        ? `Add to Cart (${currentQty} ${currentQty === 1 ? 'Pack' : 'Packs'})`
                         : `Add to Cart (${currentQty} pcs)`}
                     </span>
                   </button>
