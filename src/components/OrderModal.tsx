@@ -167,10 +167,10 @@ interface QuantityTier {
 
 const DEFAULT_QUANTITY_TIERS: QuantityTier[] = [
   { count: 2, label: 'Starter Pack', saveText: '' },
-  { count: 5, label: '', saveText: 'Save 10%' },
-  { count: 20, label: '', saveText: 'Save $5', isPopular: true },
-  { count: 50, label: '', saveText: 'Save $20' },
-  { count: 100, label: 'Best Agency Rate', saveText: '' }
+  { count: 5, label: 'Standard Rate', saveText: '' },
+  { count: 20, label: 'Popular Pack', saveText: '', isPopular: true },
+  { count: 50, label: 'Agency Pack', saveText: '' },
+  { count: 100, label: 'Bulk Pack', saveText: '' }
 ];
 
 // Bank Transfer Payment Configurations (USD ACH, USD SWIFT, EUR SEPA, GBP UK)
@@ -1271,9 +1271,9 @@ Please provide delivery.`;
                               ${tierPricing.totalPrice}
                             </span>
                             <span className={`text-[10px] font-semibold ${isSelected ? 'text-red-100' : 'text-slate-400'}`}>
-                              {tier.count === 100 
-                                ? `Best Agency Rate ($${tierPricing.unitPrice}/ea)` 
-                                : tier.saveText || tier.label || `$${tierPricing.unitPrice}/ea`}
+                              {tierPricing.discountPercent > 0
+                                ? `Save ${tierPricing.discountPercent}% ($${tierPricing.unitPrice}/ea)`
+                                : `$${tierPricing.unitPrice}/ea`}
                             </span>
                           </button>
                         </div>

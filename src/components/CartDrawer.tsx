@@ -28,11 +28,7 @@ interface CartDrawerProps {
 }
 
 const VALID_COUPONS: Record<string, { discount: number; label: string; minSubtotal?: number; strictAbove?: boolean }> = {
-  'BUYUSAG10': { discount: 0.10, label: '10% OFF Bulk Discount (Orders Over $500)', minSubtotal: 500, strictAbove: true },
-  'PVA10': { discount: 0.10, label: '10% OFF PVA Special' },
-  'WELCOME': { discount: 0.10, label: '10% OFF Welcome Bonus' },
-  'SAVE20': { discount: 0.20, label: '20% OFF Bulk Discount', minSubtotal: 100 },
-  'VIP25': { discount: 0.25, label: '25% OFF VIP Agency Discount', minSubtotal: 200 }
+  'BUYUSAG10': { discount: 0.10, label: '10% OFF Bulk Discount (Orders Over $500)', minSubtotal: 500, strictAbove: true }
 };
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -402,7 +398,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   >
                     <input
                       type="text"
-                      placeholder="e.g. BUYUSAG10 or PVA10"
+                      placeholder="e.g. BUYUSAG10"
                       value={coupon}
                       onChange={(e) => {
                         setCoupon(e.target.value);

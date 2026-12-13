@@ -14,6 +14,21 @@ export interface CalculatedPriceInfo {
 }
 
 /**
+ * Automatic order-value discount rules:
+ * - Orders up to $50 (<= $50): 0% automatic discount
+ * - Orders above $50 up to $150: 1% automatic discount
+ * - Orders above $150 up to $300: 2% automatic discount
+ * - Orders above $300: maximum 3% automatic discount
+ *   (Orders strictly above $500 can additionally apply promo code BUYUSAG10 for 10% OFF.)
+ */
+export function getAutoDiscountRate(orderAmount: number): number {
+  if (!Number.isFinite(orderAmount) || orderAmount <= 50) return 0;
+  if (orderAmount <= 150) return 0.01;
+  if (orderAmount <= 300) return 0.02;
+  return 0.03;
+}
+
+/**
  * Calculates standard, uniform, and verified pricing for any product, variant, and quantity.
  */
 export function calculateProductPricing(
@@ -37,17 +52,14 @@ export function calculateProductPricing(
         totalPrice = 350.0;
         packageName = '200k Email Per Month (Enterprise Relay)';
         pkgId = 'relay-200k';
-        discountPercent = 38;
       } else if (packageId === 'relay-100k' || packageId?.includes('100k') || (!packageId && safeQty >= 100)) {
         totalPrice = 240.0;
         packageName = '100k Email Per Month (Pro Relay)';
         pkgId = 'relay-100k';
-        discountPercent = 25;
       } else {
         totalPrice = 190.0;
         packageName = '50k Email Per Month (Starter Relay)';
         pkgId = 'relay-50k';
-        discountPercent = 0;
       }
     } else {
       // Mailgun or Brevo
@@ -56,22 +68,22 @@ export function calculateProductPricing(
         totalPrice = 320.0;
         packageName = '200k Email Per Month (Enterprise)';
         pkgId = `${prefix}-200k`;
-        discountPercent = 47;
       } else if (packageId?.includes('100k') || (!packageId && safeQty >= 100)) {
         totalPrice = 190.0;
         packageName = '100k Email Per Month (High Reputation)';
         pkgId = `${prefix}-100k`;
-        discountPercent = 36;
       } else {
         totalPrice = 150.0;
         packageName = '50k Email Per Month (Dedicated Relay)';
         pkgId = `${prefix}-50k`;
-        discountPercent = 0;
       }
     }
 
     if (variantUnitPrice && variantUnitPrice > 0) {
-      totalPrice = +(variantUnitPrice * safeQty).toFixed(2);
+      const rawSubtotal = variantUnitPrice * safeQty;
+      const autoDiscount = safeQty > 1 ? getAutoDiscountRate(rawSubtotal) : 0;
+      totalPrice = +(rawSubtotal * (1 - autoDiscount)).toFixed(2);
+      discountPercent = Math.round(autoDiscount * 100);
     }
 
     return {
@@ -87,7 +99,7 @@ export function calculateProductPricing(
     };
   }
 
-  // Review Category Products pricing handling
+  // Review Category Products pricing handling (fixed packs <= $50 -> 0% auto discount)
   if (product.category === 'review' || product.id === 'buy-google-reviews' || product.id === 'buy-truatpilot-reviews') {
     if (product.id === 'buy-google-reviews') {
       const isFivePack = packageId === 'google-review-5-standard' || (!packageId && safeQty === 5) || packageId?.includes('5') || variantName?.includes('05') || variantName?.includes('5');
@@ -95,7 +107,7 @@ export function calculateProductPricing(
         return {
           totalPrice: 35.0,
           unitPrice: 7.0,
-          discountPercent: 22,
+          discountPercent: 0,
           packageName: '05 Google Review',
           packageId: 'google-review-5-standard',
           variantName: variantName || '05 Google Review',
@@ -124,7 +136,7 @@ export function calculateProductPricing(
         return {
           totalPrice: 45.0,
           unitPrice: 9.0,
-          discountPercent: 31,
+          discountPercent: 0,
           packageName: '05 Truatpilot Review',
           packageId: 'truatpilot-review-5-standard',
           variantName: variantName || '05 Truatpilot Review',
@@ -158,35 +170,11 @@ export function calculateProductPricing(
       ? variantUnitPrice
       : matchedVariant?.unitPrice;
 
-  // Check if there is an exact package defined in detailedServicesData (only if no custom variant unit price was passed)
-  if (!resolvedVariantUnitPrice) {
-    const detailed = detailedForVariant || product;
-    const exactPkg = packageId 
-      ? detailed?.packages?.find((p) => p.id === packageId)
-      : detailed?.packages?.find((p) => p.quantity === safeQty);
-
-    if (exactPkg) {
-      return {
-        totalPrice: exactPkg.price,
-        unitPrice: exactPkg.unitPrice,
-        discountPercent: exactPkg.discountPercent || 0,
-        packageName: exactPkg.name,
-        packageId: exactPkg.id,
-        variantName,
-        variantId: exactPkg.id,
-        isSmtp: false,
-        quantityLabel: `${exactPkg.quantity} Accounts`
-      };
-    }
-  }
-
-  // Volume discount tiers for standard Gmail products
-  let discount = 0;
-  if (safeQty >= 500) discount = 0.30;
-  else if (safeQty >= 100) discount = 0.20;
-  else if (safeQty >= 50) discount = 0.15;
-  else if (safeQty >= 25) discount = 0.10;
-  else if (safeQty >= 10) discount = 0.05;
+  const matchedPkg = !resolvedVariantUnitPrice
+    ? (packageId
+        ? detailedForVariant?.packages?.find((p) => p.id === packageId)
+        : detailedForVariant?.packages?.find((p) => p.quantity === safeQty))
+    : undefined;
 
   let baseUnitRate = resolvedVariantUnitPrice && resolvedVariantUnitPrice > 0
     ? resolvedVariantUnitPrice
@@ -200,17 +188,20 @@ export function calculateProductPricing(
     else baseUnitRate = 3.00;
   }
 
-  const discountedUnitRate = +(baseUnitRate * (1 - discount)).toFixed(2);
-  const finalTotal = +(discountedUnitRate * safeQty).toFixed(2);
+  // Automatic order-value discount: 0% for <= $50, max 3% for > $50
+  const rawSubtotal = baseUnitRate * safeQty;
+  const discount = getAutoDiscountRate(rawSubtotal);
+  const finalTotal = +(rawSubtotal * (1 - discount)).toFixed(2);
+  const discountedUnitRate = +(finalTotal / safeQty).toFixed(2);
 
   return {
     totalPrice: finalTotal,
     unitPrice: discountedUnitRate,
     discountPercent: Math.round(discount * 100),
-    packageName: variantName,
-    packageId,
-    variantName,
-    variantId: packageId,
+    packageName: variantName || matchedVariant?.name || matchedPkg?.name,
+    packageId: packageId || matchedPkg?.id,
+    variantName: variantName || matchedVariant?.name,
+    variantId: packageId || matchedPkg?.id,
     isSmtp: false,
     quantityLabel: `${safeQty} Accounts`
   };

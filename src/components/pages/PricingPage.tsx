@@ -97,7 +97,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
           </h1>
 
           <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium">
-            Save up to 30% on bulk packages. Every order includes physical SIM validation, clean residential IPs, and an instant 7-day replacement guarantee.
+            Automatic discounts up to 3% OFF on orders over $50 (no discount up to $50), plus 10% OFF orders above $500 with code BUYUSAG10. Every order includes physical SIM validation and a 7-day replacement guarantee.
           </p>
         </div>
       </section>
@@ -308,7 +308,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                       </span>
                     </div>
                     <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                      Up to 30% OFF
+                      Up to 3% Auto OFF
                     </span>
                   </div>
 
@@ -362,7 +362,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {quantityTiers.map((tier) => (
               <div key={tier.label} className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center flex flex-col justify-between">
                 <div>
@@ -370,11 +370,11 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                     {tier.badge}
                   </span>
                   <h4 className="text-sm font-black text-slate-900">{tier.label}</h4>
-                  <p className="text-xs text-slate-500 font-semibold mt-0.5">{tier.count}+ Accounts</p>
+                  <p className="text-xs text-slate-500 font-semibold mt-0.5">{tier.rangeText}</p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-200">
                   <span className="text-lg font-black text-emerald-600">
-                    {(tier.discount * 100).toFixed(0)}% OFF
+                    {tier.discount > 0 ? `${(tier.discount * 100).toFixed(0)}% OFF` : 'No Discount'}
                   </span>
                 </div>
               </div>

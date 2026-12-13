@@ -204,19 +204,19 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'usa-cold-outreach',
         name: 'Cold Outreach Pack',
         quantity: 10,
-        price: 28.50,
-        unitPrice: 2.85,
-        discountPercent: 5,
-        badge: 'Save 5%',
+        price: 30.00,
+        unitPrice: 3.00,
+        discountPercent: 0,
+        badge: 'Starter Pack',
         features: ['10 USA Aged Accounts', 'Clean US ISP Registration', 'SMTP/IMAP Ready', '7-Day Warranty']
       },
       {
         id: 'usa-agency-scale',
         name: 'Agency Scale Pack',
         quantity: 25,
-        price: 67.50,
-        unitPrice: 2.70,
-        discountPercent: 10,
+        price: 74.25,
+        unitPrice: 2.97,
+        discountPercent: 1,
         badge: '🔥 Best Seller',
         isPopular: true,
         features: ['25 USA Aged Accounts', '2FA Secret Keys Included', 'Smartlead/Instantly Ready', 'Priority Support']
@@ -225,31 +225,31 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'usa-outreach-pro',
         name: 'Enterprise Outreach',
         quantity: 50,
-        price: 127.50,
-        unitPrice: 2.55,
-        discountPercent: 15,
-        badge: 'Save 15%',
+        price: 148.50,
+        unitPrice: 2.97,
+        discountPercent: 1,
+        badge: 'Save 1%',
         features: ['50 USA Aged Accounts', 'Dedicated US ISP Allocation', 'Cookie JSON Files Included', '7-Day Replacement']
       },
       {
         id: 'usa-bulk-century',
         name: 'High-Volume Agency',
         quantity: 100,
-        price: 240.00,
-        unitPrice: 2.40,
-        discountPercent: 20,
-        badge: 'Save 20%',
+        price: 294.00,
+        unitPrice: 2.94,
+        discountPercent: 2,
+        badge: 'Save 2%',
         features: ['100 USA Aged Accounts', 'Maximum Spam-Filter Resistance', 'CSV / Excel Export', 'VIP Telegram Support']
       },
       {
         id: 'usa-reseller-crate',
         name: 'Master Reseller Crate',
         quantity: 500,
-        price: 1050.00,
-        unitPrice: 2.10,
-        discountPercent: 30,
-        badge: 'Save 30% Wholesale',
-        features: ['500 USA Aged Accounts', 'Lowest Wholesale Unit Rate ($2.10)', 'Automated API Webhook Delivery', 'Dedicated Account Manager']
+        price: 1455.00,
+        unitPrice: 2.91,
+        discountPercent: 3,
+        badge: 'Save 3% Auto',
+        features: ['500 USA Aged Accounts', '3% Auto Discount ($2.91/ea)', 'Extra 10% OFF w/ Code BUYUSAG10', 'Dedicated Account Manager']
       }
     ]
   },
@@ -413,19 +413,19 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'pva-bundle',
         name: 'PVA Starter Bundle',
         quantity: 10,
-        price: 28.50,
-        unitPrice: 2.85,
-        discountPercent: 5,
-        badge: 'Save 5%',
+        price: 30.00,
+        unitPrice: 3.00,
+        discountPercent: 0,
+        badge: 'Starter Pack',
         features: ['10 PVA SIM Verified Accounts', '100% Unique Phone Numbers', 'SMTP/POP3 Access', '7-Day Warranty']
       },
       {
         id: 'pva-pro',
         name: 'Marketing PVA Pro',
         quantity: 25,
-        price: 67.50,
-        unitPrice: 2.70,
-        discountPercent: 10,
+        price: 74.25,
+        unitPrice: 2.97,
+        discountPercent: 1,
         badge: '🛡️ Best Value',
         isPopular: true,
         features: ['25 PVA SIM Verified Accounts', 'Clean Residential IPs', 'Zero VoIP Checkpoints', 'Priority Support']
@@ -434,31 +434,31 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'pva-fleet',
         name: 'Bulk PVA Fleet',
         quantity: 50,
-        price: 127.50,
-        unitPrice: 2.55,
-        discountPercent: 15,
-        badge: 'Save 15%',
+        price: 148.50,
+        unitPrice: 2.97,
+        discountPercent: 1,
+        badge: 'Save 1%',
         features: ['50 PVA SIM Verified Accounts', 'Multi-Platform Compatible', 'Full Recovery Credentials', '7-Day Replacement']
       },
       {
         id: 'pva-century',
         name: 'Automation PVA Squad',
         quantity: 100,
-        price: 240.00,
-        unitPrice: 2.40,
-        discountPercent: 20,
-        badge: 'Save 20%',
+        price: 294.00,
+        unitPrice: 2.94,
+        discountPercent: 2,
+        badge: 'Save 2%',
         features: ['100 PVA SIM Verified Accounts', 'Tier 1 Clean IP Allocation', 'Exportable Format (TXT/CSV)', '24/7 Priority Support']
       },
       {
         id: 'pva-warehouse',
         name: 'Wholesale PVA Warehouse',
         quantity: 500,
-        price: 1050.00,
-        unitPrice: 2.10,
-        discountPercent: 30,
-        badge: 'Save 30% Wholesale',
-        features: ['500 PVA SIM Verified Accounts', 'Bulk Discounted Wholesale Rate', 'API Integration Access', 'Dedicated Account Manager']
+        price: 1455.00,
+        unitPrice: 2.91,
+        discountPercent: 3,
+        badge: 'Save 3% Auto',
+        features: ['500 PVA SIM Verified Accounts', '3% Auto Discount ($2.91/ea)', 'Extra 10% OFF w/ Code BUYUSAG10', 'Dedicated Account Manager']
       }
     ]
   },
@@ -599,19 +599,19 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'new-starter',
         name: 'Starter Fresh 10',
         quantity: 10,
-        price: 14.25,
-        unitPrice: 1.42,
-        discountPercent: 5,
-        badge: 'Save 5%',
+        price: 15.00,
+        unitPrice: 1.50,
+        discountPercent: 0,
+        badge: 'Standard Pack',
         features: ['10 Fresh 2025 PVA Accounts', 'Clean IP Registration', 'Full Credentials', '48-Hour Warranty']
       },
       {
         id: 'new-signup',
         name: 'Social Signup Squad 25',
         quantity: 25,
-        price: 33.75,
-        unitPrice: 1.35,
-        discountPercent: 10,
+        price: 37.50,
+        unitPrice: 1.50,
+        discountPercent: 0,
         badge: '⚡ Popular',
         isPopular: true,
         features: ['25 Fresh 2025 PVA Accounts', 'Zero Prior Usage', 'TXT/CSV Export', 'Priority Support']
@@ -620,31 +620,31 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'new-bulk',
         name: 'Bulk Fresh 50',
         quantity: 50,
-        price: 63.75,
-        unitPrice: 1.27,
-        discountPercent: 15,
-        badge: 'Save 15%',
+        price: 74.25,
+        unitPrice: 1.49,
+        discountPercent: 1,
+        badge: 'Save 1%',
         features: ['50 Fresh 2025 PVA Accounts', 'Ideal for App Testing', 'Fast Import Format', '48-Hour Replacement']
       },
       {
         id: 'new-century',
         name: 'Automation Century 100',
         quantity: 100,
-        price: 120.00,
-        unitPrice: 1.20,
-        discountPercent: 20,
-        badge: '⚡ Lowest Unit Price',
-        features: ['100 Fresh 2025 PVA Accounts', 'Just $1.20 per Account', 'Batch File Download', 'Priority Support']
+        price: 148.50,
+        unitPrice: 1.49,
+        discountPercent: 1,
+        badge: 'Save 1%',
+        features: ['100 Fresh 2025 PVA Accounts', 'Just $1.49 per Account', 'Batch File Download', 'Priority Support']
       },
       {
         id: 'new-mass',
         name: 'Mass Creation 500',
         quantity: 500,
-        price: 525.00,
-        unitPrice: 1.05,
-        discountPercent: 30,
-        badge: 'Save 30% Wholesale',
-        features: ['500 Fresh 2025 PVA Accounts', 'Bottom Dollar Wholesale ($1.05/ea)', 'Automated API Webhook', 'Dedicated Support Manager']
+        price: 727.50,
+        unitPrice: 1.46,
+        discountPercent: 3,
+        badge: 'Save 3% Auto',
+        features: ['500 Fresh 2025 PVA Accounts', '3% Auto Discount ($1.46/ea)', 'Extra 10% OFF w/ Code BUYUSAG10', 'Dedicated Support Manager']
       }
     ]
   },
@@ -804,19 +804,19 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'aged-explorer',
         name: 'Aged Explorer Bundle',
         quantity: 10,
-        price: 23.75,
-        unitPrice: 2.38,
-        discountPercent: 5,
-        badge: 'Save 5%',
+        price: 25.00,
+        unitPrice: 2.50,
+        discountPercent: 0,
+        badge: 'Starter Pack',
         features: ['10 Aged Accounts (2008-2025)', 'Mixed Tier-1 Geolocation', 'High Trust Score', '7-Day Warranty']
       },
       {
         id: 'aged-authority',
         name: 'Global Authority Pack',
         quantity: 25,
-        price: 56.25,
-        unitPrice: 2.25,
-        discountPercent: 10,
+        price: 61.88,
+        unitPrice: 2.48,
+        discountPercent: 1,
         badge: '🌍 Best Value',
         isPopular: true,
         features: ['25 Aged Accounts', '2008-2025 Organic Age', 'Cookie Sessions Included', 'Priority Support']
@@ -825,31 +825,31 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'aged-scraper',
         name: 'Aged Scraper Fleet',
         quantity: 50,
-        price: 106.25,
-        unitPrice: 2.12,
-        discountPercent: 15,
-        badge: 'Save 15%',
+        price: 123.75,
+        unitPrice: 2.48,
+        discountPercent: 1,
+        badge: 'Save 1%',
         features: ['50 Aged Accounts (2008-2025)', 'Anti-Detect Optimized', 'Immune to Captcha Loops', '7-Day Replacement']
       },
       {
         id: 'aged-century',
         name: 'High-Trust Vintage 100',
         quantity: 100,
-        price: 200.00,
-        unitPrice: 2.00,
-        discountPercent: 20,
-        badge: 'Save 20%',
+        price: 245.00,
+        unitPrice: 2.45,
+        discountPercent: 2,
+        badge: 'Save 2%',
         features: ['100 Aged Accounts (2008-2025)', 'Deep Historical Cookies', 'CSV / JSON Export', 'VIP Telegram Support']
       },
       {
         id: 'aged-vault',
         name: 'Reseller Vintage Vault',
         quantity: 500,
-        price: 875.00,
-        unitPrice: 1.75,
-        discountPercent: 30,
-        badge: 'Save 30% Wholesale',
-        features: ['500 Aged Accounts (2008-2025)', 'Lowest Vintage Rate ($1.75/ea)', 'Bulk API Webhook Access', 'Dedicated Account Manager']
+        price: 1212.50,
+        unitPrice: 2.43,
+        discountPercent: 3,
+        badge: 'Save 3% Auto',
+        features: ['500 Aged Accounts (2008-2025)', '3% Auto Discount ($2.43/ea)', 'Extra 10% OFF w/ Code BUYUSAG10', 'Dedicated Account Manager']
       }
     ]
   },
@@ -1010,19 +1010,19 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'reviews-boost',
         name: 'Google Maps Boost Pack',
         quantity: 10,
-        price: 28.50,
-        unitPrice: 2.85,
-        discountPercent: 5,
-        badge: 'Save 5%',
+        price: 30.00,
+        unitPrice: 3.00,
+        discountPercent: 0,
+        badge: 'Starter Pack',
         features: ['10 Review Ready Accounts (2008-2025)', 'High Stick Rate Formula', 'Recovery Mail Configured', '3-Day Retention Warranty']
       },
       {
         id: 'reviews-pro',
         name: 'Reputation Pro Pack',
         quantity: 25,
-        price: 67.50,
-        unitPrice: 2.70,
-        discountPercent: 10,
+        price: 74.25,
+        unitPrice: 2.97,
+        discountPercent: 1,
         badge: '⭐ 95%+ Stick Rate',
         isPopular: true,
         features: ['25 Review Ready Accounts', 'Pre-warmed Location History', 'Browser Cookie Profiles', 'Priority Telegram Support']
@@ -1031,31 +1031,31 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'reviews-agency',
         name: 'Agency Review Fleet',
         quantity: 50,
-        price: 127.50,
-        unitPrice: 2.55,
-        discountPercent: 15,
-        badge: 'Save 15%',
+        price: 148.50,
+        unitPrice: 2.97,
+        discountPercent: 1,
+        badge: 'Save 1%',
         features: ['50 Review Ready Accounts', 'Zero Shadow-Ban Guarantee', 'Full Security Handover', 'Dedicated Replacement Line']
       },
       {
         id: 'reviews-century',
         name: 'Enterprise Reputation 100',
         quantity: 100,
-        price: 240.00,
-        unitPrice: 2.40,
-        discountPercent: 20,
-        badge: 'Save 20%',
+        price: 294.00,
+        unitPrice: 2.94,
+        discountPercent: 2,
+        badge: 'Save 2%',
         features: ['100 Review Ready Accounts', 'Maximum Local Trust Rating', 'Batch CSV/JSON Delivery', 'VIP Telegram Support']
       },
       {
         id: 'reviews-vault',
         name: 'Mass Reviews Authority 500',
         quantity: 500,
-        price: 1050.00,
-        unitPrice: 2.10,
-        discountPercent: 30,
-        badge: 'Save 30% Wholesale',
-        features: ['500 Review Ready Accounts', 'Wholesale Pricing ($2.10/ea)', 'Continuous Stock Reservation', 'Dedicated Account Manager']
+        price: 1455.00,
+        unitPrice: 2.91,
+        discountPercent: 3,
+        badge: 'Save 3% Auto',
+        features: ['500 Review Ready Accounts', '3% Auto Discount ($2.91/ea)', 'Extra 10% OFF w/ Code BUYUSAG10', 'Dedicated Account Manager']
       }
     ]
   },
@@ -1198,19 +1198,19 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'ads-trio',
         name: 'Media Buyer Starter Trio',
         quantity: 3,
-        price: 14.25,
-        unitPrice: 4.75,
-        discountPercent: 5,
-        badge: 'Save 5%',
+        price: 15.00,
+        unitPrice: 5.00,
+        discountPercent: 0,
+        badge: 'Starter Trio',
         features: ['3 Heavy-Aged Accounts (2008-2025)', 'Suspicious Payment Shield', 'Google Ads Warmup SOP', '7-Day Warranty']
       },
       {
         id: 'ads-pro',
         name: 'Media Buyer Pro Squad',
         quantity: 10,
-        price: 45.00,
-        unitPrice: 4.50,
-        discountPercent: 10,
+        price: 50.00,
+        unitPrice: 5.00,
+        discountPercent: 0,
         badge: '🎯 Ads Ready',
         isPopular: true,
         features: ['10 Heavy-Aged Accounts', 'High Threshold Support', '2FA Secret Keys Included', 'Priority Support']
@@ -1219,31 +1219,31 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         id: 'ads-scaler',
         name: 'Campaign Scaler Fleet',
         quantity: 25,
-        price: 106.25,
-        unitPrice: 4.25,
-        discountPercent: 15,
-        badge: 'Save 15%',
+        price: 123.75,
+        unitPrice: 4.95,
+        discountPercent: 1,
+        badge: 'Save 1%',
         features: ['25 Heavy-Aged Accounts', 'Full Profile Backups', 'Session Cookies (JSON)', '7-Day Replacement']
       },
       {
         id: 'ads-agency',
         name: 'PPC Agency Master Pack',
         quantity: 50,
-        price: 200.00,
-        unitPrice: 4.00,
-        discountPercent: 20,
-        badge: 'Save 20%',
+        price: 245.00,
+        unitPrice: 4.90,
+        discountPercent: 2,
+        badge: 'Save 2%',
         features: ['50 Heavy-Aged Accounts', 'Zero Suspension Warmup SOP', 'CSV/JSON Export', 'VIP Telegram Support']
       },
       {
         id: 'ads-century',
         name: 'Enterprise Ad Farms 100',
         quantity: 100,
-        price: 375.00,
-        unitPrice: 3.75,
-        discountPercent: 25,
-        badge: 'Save 25% Wholesale',
-        features: ['100 Heavy-Aged Accounts', 'Lowest Rate ($3.75/ea)', 'Bulk Replacement Guarantee', 'Dedicated Ad Strategist Support']
+        price: 485.00,
+        unitPrice: 4.85,
+        discountPercent: 3,
+        badge: 'Save 3%',
+        features: ['100 Heavy-Aged Accounts', '3% Auto Discount ($4.85/ea)', 'Bulk Replacement Guarantee', 'Dedicated Ad Strategist Support']
       }
     ]
   },
@@ -1386,7 +1386,7 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         quantity: 100,
         price: 190.00,
         unitPrice: 190.00,
-        discountPercent: 36,
+        discountPercent: 0,
         badge: '🔥 Most Popular',
         isPopular: true,
         features: ['100k Email Per Month Only $190', 'Dedicated Clean Sending Reputation', 'Smartlead / Instantly Optimized', 'High-Speed Pipeline & Bounce Handling', 'Priority 24/7 Telegram Support']
@@ -1397,7 +1397,7 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         quantity: 200,
         price: 320.00,
         unitPrice: 320.00,
-        discountPercent: 47,
+        discountPercent: 0,
         badge: '⚡ Best Value Scale',
         features: ['200k Email Per Month Only $320', 'High-Volume Enterprise Sending', 'Pre-Warmed Reputation Domain Pool', 'Dedicated VIP Account Manager', '7-Day Full Replacement Guarantee']
       }
@@ -1543,7 +1543,7 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         quantity: 100,
         price: 190.00,
         unitPrice: 190.00,
-        discountPercent: 36,
+        discountPercent: 0,
         badge: '🔥 Best Seller',
         isPopular: true,
         features: ['100k Email Per Month Only $190', 'Multi-Domain Sending Support', 'Smartlead / Instantly Optimized', 'High-Speed SMTP Relay Pipeline', 'Priority Support Desk']
@@ -1554,7 +1554,7 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         quantity: 200,
         price: 320.00,
         unitPrice: 320.00,
-        discountPercent: 47,
+        discountPercent: 0,
         badge: '⚡ High Volume',
         features: ['200k Email Per Month Only $320', 'High-Volume Enterprise Sending', 'Full API & Webhook Telemetry', 'VIP Account Manager', '7-Day Free Replacement']
       }
@@ -1699,7 +1699,7 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         quantity: 100,
         price: 240.00,
         unitPrice: 240.00,
-        discountPercent: 25,
+        discountPercent: 0,
         badge: '🔥 Best Seller',
         isPopular: true,
         features: ['100k Email Per Month Only $240', 'Unlimited Sending Domains', 'Zero Outbound Throttling', 'Ultra-Fast Relay Ports 587/465', 'Priority 24/7 Support']
@@ -1710,7 +1710,7 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         quantity: 200,
         price: 350.00,
         unitPrice: 350.00,
-        discountPercent: 38,
+        discountPercent: 0,
         badge: '⚡ Enterprise Scale',
         features: ['200k Email Per Month Only $350', 'Dedicated High-Throughput MTA', 'Real-Time Telemetry & Bounce Logs', 'VIP Account Manager', '7-Day Free Replacement']
       }
@@ -1802,7 +1802,7 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         quantity: 5,
         price: 35,
         unitPrice: 7.0,
-        discountPercent: 22,
+        discountPercent: 0,
         badge: '🔥 Best Seller',
         isPopular: true,
         features: [
@@ -1934,7 +1934,7 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         quantity: 5,
         price: 45,
         unitPrice: 9.0,
-        discountPercent: 31,
+        discountPercent: 0,
         badge: '🔥 Most Popular',
         isPopular: true,
         features: [
@@ -2106,49 +2106,32 @@ export const getServiceById = (id: string): DetailedServiceInfo | undefined => {
             }
           }
         ],
-        packages: [
-          {
-            id: `aged-${year}-starter`,
-            name: `${year} Single Starter`,
-            quantity: 1,
-            price: basePrice,
-            unitPrice: basePrice,
-            discountPercent: 0,
-            badge: 'Trial Pack',
-            features: [`1 Account from ${year}`, `${ageYears}+ Yrs Aged`, 'Recovery Mail Included', 'Instant Delivery']
-          },
-          {
-            id: `aged-${year}-growth`,
-            name: `${year} Growth Pack`,
-            quantity: 10,
-            price: basePrice * 10 * 0.95,
-            unitPrice: basePrice * 0.95,
-            discountPercent: 5,
-            badge: 'Save 5%',
-            features: [`10 Accounts from ${year}`, 'Clean ISP Origins', 'SMTP/IMAP Ready', '7-Day Warranty']
-          },
-          {
-            id: `aged-${year}-agency`,
-            name: `${year} Agency Batch`,
-            quantity: 25,
-            price: basePrice * 25 * 0.90,
-            unitPrice: basePrice * 0.90,
-            discountPercent: 10,
-            badge: '🔥 Best Value',
-            isPopular: true,
-            features: [`25 Accounts from ${year}`, '2FA Secret Keys Included', 'Batch CSV Export', 'Priority Support']
-          },
-          {
-            id: `aged-${year}-scale`,
-            name: `${year} Scale Century`,
-            quantity: 100,
-            price: basePrice * 100 * 0.80,
-            unitPrice: basePrice * 0.80,
-            discountPercent: 20,
-            badge: 'Save 20%',
-            features: [`100 Accounts from ${year}`, 'Maximum Trust Rating', 'VIP Telegram Support', '7-Day Replacement']
-          }
-        ]
+        packages: (() => {
+          const calcRate = (amt: number) => (amt <= 50 ? 0 : amt <= 150 ? 0.01 : amt <= 300 ? 0.02 : 0.03);
+          const buildPkg = (id: string, name: string, quantity: number, fallbackBadge: string, features: string[], isPopular?: boolean) => {
+            const raw = basePrice * quantity;
+            const d = calcRate(raw);
+            const total = +(raw * (1 - d)).toFixed(2);
+            const pct = Math.round(d * 100);
+            return {
+              id,
+              name,
+              quantity,
+              price: total,
+              unitPrice: +(total / quantity).toFixed(2),
+              discountPercent: pct,
+              badge: pct > 0 ? (isPopular ? '🔥 Best Value' : `Save ${pct}%`) : fallbackBadge,
+              isPopular,
+              features
+            };
+          };
+          return [
+            buildPkg(`aged-${year}-starter`, `${year} Single Starter`, 1, 'Trial Pack', [`1 Account from ${year}`, `${ageYears}+ Yrs Aged`, 'Recovery Mail Included', 'Instant Delivery']),
+            buildPkg(`aged-${year}-growth`, `${year} Growth Pack`, 10, 'Starter Pack', [`10 Accounts from ${year}`, 'Clean ISP Origins', 'SMTP/IMAP Ready', '7-Day Warranty']),
+            buildPkg(`aged-${year}-agency`, `${year} Agency Batch`, 25, '🔥 Best Value', [`25 Accounts from ${year}`, '2FA Secret Keys Included', 'Batch CSV Export', 'Priority Support'], true),
+            buildPkg(`aged-${year}-scale`, `${year} Scale Century`, 100, 'Bulk Pack', [`100 Accounts from ${year}`, 'Maximum Trust Rating', 'VIP Telegram Support', '7-Day Replacement'])
+          ];
+        })()
       };
     }
   }
@@ -2157,11 +2140,9 @@ export const getServiceById = (id: string): DetailedServiceInfo | undefined => {
 };
 
 export const quantityTiers = [
-
-  { label: 'Starter Pack', count: 2, discount: 0, badge: 'Standard' },
-  { label: 'Growth Pack', count: 10, discount: 0.05, badge: '5% OFF' },
-  { label: 'Agency Batch', count: 25, discount: 0.10, badge: '10% OFF' },
-  { label: 'Outreach Pro', count: 50, discount: 0.15, badge: '15% OFF' },
-  { label: 'Bulk Enterprise', count: 100, discount: 0.20, badge: '20% OFF' },
-  { label: 'Master Reseller', count: 500, discount: 0.30, badge: '30% OFF' }
+  { label: 'Up to $50', count: 1, rangeText: 'Orders ≤ $50', discount: 0, badge: 'Standard Rate' },
+  { label: '$51 – $150', count: 25, rangeText: 'Auto Discount', discount: 0.01, badge: '1% OFF' },
+  { label: '$151 – $300', count: 50, rangeText: 'Auto Discount', discount: 0.02, badge: '2% OFF' },
+  { label: '$301 – $500', count: 100, rangeText: 'Max Auto Tier', discount: 0.03, badge: '3% OFF' },
+  { label: 'Over $500', count: 500, rangeText: 'Code BUYUSAG10', discount: 0.10, badge: '10% Promo' }
 ];

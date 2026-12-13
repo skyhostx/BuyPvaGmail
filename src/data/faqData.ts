@@ -47,6 +47,6 @@ export const faqData: FaqItem[] = [
     id: 'faq-8',
     category: 'General & Stock',
     question: 'Do you offer custom wholesale discounts for large bulk agency orders?',
-    answer: 'Yes! We support digital marketing agencies and media buying teams ordering 500 to 5,000+ accounts monthly. Use our Tiered Agency Calculator above to claim discounts up to 35% OFF, or contact our Telegram/Skype support for custom dedicated batch allocations.'
+    answer: 'Yes! Orders above $50 automatically receive up to 3% OFF at checkout (standard pricing applies for orders up to $50). For orders over $500, use promo code BUYUSAG10 for 10% OFF, or contact our Telegram support for custom enterprise allocations.'
   }
 ];

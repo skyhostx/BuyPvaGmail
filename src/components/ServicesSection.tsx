@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { ServiceProduct } from '../types';
 import { servicesData, quantityTiers } from '../data/servicesData';
+import { getAutoDiscountRate } from '../utils/pricing';
 import { handleLinkClick } from '../utils/navigation';
 import { getProductPath } from '../utils/urlHelpers';
 import { TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_URL } from '../utils/contactLinks';
@@ -70,7 +71,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
         return {
           total: total.toFixed(2),
           unit: unit.toFixed(2),
-          discountPercent: qty === 5 ? 22 : 0
+          discountPercent: 0
         };
       }
       if (product.id === 'buy-truatpilot-reviews') {
@@ -79,7 +80,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
         return {
           total: total.toFixed(2),
           unit: unit.toFixed(2),
-          discountPercent: qty === 5 ? 31 : 0
+          discountPercent: 0
         };
       }
     }
@@ -98,20 +99,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
       return {
         total: total.toFixed(2),
         unit: (total / (qty || 1)).toFixed(2),
-        discountPercent: qty >= 200 ? 40 : qty >= 100 ? 30 : 0
+        discountPercent: 0
       };
     }
 
-    let discount = 0;
-    if (qty >= 500) discount = 0.30;
-    else if (qty >= 100) discount = 0.20;
-    else if (qty >= 50) discount = 0.15;
-    else if (qty >= 25) discount = 0.10;
-    else if (qty >= 10) discount = 0.05;
-
     const baseUnitRate = product.unitPrice;
-    const discountedUnitRate = baseUnitRate * (1 - discount);
-    const total = discountedUnitRate * qty;
+    const rawSubtotal = baseUnitRate * qty;
+    const discount = getAutoDiscountRate(rawSubtotal);
+    const total = +(rawSubtotal * (1 - discount)).toFixed(2);
+    const discountedUnitRate = total / Math.max(1, qty);
     return {
       total: total.toFixed(2),
       unit: discountedUnitRate.toFixed(2),

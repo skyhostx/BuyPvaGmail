@@ -35,6 +35,7 @@ import { ServiceSeoSection } from '../ServiceSeoSection';
 import { ProductRelatedContent } from '../ProductRelatedContent';
 import { handleLinkClick } from '../../utils/navigation';
 import { getProductPath, getProductFullUrl } from '../../utils/urlHelpers';
+import { getAutoDiscountRate } from '../../utils/pricing';
 
 interface ServiceDetailPageProps {
   serviceId: string;
@@ -81,26 +82,17 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
     setTimeout(() => setCopiedTag(null), 1800);
   };
 
-  // Calculate dynamic bulk discount for custom calculator and card
+  // Calculate dynamic automatic discount: 0% for <= $50, max 3% for > $50
   const calculateDiscount = (qty: number) => {
     if (isReview) return 0;
-    if (isSmtp) {
-      if (qty >= 10) return 0.20;
-      if (qty >= 5) return 0.10;
-      if (qty >= 2) return 0.05;
-      return 0;
-    }
-    if (qty >= 500) return 0.30;
-    if (qty >= 100) return 0.20;
-    if (qty >= 50) return 0.15;
-    if (qty >= 25) return 0.10;
-    if (qty >= 10) return 0.05;
-    return 0;
+    if (isSmtp && qty <= 1) return 0;
+    return getAutoDiscountRate(effectiveBaseUnitRate * qty);
   };
 
   const currentDiscount = calculateDiscount(customQty);
-  const discountedUnitPrice = +(effectiveBaseUnitRate * (1 - currentDiscount)).toFixed(2);
-  const calculatedTotalPrice = +(discountedUnitPrice * customQty).toFixed(2);
+  const rawSubtotal = effectiveBaseUnitRate * customQty;
+  const calculatedTotalPrice = +(rawSubtotal * (1 - currentDiscount)).toFixed(2);
+  const discountedUnitPrice = +(calculatedTotalPrice / Math.max(1, customQty)).toFixed(2);
 
   const handleCopyFormat = () => {
     navigator.clipboard.writeText(service.sampleFormat);

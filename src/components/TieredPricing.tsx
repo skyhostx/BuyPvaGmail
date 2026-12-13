@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { servicesData } from '../data/servicesData';
 import { ServiceProduct } from '../types';
+import { getAutoDiscountRate } from '../utils/pricing';
 
 interface TieredPricingProps {
   onOrderBatch: (product: ServiceProduct, quantity: number) => void;
@@ -22,41 +23,30 @@ export const TieredPricing: React.FC<TieredPricingProps> = ({ onOrderBatch }) =>
   const [accountCount, setAccountCount] = useState<number>(50);
 
   const getTierDetails = (count: number) => {
-    let discount = 0;
-    let tierName = 'Starter';
+    const baseUnit = selectedProduct.unitPrice;
+    const originalTotal = baseUnit * count;
+    const discount = getAutoDiscountRate(originalTotal);
+
+    let tierName = 'Standard Rate (Up to $50)';
     let badgeColor = 'bg-slate-100 text-slate-700';
 
-    if (count >= 500) {
-      discount = 0.30;
-      tierName = 'Master Reseller (Enterprise)';
+    if (originalTotal > 500) {
+      tierName = '3% Auto + BUYUSAG10 (10%)';
       badgeColor = 'bg-purple-100 text-purple-800 border-purple-300';
-    } else if (count >= 250) {
-      discount = 0.25;
-      tierName = 'Wholesale Batch';
-      badgeColor = 'bg-blue-100 text-blue-800 border-blue-300';
-    } else if (count >= 100) {
-      discount = 0.20;
-      tierName = 'Bulk Enterprise';
+    } else if (discount >= 0.03) {
+      tierName = '3% Max Auto Discount';
       badgeColor = 'bg-emerald-100 text-emerald-800 border-emerald-300';
-    } else if (count >= 50) {
-      discount = 0.15;
-      tierName = 'Outreach Pro';
-      badgeColor = 'bg-indigo-100 text-indigo-800 border-indigo-300';
-    } else if (count >= 25) {
-      discount = 0.10;
-      tierName = 'Agency Batch';
+    } else if (discount >= 0.02) {
+      tierName = '2% Auto Discount';
+      badgeColor = 'bg-blue-100 text-blue-800 border-blue-300';
+    } else if (discount >= 0.01) {
+      tierName = '1% Auto Discount';
       badgeColor = 'bg-amber-100 text-amber-800 border-amber-300';
-    } else if (count >= 10) {
-      discount = 0.05;
-      tierName = 'Growth Pack';
-      badgeColor = 'bg-slate-100 text-slate-800 border-slate-300';
     }
 
-    const baseUnit = selectedProduct.unitPrice;
-    const discountedUnit = baseUnit * (1 - discount);
-    const total = discountedUnit * count;
-    const originalTotal = baseUnit * count;
-    const savings = originalTotal - total;
+    const total = +(originalTotal * (1 - discount)).toFixed(2);
+    const discountedUnit = total / Math.max(1, count);
+    const savings = +(originalTotal - total).toFixed(2);
 
     return {
       discountPercent: Math.round(discount * 100),
@@ -84,7 +74,7 @@ export const TieredPricing: React.FC<TieredPricingProps> = ({ onOrderBatch }) =>
             Transparent Tiered Agency Rates
           </h2>
           <p className="text-base sm:text-lg text-slate-600 mt-3">
-            Scale your cold email campaigns, Google Ads setups, and review networks with automated wholesale discounts up to 30% OFF.
+            Automatic discounts up to 3% OFF on orders over $50 (no discount up to $50). Orders above $500 unlock 10% OFF with code BUYUSAG10.
           </p>
         </div>
 
@@ -208,7 +198,7 @@ export const TieredPricing: React.FC<TieredPricingProps> = ({ onOrderBatch }) =>
                 <div className="space-y-3 bg-slate-900/80 p-4 rounded-xl border border-slate-800 mb-6">
                   <div className="flex justify-between text-xs text-slate-400">
                     <span>Base Unit Rate:</span>
-                    <span className="line-through">${selectedProduct.unitPrice.toFixed(2)}/pc</span>
+                    <span className={tier.discountPercent > 0 ? 'line-through' : ''}>${selectedProduct.unitPrice.toFixed(2)}/pc</span>
                   </div>
 
                   <div className="flex justify-between text-xs text-slate-300">
