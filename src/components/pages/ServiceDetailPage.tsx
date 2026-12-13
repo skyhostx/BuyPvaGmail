@@ -72,6 +72,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
   const isSmtp = service.category === 'smtp';
   const isReview = service.category === 'review' || service.id === 'buy-google-reviews' || service.id === 'buy-truatpilot-reviews';
   const isSmm = service.category === 'smm' || service.id.includes('-smm-');
+  const isAccount = service.category === 'account' || service.id === 'buy-google-voice-accounts' || service.id === 'buy-linkedin-accounts' || service.id === 'buy-facebook-instagram-accounts';
 
   const [copiedFormat, setCopiedFormat] = useState(false);
   const [copiedPageLink, setCopiedPageLink] = useState(false);
@@ -143,15 +144,15 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             <a 
-              href={isSmm ? '/smm' : isReview ? '/review' : isSmtp ? '/smtp' : '/gmail'}
+              href={isAccount ? '/account' : isSmm ? '/smm' : isReview ? '/review' : isSmtp ? '/smtp' : '/gmail'}
               onClick={(e) => {
-                if (!isSmm && !isReview && !isSmtp) {
+                if (!isAccount && !isSmm && !isReview && !isSmtp) {
                   handleLinkClick(e, onBackToCatalog);
                 }
               }}
               className="hover:text-blue-600 transition-colors cursor-pointer"
             >
-              {isSmm ? 'SMM' : isReview ? 'Review' : isSmtp ? 'SMTP' : 'Gmail'}
+              {isAccount ? 'Account' : isSmm ? 'SMM' : isReview ? 'Review' : isSmtp ? 'SMTP' : 'Gmail'}
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             <span className="text-slate-900 font-bold">{service.name}</span>
@@ -177,9 +178,9 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
             </button>
 
             <a
-              href={isSmm ? '/smm' : isReview ? '/review' : isSmtp ? '/smtp' : '/gmail'}
+              href={isAccount ? '/account' : isSmm ? '/smm' : isReview ? '/review' : isSmtp ? '/smtp' : '/gmail'}
               onClick={(e) => {
-                if (!isSmm && !isReview && !isSmtp) {
+                if (!isAccount && !isSmm && !isReview && !isSmtp) {
                   handleLinkClick(e, onBackToCatalog);
                 }
               }}
@@ -187,7 +188,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">
-                {isSmm ? 'Back to All SMM Services' : isReview ? 'Back to All Review Services' : isSmtp ? 'Back to All SMTP Accounts' : 'Back to All Gmail Accounts'}
+                {isAccount ? 'Back to All Account Services' : isSmm ? 'Back to All SMM Services' : isReview ? 'Back to All Review Services' : isSmtp ? 'Back to All SMTP Accounts' : 'Back to All Gmail Accounts'}
               </span>
             </a>
           </div>
@@ -413,7 +414,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                               <span className={`text-xs font-black block ${isSelected ? 'text-blue-700' : 'text-slate-900'}`}>
                                 ${v.unitPrice.toFixed(2)}
                               </span>
-                              <span className="text-[10px] text-slate-400 block">/ {isSmtp ? 'mo' : isReview ? 'pack' : 'ea'}</span>
+                              <span className="text-[10px] text-slate-400 block">/ {isSmtp ? 'mo' : isReview || isSmm ? 'pack' : 'ea'}</span>
                             </div>
                           </div>
                         </button>

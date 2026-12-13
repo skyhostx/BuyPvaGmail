@@ -42,6 +42,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
 
   const categories = [
     { id: 'all', label: `All Services (${servicesData.length})` },
+    { id: 'account', label: 'Account (3)' },
     { id: 'smm', label: 'SMM (3)' },
     { id: 'review', label: '⭐ Review (2)' },
     { id: 'smtp', label: '🚀 Smtp Sending (3)' },
@@ -533,7 +534,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                           pkgId = currentQty === 5 ? 'truatpilot-review-5-standard' : 'truatpilot-review-3-verified';
                         }
                         onAddToCart(product, currentQty, pkgId, pkgName);
-                      } else if (product.category === 'smm') {
+                      } else if (product.category === 'smm' || product.category === 'account') {
                         const defaultVariant = product.variants?.[0];
                         onAddToCart(
                           product,

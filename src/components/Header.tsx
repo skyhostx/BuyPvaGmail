@@ -21,7 +21,10 @@ import {
   Server,
   Users,
   PlayCircle,
-  Share2
+  Share2,
+  PhoneCall,
+  Briefcase,
+  UserCheck
 } from 'lucide-react';
 import { SiteIdentityLogo } from './GmailLogo';
 import { CartItem } from '../types';
@@ -62,6 +65,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileReviewOpen, setMobileReviewOpen] = useState(false);
   const [smmDropdownOpen, setSmmDropdownOpen] = useState(false);
   const [mobileSmmOpen, setMobileSmmOpen] = useState(false);
+  const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
+  const [mobileAccountOpen, setMobileAccountOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const smtpDropdownRef = useRef<HTMLDivElement>(null);
@@ -70,6 +75,8 @@ export const Header: React.FC<HeaderProps> = ({
   const reviewTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const smmDropdownRef = useRef<HTMLDivElement>(null);
   const smmTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const accountDropdownRef = useRef<HTMLDivElement>(null);
+  const accountTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleDropdownMouseEnter = () => {
     if (hoverTimeoutRef.current) {
@@ -139,6 +146,23 @@ export const Header: React.FC<HeaderProps> = ({
     }, 180);
   };
 
+  const handleAccountMouseEnter = () => {
+    if (accountTimeoutRef.current) {
+      clearTimeout(accountTimeoutRef.current);
+      accountTimeoutRef.current = null;
+    }
+    setAccountDropdownOpen(true);
+  };
+
+  const handleAccountMouseLeave = () => {
+    if (accountTimeoutRef.current) {
+      clearTimeout(accountTimeoutRef.current);
+    }
+    accountTimeoutRef.current = setTimeout(() => {
+      setAccountDropdownOpen(false);
+    }, 180);
+  };
+
   const totalCartItems = cart.length;
 
   useEffect(() => {
@@ -163,6 +187,9 @@ export const Header: React.FC<HeaderProps> = ({
       if (smmDropdownRef.current && !smmDropdownRef.current.contains(event.target as Node)) {
         setSmmDropdownOpen(false);
       }
+      if (accountDropdownRef.current && !accountDropdownRef.current.contains(event.target as Node)) {
+        setAccountDropdownOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
@@ -178,6 +205,9 @@ export const Header: React.FC<HeaderProps> = ({
       }
       if (smmTimeoutRef.current) {
         clearTimeout(smmTimeoutRef.current);
+      }
+      if (accountTimeoutRef.current) {
+        clearTimeout(accountTimeoutRef.current);
       }
     };
   }, []);
@@ -320,12 +350,43 @@ export const Header: React.FC<HeaderProps> = ({
     }
   ];
 
+  const accountSubmenuItems = [
+    {
+      id: 'buy-google-voice-accounts',
+      title: 'Buy Google Voice Accounts',
+      price: 'From $12',
+      subtitle: 'Fresh USA, Aged 2021–2023 & Agency Pro',
+      icon: PhoneCall,
+      iconBg: 'bg-teal-50 text-teal-600',
+      priceBg: 'bg-teal-50 text-teal-600 border border-teal-100'
+    },
+    {
+      id: 'buy-linkedin-accounts',
+      title: 'Buy Aged LinkedIn Accounts',
+      price: 'From $28',
+      subtitle: '50+ Conn, 500+ Conn & ID-Verified Pro',
+      icon: Briefcase,
+      iconBg: 'bg-blue-50 text-blue-600',
+      priceBg: 'bg-blue-50 text-blue-600 border border-blue-100'
+    },
+    {
+      id: 'buy-facebook-instagram-accounts',
+      title: 'Buy Aged Facebook & Instagram Accounts',
+      price: 'From $16',
+      subtitle: 'Aged IG PVA, Aged FB & BM Ready',
+      icon: UserCheck,
+      iconBg: 'bg-emerald-50 text-emerald-600',
+      priceBg: 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+    }
+  ];
+
   const navItems: { label: string; id: string; badge?: string }[] = [
     { label: 'Home', id: 'home' },
     { label: 'Gmail', id: 'services' },
     { label: 'Smtp', id: 'smtp' },
     { label: 'Review', id: 'review' },
     { label: 'SMM', id: 'smm' },
+    { label: 'Account', id: 'account' },
     { label: 'Pricing', id: 'pricing' }
   ];
 
@@ -336,6 +397,7 @@ export const Header: React.FC<HeaderProps> = ({
     setSmtpDropdownOpen(false);
     setReviewDropdownOpen(false);
     setSmmDropdownOpen(false);
+    setAccountDropdownOpen(false);
 
     if (onNavigateToPage) {
       if (id === 'services') {
@@ -346,6 +408,8 @@ export const Header: React.FC<HeaderProps> = ({
         onNavigateToPage('review');
       } else if (id === 'smm') {
         onNavigateToPage('smm');
+      } else if (id === 'account') {
+        onNavigateToPage('account');
       } else if (id === 'pricing') {
         onNavigateToPage('pricing');
       } else if (id === 'about') {
@@ -854,6 +918,104 @@ export const Header: React.FC<HeaderProps> = ({
                   );
                 }
 
+                if (item.id === 'account') {
+                  return (
+                    <div
+                      key="account"
+                      className="relative"
+                      ref={accountDropdownRef}
+                      onMouseEnter={handleAccountMouseEnter}
+                      onMouseLeave={handleAccountMouseLeave}
+                    >
+                      <a
+                        href="/account"
+                        onClick={(e) => {
+                          handleLinkClick(e, () => {
+                            handleNavClick('account');
+                            setAccountDropdownOpen(false);
+                          });
+                        }}
+                        className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150 relative flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap ${
+                          accountDropdownOpen || activeSection === 'account'
+                            ? 'text-teal-600 bg-teal-50/90 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span>Account</span>
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${accountDropdownOpen ? 'rotate-180 text-teal-600' : 'text-slate-400'}`} />
+                      </a>
+
+                      {/* Account Dropdown Menu */}
+                      <div
+                        className={`absolute top-full left-0 pt-2 w-[390px] z-50 transition-all duration-200 ease-out origin-top-left transform ${
+                          accountDropdownOpen
+                            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto visible'
+                            : 'opacity-0 scale-95 -translate-y-2 pointer-events-none invisible'
+                        }`}
+                      >
+                        <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2.5 backdrop-blur-md">
+                          <div className="px-3 py-1.5 text-[10px] font-extrabold tracking-wider text-slate-400 uppercase flex items-center justify-between">
+                            <span>VERIFIED ACCOUNT INVENTORY</span>
+                            <span className="text-[10px] text-teal-700 font-bold bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                              2FA &amp; Cookies
+                            </span>
+                          </div>
+
+                          <div className="space-y-1 mt-1">
+                            {accountSubmenuItems.map((subItem) => {
+                              const IconComponent = subItem.icon;
+                              return (
+                                <a
+                                  key={subItem.id}
+                                  href={getProductPath(subItem.id)}
+                                  onClick={(e) => {
+                                    handleLinkClick(e, () => handleSubmenuServiceClick(subItem.id));
+                                  }}
+                                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-all duration-150 cursor-pointer group"
+                                >
+                                  <div className="flex items-center gap-3">
+                                    <div className={`w-9 h-9 rounded-xl ${subItem.iconBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-150 shadow-xs`}>
+                                      <IconComponent className="w-4 h-4 stroke-[2.2]" />
+                                    </div>
+                                    <div className="flex flex-col text-left">
+                                      <span className="text-xs font-bold text-slate-900 group-hover:text-teal-600 transition-colors line-clamp-1">
+                                        {subItem.title}
+                                      </span>
+                                      <span className="text-[11px] text-slate-500 font-medium line-clamp-1">
+                                        {subItem.subtitle}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  <span className={`text-[11px] font-black px-2 py-0.5 rounded-md ${subItem.priceBg} shrink-0 ml-2 group-hover:scale-105 transition-transform duration-150`}>
+                                    {subItem.price}
+                                  </span>
+                                </a>
+                              );
+                            })}
+                          </div>
+
+                          <div className="pt-2 mt-1.5 border-t border-slate-100">
+                            <a
+                              href="/account"
+                              onClick={(e) => {
+                                handleLinkClick(e, () => {
+                                  setAccountDropdownOpen(false);
+                                  handleNavClick('account');
+                                });
+                              }}
+                              className="w-full py-2.5 text-center text-xs font-bold text-teal-600 hover:text-teal-700 hover:bg-teal-50/70 rounded-xl transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <span>Explore All Verified Accounts</span>
+                              <span className="text-sm font-black transition-transform group-hover:translate-x-0.5">→</span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
                 const targetHref = item.id === 'home' 
                   ? '/' 
                   : item.id === 'services' 
@@ -864,7 +1026,9 @@ export const Header: React.FC<HeaderProps> = ({
                         ? '/review'
                         : item.id === 'smm'
                           ? '/smm'
-                          : `/${encodeURIComponent(item.id)}`;
+                          : item.id === 'account'
+                            ? '/account'
+                            : `/${encodeURIComponent(item.id)}`;
 
                 return (
                   <a
@@ -1212,6 +1376,75 @@ export const Header: React.FC<HeaderProps> = ({
                   );
                 }
 
+                if (item.id === 'account') {
+                  return (
+                    <div key="mobile-account" className="space-y-1">
+                      <button
+                        onClick={() => setMobileAccountOpen(!mobileAccountOpen)}
+                        className={`w-full text-left px-4 py-3 rounded-xl text-base font-semibold flex items-center justify-between ${
+                          activeSection === 'account' || mobileAccountOpen
+                            ? 'bg-teal-50 text-teal-600'
+                            : 'text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span>Account</span>
+                          <span className="text-[10px] bg-teal-100 text-teal-700 font-bold px-1.5 py-0.5 rounded">
+                            3 Products
+                          </span>
+                        </div>
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${mobileAccountOpen ? 'rotate-180 text-teal-600' : 'text-slate-400'}`} />
+                      </button>
+
+                      {mobileAccountOpen && (
+                        <div className="pl-2 pr-1 py-1 space-y-1 bg-teal-50/40 rounded-xl border border-teal-100">
+                          {accountSubmenuItems.map((subItem) => {
+                            const IconComponent = subItem.icon;
+                            return (
+                              <a
+                                key={`m-${subItem.id}`}
+                                href={getProductPath(subItem.id)}
+                                onClick={(e) => {
+                                  handleLinkClick(e, () => {
+                                    handleSubmenuServiceClick(subItem.id);
+                                    setMobileMenuOpen(false);
+                                  });
+                                }}
+                                className="flex items-center justify-between p-2 rounded-lg hover:bg-white transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <div className={`w-7 h-7 rounded-lg ${subItem.iconBg} flex items-center justify-center shrink-0`}>
+                                    <IconComponent className="w-3.5 h-3.5" />
+                                  </div>
+                                  <div className="flex flex-col">
+                                    <span className="text-xs font-bold text-slate-800 line-clamp-1">{subItem.title}</span>
+                                    <span className="text-[10px] text-slate-500">{subItem.subtitle}</span>
+                                  </div>
+                                </div>
+                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${subItem.priceBg}`}>
+                                  {subItem.price}
+                                </span>
+                              </a>
+                            );
+                          })}
+                          <a
+                            href="/account"
+                            onClick={(e) => {
+                              handleLinkClick(e, () => {
+                                handleNavClick('account');
+                                setMobileMenuOpen(false);
+                              });
+                            }}
+                            className="block w-full text-center py-2 text-xs font-bold text-teal-600 hover:underline"
+                          >
+                            View All Verified Accounts →
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
                 const targetMobileHref = item.id === 'home' 
                   ? '/' 
                   : item.id === 'services' 
@@ -1222,7 +1455,9 @@ export const Header: React.FC<HeaderProps> = ({
                         ? '/review'
                         : item.id === 'smm'
                           ? '/smm'
-                          : `/${encodeURIComponent(item.id)}`;
+                          : item.id === 'account'
+                            ? '/account'
+                            : `/${encodeURIComponent(item.id)}`;
 
                 return (
                   <a

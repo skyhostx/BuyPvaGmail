@@ -39,6 +39,7 @@ const InstantIndexingPage = lazy(() => import('./components/pages/InstantIndexin
 const SmtpCategoryPage = lazy(() => import('./components/pages/SmtpCategoryPage').then((m) => ({ default: m.SmtpCategoryPage })));
 const ReviewCategoryPage = lazy(() => import('./components/pages/ReviewCategoryPage').then((m) => ({ default: m.ReviewCategoryPage })));
 const SmmCategoryPage = lazy(() => import('./components/pages/SmmCategoryPage').then((m) => ({ default: m.SmmCategoryPage })));
+const AccountCategoryPage = lazy(() => import('./components/pages/AccountCategoryPage').then((m) => ({ default: m.AccountCategoryPage })));
 
 import { initGoogleAnalytics, trackPageView, trackAddToCart, trackRemoveFromCart, trackPurchase } from './utils/analytics';
 
@@ -46,7 +47,7 @@ import { ServiceProduct, CartItem } from './types';
 import { servicesData, detailedServicesData, getServiceById } from './data/servicesData';
 import { blogGuides } from './data/blogData';
 import { calculateProductPricing, sanitizeCart } from './utils/pricing';
-import { isSmtpProduct, isReviewProduct, isSmmProduct, getServiceIdFromSlugOrId, getServiceSlug, getProductPath, getProductFullUrl, getProductSeoTitle } from './utils/urlHelpers';
+import { isSmtpProduct, isReviewProduct, isSmmProduct, isAccountProduct, getServiceIdFromSlugOrId, getServiceSlug, getProductPath, getProductFullUrl, getProductSeoTitle } from './utils/urlHelpers';
 import { navigateWithFullReload, initInstantLinkPrefetch } from './utils/navigation';
 import { Check, ShoppingBag } from 'lucide-react';
 
@@ -57,6 +58,7 @@ export type AppView =
   | 'smtp'
   | 'review'
   | 'smm'
+  | 'account'
   | 'pricing' 
   | 'about' 
   | 'blog' 
@@ -82,6 +84,7 @@ function getInitialRoute(): { view: AppView; serviceId: string; invalidPath?: st
       rawHash.startsWith('gmail') ||
       rawHash.startsWith('smtp') || 
       rawHash.startsWith('smm') ||
+      rawHash.startsWith('account') ||
       rawHash.startsWith('pricing') || 
       rawHash.startsWith('about') || 
       rawHash.startsWith('blog') || 
@@ -144,6 +147,21 @@ function getInitialRoute(): { view: AppView; serviceId: string; invalidPath?: st
           return { view: 'service-detail', serviceId: matched.id };
         } else {
           return { view: 'not-found', serviceId: 'buy-instagram-smm-services', invalidPath: effectivePath };
+        }
+      }
+    }
+
+    // Check direct /account/:slug or /accounts/:slug (e.g. /account/buy-google-voice-accounts/)
+    if (effectivePath.startsWith('/account/') || effectivePath.startsWith('/accounts/')) {
+      const parts = effectivePath.split('/').filter(Boolean);
+      if (parts[1]) {
+        const rawSlug = decodeURIComponent(parts[1]);
+        const matchedId = getServiceIdFromSlugOrId(rawSlug);
+        const matched = detailedServicesData.find((s) => s.id === matchedId || s.id === rawSlug);
+        if (matched) {
+          return { view: 'service-detail', serviceId: matched.id };
+        } else {
+          return { view: 'not-found', serviceId: 'buy-google-voice-accounts', invalidPath: effectivePath };
         }
       }
     }
@@ -241,6 +259,19 @@ function getInitialRoute(): { view: AppView; serviceId: string; invalidPath?: st
       rawHash === 'smm-services'
     ) {
       return { view: 'smm', serviceId: 'buy-instagram-smm-services' };
+    }
+    if (
+      effectivePath === '/account' ||
+      effectivePath === '/accounts' ||
+      effectivePath === '/account-services' ||
+      effectivePath === '/category/account' ||
+      effectivePath === '/category/accounts' ||
+      viewParam === 'account' ||
+      viewParam === 'accounts' ||
+      rawHash === 'account' ||
+      rawHash === 'accounts'
+    ) {
+      return { view: 'account', serviceId: 'buy-google-voice-accounts' };
     }
     if (
       effectivePath === '/gmail' ||
@@ -384,6 +415,10 @@ export default function App() {
         pageTitle = 'Buy SMM Services (Instagram, YouTube, TikTok & Facebook Growth) | BuyPvaGmail';
         pageDesc = 'High-retention SMM growth packs for Instagram followers, YouTube monetization subscribers & watch hours, TikTok Live-ready followers, and Facebook Page likes.';
         pageUrl = 'https://buypvagmail.com/smm';
+      } else if (currentView === 'account') {
+        pageTitle = 'Buy Verified Accounts (Google Voice, Aged LinkedIn, Facebook & Instagram) | BuyPvaGmail';
+        pageDesc = 'Order USA verified Google Voice numbers, outreach-ready aged LinkedIn accounts (50+ to 500+ connections), and aged Facebook & Instagram PVA profiles with 2FA & cookies.';
+        pageUrl = 'https://buypvagmail.com/account';
       } else if (currentView === 'pricing') {
         pageTitle = 'PVA Gmail Wholesale Pricing & Tiered Volume Discounts | BuyPvaGmail';
         pageDesc = 'Wholesale pricing tiers for marketing agencies and lead generators. Up to 30% volume discount on bulk orders of verified USA & aged Gmail accounts.';
@@ -506,11 +541,12 @@ export default function App() {
         const isSmtp = isSmtpProduct(product);
         const isReview = isReviewProduct(product);
         const isSmm = isSmmProduct(product);
+        const isAccount = isAccountProduct(product);
         breadcrumbItems.push({
           "@type": "ListItem",
           "position": 2,
-          "name": isSmm ? "SMM Services" : isReview ? "Review Accounts" : isSmtp ? "SMTP Accounts" : "Gmail",
-          "item": isSmm ? "https://buypvagmail.com/smm" : isReview ? "https://buypvagmail.com/review" : isSmtp ? "https://buypvagmail.com/smtp" : "https://buypvagmail.com/gmail"
+          "name": isAccount ? "Account Services" : isSmm ? "SMM Services" : isReview ? "Review Accounts" : isSmtp ? "SMTP Accounts" : "Gmail",
+          "item": isAccount ? "https://buypvagmail.com/account" : isSmm ? "https://buypvagmail.com/smm" : isReview ? "https://buypvagmail.com/review" : isSmtp ? "https://buypvagmail.com/smtp" : "https://buypvagmail.com/gmail"
         });
         breadcrumbItems.push({
           "@type": "ListItem",
@@ -545,6 +581,13 @@ export default function App() {
           "position": 2,
           "name": "SMM Services",
           "item": "https://buypvagmail.com/smm"
+        });
+      } else if (currentView === 'account') {
+        breadcrumbItems.push({
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Account Services",
+          "item": "https://buypvagmail.com/account"
         });
       } else if (currentView === 'blog') {
         breadcrumbItems.push({
@@ -610,7 +653,10 @@ export default function App() {
           'buy-truatpilot-reviews': 'BPG-TRUSTPILOT-REVIEWS-02',
           'buy-instagram-smm-services': 'BPG-SMM-IG-01',
           'buy-youtube-smm-services': 'BPG-SMM-YT-02',
-          'buy-tiktok-facebook-smm-services': 'BPG-SMM-TTFB-03'
+          'buy-tiktok-facebook-smm-services': 'BPG-SMM-TTFB-03',
+          'buy-google-voice-accounts': 'BPG-ACCT-GV-01',
+          'buy-linkedin-accounts': 'BPG-ACCT-LI-02',
+          'buy-facebook-instagram-accounts': 'BPG-ACCT-FBIG-03'
         };
         const sku = skuMap[product.id] || `BPG-${product.id.toUpperCase()}`;
 
@@ -782,6 +828,7 @@ export default function App() {
           rawHash.startsWith('gmail') || 
           rawHash.startsWith('smtp') || 
           rawHash.startsWith('smm') ||
+          rawHash.startsWith('account') ||
           rawHash.startsWith('pricing') || 
           rawHash.startsWith('about') || 
           rawHash.startsWith('blog') || 
@@ -862,6 +909,29 @@ export default function App() {
               setSelectedServiceId(matchedService.id);
               setCurrentView('service-detail');
               setActiveSection('smm');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              return;
+            } else {
+              setCurrentView('not-found');
+              setActiveSection('not-found');
+              setInvalidPath(effectivePath);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              return;
+            }
+          }
+        }
+
+        // Match service detail: /account/:slug or /accounts/:slug (e.g. /account/buy-google-voice-accounts/)
+        if (effectivePath.startsWith('/account/') || effectivePath.startsWith('/accounts/')) {
+          const parts = effectivePath.split('/').filter(Boolean);
+          if (parts[1]) {
+            const rawSlug = decodeURIComponent(parts[1]);
+            const matchedId = getServiceIdFromSlugOrId(rawSlug);
+            const matchedService = getServiceById(matchedId) || detailedServicesData.find((s) => s.id === rawSlug);
+            if (matchedService) {
+              setSelectedServiceId(matchedService.id);
+              setCurrentView('service-detail');
+              setActiveSection('account');
               window.scrollTo({ top: 0, behavior: 'smooth' });
               return;
             } else {
@@ -965,6 +1035,24 @@ export default function App() {
         ) {
           setCurrentView('smm');
           setActiveSection('smm');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        // Account Category Page
+        if (
+          effectivePath === '/account' ||
+          effectivePath === '/accounts' ||
+          effectivePath === '/account-services' ||
+          effectivePath === '/category/account' ||
+          effectivePath === '/category/accounts' ||
+          viewParam === 'account' ||
+          viewParam === 'accounts' ||
+          rawHash === 'account' ||
+          rawHash === 'accounts'
+        ) {
+          setCurrentView('account');
+          setActiveSection('account');
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
@@ -1192,13 +1280,15 @@ export default function App() {
       setSelectedServiceId(targetService.id);
       setCurrentView('service-detail');
       setActiveSection(
-        isSmmProduct(targetService)
-          ? 'smm'
-          : isSmtpProduct(targetService)
-            ? 'smtp'
-            : isReviewProduct(targetService)
-              ? 'review'
-              : 'services'
+        isAccountProduct(targetService)
+          ? 'account'
+          : isSmmProduct(targetService)
+            ? 'smm'
+            : isSmtpProduct(targetService)
+              ? 'smtp'
+              : isReviewProduct(targetService)
+                ? 'review'
+                : 'services'
       );
       targetUrl = getProductPath(targetService);
     } else if (view === 'services-catalog') {
@@ -1217,6 +1307,10 @@ export default function App() {
       setCurrentView('smm');
       setActiveSection('smm');
       targetUrl = '/smm';
+    } else if (view === 'account') {
+      setCurrentView('account');
+      setActiveSection('account');
+      targetUrl = '/account';
     } else if (view === 'pricing') {
       setCurrentView('pricing');
       setActiveSection('pricing');
@@ -1493,6 +1587,17 @@ export default function App() {
 
         {currentView === 'smm' && (
           <SmmCategoryPage
+            onSelectServicePage={(id) => navigateToPage('service-detail', id)}
+            onQuickBuy={handleQuickBuy}
+            onAddToCart={handleAddToCart}
+            onNavigateHome={() => navigateToPage('home')}
+            onNavigateToPricing={() => navigateToPage('pricing')}
+            onNavigateToContact={() => navigateToPage('contact')}
+          />
+        )}
+
+        {currentView === 'account' && (
+          <AccountCategoryPage
             onSelectServicePage={(id) => navigateToPage('service-detail', id)}
             onQuickBuy={handleQuickBuy}
             onAddToCart={handleAddToCart}

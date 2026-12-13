@@ -45,7 +45,7 @@ export interface ServiceProduct {
   popular?: boolean;
   bestValue?: boolean;
   age: string;
-  category: 'usa' | 'pva' | 'aged' | 'reviews' | 'google-ads' | 'new' | 'smtp' | 'review' | 'smm';
+  category: 'usa' | 'pva' | 'aged' | 'reviews' | 'google-ads' | 'new' | 'smtp' | 'review' | 'smm' | 'account';
   country: string;
   countryCode: string;
   inStock: number;

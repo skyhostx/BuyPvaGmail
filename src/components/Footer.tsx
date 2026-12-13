@@ -207,6 +207,19 @@ export const Footer: React.FC<FooterProps> = ({
                   SMM Services
                 </a>
               </li>
+              <li>
+                <a 
+                  href="/account"
+                  onClick={(e) => {
+                    handleLinkClick(e, () => {
+                      if (onNavigateToPage) onNavigateToPage('account');
+                    });
+                  }} 
+                  className="hover:text-white transition-colors cursor-pointer text-left block"
+                >
+                  Account Services
+                </a>
+              </li>
             </ul>
           </div>
 

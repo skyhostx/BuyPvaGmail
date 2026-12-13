@@ -2463,6 +2463,514 @@ export const detailedServicesData: DetailedServiceInfo[] = [
         }
       }
     ]
+  },
+  {
+    id: 'buy-google-voice-accounts',
+    name: 'Buy Google Voice Accounts',
+    shortDesc: 'Verified USA Google Voice numbers bound to clean residential Gmail profiles with recovery email, 2FA, and instant SMS/calling readiness.',
+    shortDescription: 'Order 100% USA phone-verified Google Voice accounts with dedicated local US area codes, full login credentials, and 7-day replacement warranty.',
+    description: 'Our USA Google Voice accounts are manually registered using real US carrier SIM cards on clean residential IPs. Ready immediately for business calling, SMS verification, CRM routing, and client support lines—complete with parent Gmail credentials, recovery email, and 2FA secret key.',
+    heroTagline: 'USA Verified Google Voice Numbers Ready for Business Calls, SMS & Agency Operations',
+    longDescription: 'Skip carrier activation hurdles and instant suspensions. Every Google Voice account in our inventory is provisioned individually on dedicated US residential IPs with real physical SIM verification, giving agencies, freelancers, and remote teams reliable US phone lines.',
+    focusKeyword: 'buy google voice accounts',
+    tags: [
+      'buy google voice accounts',
+      'buy usa google voice number',
+      'aged google voice accounts',
+      'pva google voice',
+      'us virtual phone number',
+      'bulk google voice accounts'
+    ],
+    basePrice: 12,
+    baseQuantity: 1,
+    unitPrice: 12.0,
+    popular: true,
+    age: 'USA Verified GV',
+    category: 'account',
+    country: 'United States',
+    countryCode: 'US',
+    inStock: 620,
+    rating: 4.97,
+    reviewsCount: 514,
+    features: [
+      'Fresh USA ($12), Aged 2021–2023 ($18) & Agency Pro ($25)',
+      'Real US Carrier SIM Verified (Non-VoIP Activation)',
+      'Clean US Residential IP Creation With Local Area Codes',
+      'Includes Parent Gmail, Password, Recovery & 2FA Key',
+      'Works for Inbound/Outbound Calls, SMS & Voicemail',
+      'Instant Credential Delivery Under 60 Seconds',
+      '7-Day 1-to-1 Free Replacement Warranty'
+    ],
+    specs: {
+      phoneType: 'Real US Carrier SIM Verified',
+      recoveryMail: true,
+      twoFA: true,
+      ipOrigin: 'USA Clean Static Residential IP',
+      deliveryTime: 'Instant (Under 60 seconds)',
+      warranty: '7-Day Replacement Policy'
+    },
+    useCases: [
+      'Dedicated US Business Support & Sales Phone Numbers',
+      'Remote Team Client Calling & Text Messaging',
+      'Multi-Channel CRM & Marketing Verification Lines',
+      'Freelancer & International Agency US Presence',
+      'Clean Backup Numbers for Account Security & Workflows'
+    ],
+    loginInstructions: [
+      'Connect through a clean US residential IP before signing into the parent Gmail.',
+      'Authenticate using the provided Gmail password and recovery email if prompted.',
+      'Open voice.google.com to view your assigned US phone number immediately.',
+      'Send 1–2 regular test messages before starting high-volume texting.'
+    ],
+    bestTools: ['Google Voice Web', 'AdsPower', 'Dolphin{anty}', 'US Residential Proxies'],
+    sampleFormat: 'email@gmail.com : Password123 : recovery@mail.com : +1 (XXX) XXX-XXXX : 2FA_SECRET',
+    packages: [
+      {
+        id: 'gv-fresh-usa',
+        name: 'Fresh USA Google Voice',
+        quantity: 1,
+        price: 12,
+        unitPrice: 12.0,
+        discountPercent: 0,
+        badge: 'Starter',
+        features: [
+          '1 Fresh USA Google Voice Number',
+          'Real US Carrier SIM Verified',
+          'Full Parent Gmail & Recovery Email',
+          'Instant Auto-Delivery',
+          '7-Day Replacement Warranty'
+        ]
+      },
+      {
+        id: 'gv-aged-usa',
+        name: 'Aged USA Google Voice (2021–2023)',
+        quantity: 1,
+        price: 18,
+        unitPrice: 18.0,
+        discountPercent: 0,
+        badge: 'Most Popular',
+        isPopular: true,
+        features: [
+          '1 Seasoned 2021–2023 USA GV Account',
+          'Higher Trust & Lower SMS Limit Risk',
+          'Clean Residential US IP History',
+          '2FA Secret Key & Recovery Included',
+          '7-Day Replacement Warranty'
+        ]
+      },
+      {
+        id: 'gv-bulk-agency',
+        name: 'Agency Pro GV + Aged Parent Gmail',
+        quantity: 1,
+        price: 25,
+        unitPrice: 25.0,
+        discountPercent: 0,
+        badge: 'Agency Pro',
+        features: [
+          'Custom US State / Area Code Priority',
+          'Bound to Heavy-Aged USA Gmail Profile',
+          'Full Session Cookies & 2FA Key',
+          'Priority 24/7 Telegram Support',
+          '7-Day Replacement Warranty'
+        ]
+      }
+    ],
+    variants: [
+      {
+        id: 'gv-fresh-usa',
+        name: 'Fresh USA Google Voice ($12)',
+        shortLabel: 'Fresh USA',
+        description: 'Clean newly verified USA Google Voice account with full Gmail & recovery login.',
+        unitPrice: 12.00,
+        inStock: 290,
+        badge: 'Starter',
+        specs: {
+          carrier: 'Real US Carrier SIM',
+          ipOrigin: 'USA Residential IP',
+          age: 'Freshly Verified',
+          trustScore: '99.1%',
+          deliverability: 'Instant SMS & Calls',
+          recoveryMail: true,
+          twoFA: true
+        }
+      },
+      {
+        id: 'gv-aged-usa',
+        name: 'Aged USA Google Voice 2021–2023 ($18)',
+        shortLabel: 'Aged USA',
+        description: 'Seasoned USA Google Voice line with established trust for daily business messaging.',
+        unitPrice: 18.00,
+        inStock: 210,
+        badge: 'Most Popular',
+        isPopular: true,
+        specs: {
+          carrier: 'Physical US Carrier SIM',
+          ipOrigin: 'USA Static Residential',
+          age: '2021–2023 Seasoned',
+          trustScore: '99.6%',
+          deliverability: 'High Trust Rating',
+          recoveryMail: true,
+          twoFA: true
+        }
+      },
+      {
+        id: 'gv-bulk-agency',
+        name: 'Agency Pro GV + Heavy-Aged Gmail ($25)',
+        shortLabel: 'Agency Pro',
+        description: 'Priority US area code paired with a heavy-aged residential Gmail and cookies.',
+        unitPrice: 25.00,
+        inStock: 120,
+        badge: 'Agency Choice',
+        specs: {
+          carrier: 'Tier-1 US SIM + 2FA',
+          ipOrigin: 'Dedicated USA ISP',
+          age: 'Heavy-Aged Parent Gmail',
+          trustScore: '99.9%',
+          deliverability: 'Enterprise Ready',
+          recoveryMail: true,
+          twoFA: true
+        }
+      }
+    ]
+  },
+  {
+    id: 'buy-linkedin-accounts',
+    name: 'Buy Aged LinkedIn Accounts',
+    shortDesc: 'Aged, real-looking LinkedIn profiles with 50+ to 500+ organic connections, verified email access, and outreach automation readiness.',
+    shortDescription: 'Scale B2B lead generation and recruiting with aged LinkedIn accounts featuring realistic work histories, 50+ to 500+ connections, and session cookies.',
+    description: 'Built for B2B SDR teams, lead generation agencies, and recruiters. Our aged LinkedIn accounts feature multi-year creation history, realistic career profiles, verified email access, and optional 500+ organic connections ready for HeyReach, Expandi, Dripify, and Sales Navigator.',
+    heroTagline: 'Outreach-Ready Aged LinkedIn Profiles With 50+ to 500+ Organic Connections',
+    longDescription: 'Fresh LinkedIn accounts face strict weekly invitation caps and instant identity checkpoints when connected to cloud automation tools. Our seasoned 2–5 year old LinkedIn accounts come warmed with organic network graphs, verified email credentials, and JSON session cookies for frictionless B2B scaling.',
+    focusKeyword: 'buy aged linkedin accounts',
+    tags: [
+      'buy aged linkedin accounts',
+      'buy linkedin accounts with connections',
+      'linkedin outreach accounts',
+      'linkedin 500 connections account',
+      'id verified linkedin account',
+      'b2b linkedin lead gen accounts'
+    ],
+    basePrice: 28,
+    baseQuantity: 1,
+    unitPrice: 28.0,
+    popular: true,
+    age: '2–5 Yrs Aged',
+    category: 'account',
+    country: 'USA / UK / EU',
+    countryCode: 'US',
+    inStock: 340,
+    rating: 4.96,
+    reviewsCount: 392,
+    features: [
+      '50+ Connections ($28), 500+ Connections ($55) & ID-Verified ($85)',
+      'Multi-Year Creation History With Complete Bio & Experience',
+      'Compatible With HeyReach, Expandi, Dripify & Lemlist',
+      'Full Access to Linked Email, Password & 2FA TOTP Key',
+      'Includes Exported Session Cookies (JSON) for Safe Login',
+      'Clean USA / UK / European Residential Creation IPs',
+      '7-Day Replacement Guarantee on Login Verification'
+    ],
+    specs: {
+      phoneType: 'Email & Phone Verified Profile',
+      recoveryMail: true,
+      twoFA: true,
+      ipOrigin: 'USA / UK / EU Residential ISP',
+      deliveryTime: 'Instant (Under 60 seconds)',
+      warranty: '7-Day Replacement Policy'
+    },
+    useCases: [
+      'Multi-Sender B2B Cold Outreach (HeyReach, Expandi, Dripify)',
+      'Executive Recruiting & Candidate Sourcing Pipelines',
+      'LinkedIn Sales Navigator Prospecting & Data Extraction',
+      'Agency Client Lead Generation Campaigns',
+      'Company Page Advocacy & B2B Social Proof'
+    ],
+    loginInstructions: [
+      'Import the included JSON cookies into AdsPower, GoLogin, or Dolphin{anty} using a matching geo residential proxy.',
+      'Browse the feed naturally for 24–48 hours before connecting cloud outreach tools.',
+      'Start with 10–15 connection requests per day and ramp gradually.',
+      'Use the provided 2FA TOTP key and linked email for any security confirmations.'
+    ],
+    bestTools: ['HeyReach', 'Expandi', 'Dripify', 'AdsPower', 'Sales Navigator'],
+    sampleFormat: 'email : li_pass : mail_pass : 2FA_SECRET : profile_url : cookies.json',
+    packages: [
+      {
+        id: 'li-aged-50',
+        name: 'Aged LinkedIn (50+ Connections)',
+        quantity: 1,
+        price: 28,
+        unitPrice: 28.0,
+        discountPercent: 0,
+        badge: 'Starter',
+        features: [
+          '2–3 Years Aged LinkedIn Profile',
+          '50+ Organic Connections',
+          'Complete Work History & Avatar',
+          'Linked Email & Session Cookies',
+          '7-Day Login Warranty'
+        ]
+      },
+      {
+        id: 'li-aged-500',
+        name: 'Aged LinkedIn (500+ Connections)',
+        quantity: 1,
+        price: 55,
+        unitPrice: 55.0,
+        discountPercent: 0,
+        badge: 'Most Popular',
+        isPopular: true,
+        features: [
+          '3–5 Years Aged LinkedIn Profile',
+          '500+ Established Network Connections',
+          'Ready for HeyReach / Expandi / Dripify',
+          'Full Email Access, 2FA & JSON Cookies',
+          '7-Day Login Warranty'
+        ]
+      },
+      {
+        id: 'li-sales-nav',
+        name: 'ID-Verified LinkedIn Sales Ready',
+        quantity: 1,
+        price: 85,
+        unitPrice: 85.0,
+        discountPercent: 0,
+        badge: 'Enterprise',
+        features: [
+          'Identity-Verified High-Trust Profile',
+          '500+ Connections & High SSI Score',
+          'Sales Navigator & Recruiter Compatible',
+          'Dedicated Geo Residential Profile Cookies',
+          'Priority 24/7 Replacement Support'
+        ]
+      }
+    ],
+    variants: [
+      {
+        id: 'li-aged-50',
+        name: 'Aged LinkedIn · 50+ Connections ($28)',
+        shortLabel: '50+ Connections',
+        description: 'Seasoned 2–3 year old LinkedIn account with 50+ real connections and cookies.',
+        unitPrice: 28.00,
+        inStock: 160,
+        badge: 'Starter',
+        specs: {
+          carrier: 'Email + Phone Verified',
+          ipOrigin: 'USA / EU Residential',
+          age: '2–3 Years Aged',
+          trustScore: '99.2%',
+          deliverability: 'Outreach Ready',
+          recoveryMail: true,
+          twoFA: true
+        }
+      },
+      {
+        id: 'li-aged-500',
+        name: 'Aged LinkedIn · 500+ Connections ($55)',
+        shortLabel: '500+ Connections',
+        description: 'High-trust 500+ connection profile built for B2B SDR automation & lead gen.',
+        unitPrice: 55.00,
+        inStock: 120,
+        badge: 'Most Popular',
+        isPopular: true,
+        specs: {
+          carrier: 'Verified + 2FA Secret',
+          ipOrigin: 'USA / UK Static Residential',
+          age: '3–5 Years Aged',
+          trustScore: '99.7%',
+          deliverability: 'Automation Ready',
+          recoveryMail: true,
+          twoFA: true
+        }
+      },
+      {
+        id: 'li-sales-nav',
+        name: 'ID-Verified LinkedIn Sales Ready ($85)',
+        shortLabel: 'ID-Verified Pro',
+        description: 'Top-tier identity-verified profile engineered for Sales Navigator and high-volume outreach.',
+        unitPrice: 85.00,
+        inStock: 60,
+        badge: 'Top Tier',
+        specs: {
+          carrier: 'ID Verified + 2FA Key',
+          ipOrigin: 'Tier-1 Residential Proxy',
+          age: '4+ Years Seasoned',
+          trustScore: '99.9%',
+          deliverability: 'Sales Nav Ready',
+          recoveryMail: true,
+          twoFA: true
+        }
+      }
+    ]
+  },
+  {
+    id: 'buy-facebook-instagram-accounts',
+    name: 'Buy Aged Facebook & Instagram Accounts',
+    shortDesc: 'Aged USA/EU Facebook profiles, Meta Business Manager-ready accounts, and phone-verified Instagram accounts with 2FA & cookies.',
+    shortDescription: 'Launch Meta ad campaigns, e-commerce storefronts, and social media management safely using aged Facebook & Instagram PVA accounts.',
+    description: 'Equip your media buying and social teams with aged Facebook and Instagram accounts registered on clean residential networks. Every account comes with linked email access, 2FA authenticator keys, and browser session cookies for smooth antidetect browser import.',
+    heroTagline: 'Aged Facebook Ads-Ready Profiles, Business Managers & Seasoned Instagram PVAs',
+    longDescription: 'Newly created Meta accounts routinely hit immediate ad account restrictions and checkpoint locks. Our aged 2018–2023 Facebook and Instagram accounts carry real browsing history, verified emails, and 2FA protection so media buyers and agencies can deploy cleanly.',
+    focusKeyword: 'buy aged facebook and instagram accounts',
+    tags: [
+      'buy aged facebook accounts',
+      'buy facebook business manager',
+      'buy aged instagram accounts',
+      'meta ads ready facebook profile',
+      'pva instagram accounts',
+      'social media accounts for agencies'
+    ],
+    basePrice: 16,
+    baseQuantity: 1,
+    unitPrice: 16.0,
+    popular: false,
+    bestValue: true,
+    age: '2018–2023 Aged',
+    category: 'account',
+    country: 'USA / UK / EU',
+    countryCode: 'US',
+    inStock: 780,
+    rating: 4.95,
+    reviewsCount: 448,
+    features: [
+      'Aged Instagram PVA ($16), Aged Facebook ($22) & BM Ready ($65)',
+      'Includes Original Linked Email, Password & 2FA TOTP Key',
+      'Exported JSON Cookies Ready for AdsPower & Dolphin{anty}',
+      'Warm Profile Activity With Friends, Posts & Interests',
+      'Clean USA / European Residential IP Creation Footprint',
+      'Instant Automated Delivery Under 60 Seconds',
+      '7-Day 1-to-1 Free Replacement Guarantee'
+    ],
+    specs: {
+      phoneType: 'Real SIM & Email Verified',
+      recoveryMail: true,
+      twoFA: true,
+      ipOrigin: 'USA / EU Clean Residential IP',
+      deliveryTime: 'Instant (Under 60 seconds)',
+      warranty: '7-Day Replacement Policy'
+    },
+    useCases: [
+      'Meta Ads Media Buying & Backup Ad Profile Management',
+      'Agency Social Media Management & Client Page Admin Roles',
+      'E-Commerce Storefront Branding & Marketplace Listing',
+      'Influencer Outreach & Multi-Profile Growth Automation',
+      'Community Management & Brand Monitoring'
+    ],
+    loginInstructions: [
+      'Create a fresh browser profile in AdsPower or Dolphin{anty} with a matching country residential proxy.',
+      'Import the included JSON cookies or log in with the provided 2FA TOTP secret key.',
+      'Warm the profile with light scrolling for 24 hours before attaching ad assets or payment cards.',
+      'Save the linked email credentials for full long-term ownership.'
+    ],
+    bestTools: ['Meta Business Suite', 'AdsPower', 'Dolphin{anty}', 'Multilogin', 'GoLogin'],
+    sampleFormat: 'login : password : email : email_pass : 2FA_SECRET : cookies.json',
+    packages: [
+      {
+        id: 'ig-aged-pva',
+        name: 'Aged Instagram PVA Account',
+        quantity: 1,
+        price: 16,
+        unitPrice: 16.0,
+        discountPercent: 0,
+        badge: 'Best Value',
+        features: [
+          '2019–2023 Aged Instagram Account',
+          'Original Email + Phone Verified (PVA)',
+          '2FA Key & Clean Activity History',
+          'Instant Delivery',
+          '7-Day Replacement Warranty'
+        ]
+      },
+      {
+        id: 'fb-aged-bm',
+        name: 'Aged Facebook Profile (Ads Ready)',
+        quantity: 1,
+        price: 22,
+        unitPrice: 22.0,
+        discountPercent: 0,
+        badge: 'Most Popular',
+        isPopular: true,
+        features: [
+          '2018–2022 Aged USA/EU Facebook Profile',
+          'Full Email Access + 2FA TOTP Key',
+          'Exported JSON Cookies & User-Agent',
+          'Active Timeline & Organic Friends',
+          '7-Day Replacement Warranty'
+        ]
+      },
+      {
+        id: 'fb-bm-verified',
+        name: 'Facebook Profile + Business Manager Ready',
+        quantity: 1,
+        price: 65,
+        unitPrice: 65.0,
+        discountPercent: 0,
+        badge: 'Media Buyer Pro',
+        features: [
+          'Reinstated / High-Trust Aged Profile',
+          'Pre-Created Clean Business Manager Asset',
+          'Full 2FA, Cookies & Backup Recovery Mail',
+          'Ready for Media Buying & Agency Scaling',
+          'Priority 24/7 Support Desk'
+        ]
+      }
+    ],
+    variants: [
+      {
+        id: 'ig-aged-pva',
+        name: 'Aged Instagram PVA Account ($16)',
+        shortLabel: 'Aged Instagram',
+        description: 'Seasoned 2019–2023 Instagram account with linked email, 2FA, and organic history.',
+        unitPrice: 16.00,
+        inStock: 340,
+        badge: 'Best Value',
+        specs: {
+          carrier: 'SIM & Email Verified',
+          ipOrigin: 'USA / Global Residential',
+          age: '2019–2023 Aged',
+          trustScore: '99.3%',
+          deliverability: 'High Trust Score',
+          recoveryMail: true,
+          twoFA: true
+        }
+      },
+      {
+        id: 'fb-aged-bm',
+        name: 'Aged Facebook Profile · Ads Ready ($22)',
+        shortLabel: 'Aged Facebook',
+        description: 'Seasoned 2018–2022 Facebook profile delivered with JSON cookies and 2FA key.',
+        unitPrice: 22.00,
+        inStock: 310,
+        badge: 'Most Popular',
+        isPopular: true,
+        specs: {
+          carrier: 'Email + 2FA TOTP Key',
+          ipOrigin: 'USA / EU Residential',
+          age: '2018–2022 Aged',
+          trustScore: '99.5%',
+          deliverability: 'Ads Ready Profile',
+          recoveryMail: true,
+          twoFA: true
+        }
+      },
+      {
+        id: 'fb-bm-verified',
+        name: 'Facebook + Business Manager Ready ($65)',
+        shortLabel: 'FB + BM Ready',
+        description: 'High-trust aged Facebook account bundled with a clean Meta Business Manager.',
+        unitPrice: 65.00,
+        inStock: 130,
+        badge: 'Media Buyer',
+        specs: {
+          carrier: 'Full 2FA + Email Access',
+          ipOrigin: 'Tier-1 Static Residential',
+          age: 'Heavy-Aged + BM Asset',
+          trustScore: '99.8%',
+          deliverability: 'Media Buying Ready',
+          recoveryMail: true,
+          twoFA: true
+        }
+      }
+    ]
   }
 ];
 

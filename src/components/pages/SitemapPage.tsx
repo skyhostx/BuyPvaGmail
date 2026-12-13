@@ -23,7 +23,8 @@ import {
   Layers,
   Sparkles,
   Star,
-  TrendingUp
+  TrendingUp,
+  UserCheck
 } from 'lucide-react';
 import { detailedServicesData, VINTAGE_YEAR_TIERS } from '../../data/servicesData';
 import { blogGuides } from '../../data/blogData';
@@ -99,6 +100,16 @@ export const SitemapPage: React.FC<SitemapPageProps> = ({
       view: 'smm' as AppView,
       desc: 'High-retention Instagram followers, YouTube subscribers & watch hours, TikTok Live followers, and Facebook growth packs.',
       icon: TrendingUp,
+      priority: '0.95',
+      changefreq: 'Daily'
+    },
+    { 
+      title: 'Account Services Category', 
+      url: 'https://buypvagmail.com/account', 
+      path: '/account', 
+      view: 'account' as AppView,
+      desc: 'USA verified Google Voice numbers, outreach-ready aged LinkedIn profiles (50+ to 500+ connections), and aged Facebook & Instagram PVA accounts.',
+      icon: UserCheck,
       priority: '0.95',
       changefreq: 'Daily'
     },

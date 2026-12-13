@@ -30,6 +30,12 @@ export const SMM_SLUGS = {
   TIKTOK_FACEBOOK: 'buy-tiktok-facebook-smm-services',
 } as const;
 
+export const ACCOUNT_SLUGS = {
+  GOOGLE_VOICE: 'buy-google-voice-accounts',
+  LINKEDIN: 'buy-linkedin-accounts',
+  SOCIAL_ACCOUNTS: 'buy-facebook-instagram-accounts',
+} as const;
+
 const SLUG_TO_ID_MAP: Record<string, string> = {
   'buy-usa-gmail-accounts': 'usa-gmail-accounts',
   'usa-gmail-accounts': 'usa-gmail-accounts',
@@ -55,6 +61,9 @@ const SLUG_TO_ID_MAP: Record<string, string> = {
   'buy-instagram-smm-services': 'buy-instagram-smm-services',
   'buy-youtube-smm-services': 'buy-youtube-smm-services',
   'buy-tiktok-facebook-smm-services': 'buy-tiktok-facebook-smm-services',
+  'buy-google-voice-accounts': 'buy-google-voice-accounts',
+  'buy-linkedin-accounts': 'buy-linkedin-accounts',
+  'buy-facebook-instagram-accounts': 'buy-facebook-instagram-accounts',
 };
 
 const ID_TO_SLUG_MAP: Record<string, string> = {
@@ -72,7 +81,22 @@ const ID_TO_SLUG_MAP: Record<string, string> = {
   'buy-instagram-smm-services': 'buy-instagram-smm-services',
   'buy-youtube-smm-services': 'buy-youtube-smm-services',
   'buy-tiktok-facebook-smm-services': 'buy-tiktok-facebook-smm-services',
+  'buy-google-voice-accounts': 'buy-google-voice-accounts',
+  'buy-linkedin-accounts': 'buy-linkedin-accounts',
+  'buy-facebook-instagram-accounts': 'buy-facebook-instagram-accounts',
 };
+
+export function isAccountProduct(idOrProduct: string | { id: string; category?: string }): boolean {
+  if (!idOrProduct) return false;
+  const id = typeof idOrProduct === 'string' ? idOrProduct : idOrProduct.id;
+  const category = typeof idOrProduct === 'object' ? idOrProduct.category : undefined;
+  return (
+    category === 'account' ||
+    id === ACCOUNT_SLUGS.GOOGLE_VOICE ||
+    id === ACCOUNT_SLUGS.LINKEDIN ||
+    id === ACCOUNT_SLUGS.SOCIAL_ACCOUNTS
+  );
+}
 
 export function isSmmProduct(idOrProduct: string | { id: string; category?: string }): boolean {
   if (!idOrProduct) return false;
@@ -134,6 +158,9 @@ export function getServiceSlug(idOrProduct: string | { id: string; category?: st
 export function getProductPath(idOrProduct: string | { id: string; category?: string }): string {
   const id = typeof idOrProduct === 'string' ? idOrProduct : idOrProduct.id;
   const slug = getServiceSlug(id);
+  if (isAccountProduct(idOrProduct)) {
+    return `/account/${slug}/`;
+  }
   if (isSmmProduct(idOrProduct)) {
     return `/smm/${slug}/`;
   }
