@@ -13,6 +13,7 @@ import { Footer } from './components/Footer';
 import { LiveSupportWidget } from './components/LiveSupportWidget';
 import { FloatingSocialButtons } from './components/FloatingSocialButtons';
 import { CustomCursor } from './components/CustomCursor';
+import { ScrollMotionEngine } from './components/ScrollMotionEngine';
 
 // Lazy-loaded heavy modals (loaded on demand so initial page render is instant)
 const OrderModal = lazy(() => import('./components/OrderModal').then((m) => ({ default: m.OrderModal })));
@@ -1184,32 +1185,49 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const isSameCartItem = (item: CartItem, productId: string, packageId?: string) => {
+    const itemKey = (item.packageId || item.variantId || '').trim();
+    const targetKey = (packageId || '').trim();
+    return item.product.id === productId && itemKey === targetKey;
+  };
+
   const handleAddToCart = (product: ServiceProduct, quantity: number, packageId?: string, packageName?: string) => {
-    const pricing = calculateProductPricing(product, quantity, packageId);
+    const pricing = calculateProductPricing(product, quantity, packageId, undefined, packageName);
     const resolvedPackageName = packageName || pricing.packageName;
     const resolvedPackageId = packageId || pricing.packageId;
 
     setCart((prev) => {
-      const existingIndex = prev.findIndex((item) => {
-        if (pricing.isSmtp) {
-          return item.product.id === product.id && item.packageId === resolvedPackageId;
-        }
-        return item.product.id === product.id;
-      });
+      const existingIndex = prev.findIndex((item) =>
+        isSameCartItem(item, product.id, resolvedPackageId)
+      );
 
       if (existingIndex > -1) {
         const updated = [...prev];
-        if (pricing.isSmtp) {
-          // Keep existing package and show drawer
+        const existingItem = updated[existingIndex];
+        const isFixedSmtpPlan = pricing.isSmtp && !resolvedPackageId?.endsWith('-variant');
+
+        if (isFixedSmtpPlan) {
+          // Keep existing fixed SMTP monthly plan and show drawer
           return updated;
         }
-        const newQty = updated[existingIndex].quantity + quantity;
-        const newPricing = calculateProductPricing(product, newQty);
+
+        const newQty = existingItem.quantity + quantity;
+        const newPricing = calculateProductPricing(
+          existingItem.product,
+          newQty,
+          resolvedPackageId,
+          undefined,
+          existingItem.packageName || resolvedPackageName
+        );
 
         updated[existingIndex] = {
-          ...updated[existingIndex],
+          ...existingItem,
           quantity: newQty,
-          totalPrice: newPricing.totalPrice
+          totalPrice: newPricing.totalPrice,
+          packageName: existingItem.packageName || resolvedPackageName,
+          packageId: resolvedPackageId,
+          selectedVariant: existingItem.selectedVariant || pricing.variantName,
+          variantId: existingItem.variantId || pricing.variantId
         };
         return updated;
       } else {
@@ -1220,7 +1238,9 @@ export default function App() {
             quantity, 
             totalPrice: pricing.totalPrice,
             packageName: resolvedPackageName,
-            packageId: resolvedPackageId
+            packageId: resolvedPackageId,
+            selectedVariant: pricing.variantName,
+            variantId: pricing.variantId
           }
         ];
       }
@@ -1264,12 +1284,14 @@ export default function App() {
     }
     setCart((prev) => {
       return prev.map((item) => {
-        const isMatch = packageId 
-          ? (item.product.id === productId && item.packageId === packageId)
-          : (item.product.id === productId);
-
-        if (isMatch) {
-          const newPricing = calculateProductPricing(item.product, qty, item.packageId);
+        if (isSameCartItem(item, productId, packageId)) {
+          const newPricing = calculateProductPricing(
+            item.product,
+            qty,
+            item.packageId || item.variantId,
+            undefined,
+            item.packageName || item.selectedVariant
+          );
           return {
             ...item,
             quantity: qty,
@@ -1282,15 +1304,14 @@ export default function App() {
   };
 
   const handleRemoveCartItem = (productId: string, packageId?: string) => {
-    const itemToRemove = cart.find((i) => 
-      packageId ? (i.product.id === productId && i.packageId === packageId) : (i.product.id === productId)
-    );
-    setCart((prev) => prev.filter((item) => 
-      packageId ? !(item.product.id === productId && item.packageId === packageId) : (item.product.id !== productId)
-    ));
+    const itemToRemove = cart.find((i) => isSameCartItem(i, productId, packageId));
+    setCart((prev) => prev.filter((item) => !isSameCartItem(item, productId, packageId)));
     if (itemToRemove) {
-      showToast(`Removed ${itemToRemove.product.name} from cart`);
-      trackRemoveFromCart(itemToRemove.product.id, itemToRemove.product.name);
+      const removedLabel = itemToRemove.packageName
+        ? itemToRemove.packageName
+        : itemToRemove.product.name;
+      showToast(`Removed ${removedLabel} from cart`);
+      trackRemoveFromCart(itemToRemove.product.id, removedLabel);
     }
   };
 
@@ -1320,6 +1341,9 @@ export default function App() {
       
       {/* Stylish Zero-Lag Desktop Custom Cursor */}
       <CustomCursor />
+
+      {/* GPU-Accelerated Scroll Progress & Reveal Motion Engine */}
+      <ScrollMotionEngine viewKey={currentView} />
 
       {/* Sticky Top Header */}
       <Header

@@ -11,7 +11,7 @@ export const FloatingSocialButtons: React.FC = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with 24/7 Support on Telegram"
-        className="group relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#0288d1] via-[#24A1DE] to-[#29b6f6] text-white flex items-center justify-center shadow-xl shadow-sky-500/35 border-2 border-white transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
+        className="bpg-float-gentle group relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#0288d1] via-[#24A1DE] to-[#29b6f6] text-white flex items-center justify-center shadow-xl shadow-sky-500/35 border-2 border-white transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
       >
         {/* Glowing Ambient Background Ring */}
         <span className="absolute inset-0 rounded-full bg-sky-400 opacity-20 blur-md group-hover:opacity-40 transition-opacity" />
@@ -46,7 +46,7 @@ export const FloatingSocialButtons: React.FC = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with 24/7 Support on WhatsApp"
-        className="group relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#16a34a] via-[#22c55e] to-[#4ade80] text-white flex items-center justify-center shadow-xl shadow-emerald-500/35 border-2 border-white transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
+        className="bpg-float-gentle-delay-2 group relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#16a34a] via-[#22c55e] to-[#4ade80] text-white flex items-center justify-center shadow-xl shadow-emerald-500/35 border-2 border-white transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
       >
         {/* Glowing Ambient Background Ring */}
         <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-20 blur-md group-hover:opacity-40 transition-opacity" />

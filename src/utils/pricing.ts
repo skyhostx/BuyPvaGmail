@@ -41,6 +41,11 @@ export function calculateProductPricing(
   const safeQty = Math.max(1, Number(quantity) || 1);
   const isSmtp = product.category === 'smtp' || product.id.startsWith('smtp-');
 
+  const detailedForProduct = detailedServicesData.find((s) => s.id === product.id);
+  const matchedVariant = packageId
+    ? detailedForProduct?.variants?.find((v) => v.id === packageId)
+    : undefined;
+
   if (isSmtp) {
     let totalPrice = 150.0;
     let packageName = '50k Email Per Month';
@@ -79,101 +84,111 @@ export function calculateProductPricing(
       }
     }
 
-    if (variantUnitPrice && variantUnitPrice > 0) {
-      const rawSubtotal = variantUnitPrice * safeQty;
+    const resolvedSmtpVariantPrice =
+      variantUnitPrice && variantUnitPrice > 0
+        ? variantUnitPrice
+        : matchedVariant?.unitPrice;
+
+    if (resolvedSmtpVariantPrice && resolvedSmtpVariantPrice > 0) {
+      const rawSubtotal = resolvedSmtpVariantPrice * safeQty;
       const autoDiscount = safeQty > 1 ? getAutoDiscountRate(rawSubtotal) : 0;
       totalPrice = +(rawSubtotal * (1 - autoDiscount)).toFixed(2);
       discountPercent = Math.round(autoDiscount * 100);
     }
 
+    const resolvedSmtpId = matchedVariant?.id || packageId || pkgId;
+    const resolvedSmtpName = variantName || matchedVariant?.name || packageName;
+
     return {
       totalPrice,
       unitPrice: +(totalPrice / safeQty).toFixed(2),
       discountPercent,
-      packageName: variantName || packageName,
-      packageId: pkgId,
-      variantName,
-      variantId: packageId || pkgId,
+      packageName: resolvedSmtpName,
+      packageId: resolvedSmtpId,
+      variantName: variantName || matchedVariant?.name,
+      variantId: resolvedSmtpId,
       isSmtp: true,
-      quantityLabel: variantName || packageName
+      quantityLabel: resolvedSmtpName
     };
   }
 
-  // Review Category Products pricing handling (fixed packs <= $50 -> 0% auto discount)
+  // Review Category Products pricing handling (per-review unit pricing so quantities scale accurately)
   if (product.category === 'review' || product.id === 'buy-google-reviews' || product.id === 'buy-truatpilot-reviews') {
     if (product.id === 'buy-google-reviews') {
       const isFivePack = packageId === 'google-review-5-standard' || (!packageId && safeQty === 5) || packageId?.includes('5') || variantName?.includes('05') || variantName?.includes('5');
       if (isFivePack) {
+        const reviewUnit = 7.0;
+        const resolvedId = matchedVariant?.id || 'google-review-5-standard';
         return {
-          totalPrice: 35.0,
-          unitPrice: 7.0,
+          totalPrice: +(reviewUnit * safeQty).toFixed(2),
+          unitPrice: reviewUnit,
           discountPercent: 0,
-          packageName: '05 Google Review',
-          packageId: 'google-review-5-standard',
-          variantName: variantName || '05 Google Review',
-          variantId: 'google-review-5-standard',
+          packageName: variantName || matchedVariant?.name || '05 Google Review',
+          packageId: resolvedId,
+          variantName: variantName || matchedVariant?.name || '05 Google Review',
+          variantId: resolvedId,
           isSmtp: false,
-          quantityLabel: '05 Google Reviews'
+          quantityLabel: `${safeQty} Google Reviews`
         };
       }
-      // Default to 03 Local Guide Google Review ($27)
+      // Default to 03 Local Guide Google Review ($9/review, $27 for 3)
+      const reviewUnit = 9.0;
+      const resolvedId = matchedVariant?.id || 'google-review-3-local-guide';
       return {
-        totalPrice: 27.0,
-        unitPrice: 9.0,
+        totalPrice: +(reviewUnit * safeQty).toFixed(2),
+        unitPrice: reviewUnit,
         discountPercent: 0,
-        packageName: '03 Local Guide Google Review',
-        packageId: 'google-review-3-local-guide',
-        variantName: variantName || '03 Local Guide Google Review',
-        variantId: 'google-review-3-local-guide',
+        packageName: variantName || matchedVariant?.name || '03 Local Guide Google Review',
+        packageId: resolvedId,
+        variantName: variantName || matchedVariant?.name || '03 Local Guide Google Review',
+        variantId: resolvedId,
         isSmtp: false,
-        quantityLabel: '03 Local Guide Google Reviews'
+        quantityLabel: `${safeQty} Local Guide Google Reviews`
       };
     }
 
     if (product.id === 'buy-truatpilot-reviews') {
       const isFivePack = packageId === 'truatpilot-review-5-standard' || (!packageId && safeQty === 5) || packageId?.includes('5') || variantName?.includes('05') || variantName?.includes('5');
       if (isFivePack) {
+        const reviewUnit = 9.0;
+        const resolvedId = matchedVariant?.id || 'truatpilot-review-5-standard';
         return {
-          totalPrice: 45.0,
-          unitPrice: 9.0,
+          totalPrice: +(reviewUnit * safeQty).toFixed(2),
+          unitPrice: reviewUnit,
           discountPercent: 0,
-          packageName: '05 Truatpilot Review',
-          packageId: 'truatpilot-review-5-standard',
-          variantName: variantName || '05 Truatpilot Review',
-          variantId: 'truatpilot-review-5-standard',
+          packageName: variantName || matchedVariant?.name || '05 Truatpilot Review',
+          packageId: resolvedId,
+          variantName: variantName || matchedVariant?.name || '05 Truatpilot Review',
+          variantId: resolvedId,
           isSmtp: false,
-          quantityLabel: '05 Truatpilot Reviews'
+          quantityLabel: `${safeQty} Truatpilot Reviews`
         };
       }
-      // Default to 03 Verified Truatpilot Review ($39)
+      // Default to 03 Verified Truatpilot Review ($13/review, $39 for 3)
+      const reviewUnit = 13.0;
+      const resolvedId = matchedVariant?.id || 'truatpilot-review-3-verified';
       return {
-        totalPrice: 39.0,
-        unitPrice: 13.0,
+        totalPrice: +(reviewUnit * safeQty).toFixed(2),
+        unitPrice: reviewUnit,
         discountPercent: 0,
-        packageName: '03 Verified Truatpilot Review',
-        packageId: 'truatpilot-review-3-verified',
-        variantName: variantName || '03 Verified Truatpilot Review',
-        variantId: 'truatpilot-review-3-verified',
+        packageName: variantName || matchedVariant?.name || '03 Verified Truatpilot Review',
+        packageId: resolvedId,
+        variantName: variantName || matchedVariant?.name || '03 Verified Truatpilot Review',
+        variantId: resolvedId,
         isSmtp: false,
-        quantityLabel: '03 Verified Truatpilot Reviews'
+        quantityLabel: `${safeQty} Verified Truatpilot Reviews`
       };
     }
   }
 
   // Check if packageId matches a product variant so variant unitPrice is always honored
-  const detailedForVariant = detailedServicesData.find((s) => s.id === product.id);
-  const matchedVariant = packageId
-    ? detailedForVariant?.variants?.find((v) => v.id === packageId)
-    : undefined;
   const resolvedVariantUnitPrice =
     variantUnitPrice && variantUnitPrice > 0
       ? variantUnitPrice
       : matchedVariant?.unitPrice;
 
-  const matchedPkg = !resolvedVariantUnitPrice
-    ? (packageId
-        ? detailedForVariant?.packages?.find((p) => p.id === packageId)
-        : detailedForVariant?.packages?.find((p) => p.quantity === safeQty))
+  const matchedPkg = !resolvedVariantUnitPrice && packageId
+    ? detailedForProduct?.packages?.find((p) => p.id === packageId)
     : undefined;
 
   let baseUnitRate = resolvedVariantUnitPrice && resolvedVariantUnitPrice > 0
@@ -201,7 +216,7 @@ export function calculateProductPricing(
     packageName: variantName || matchedVariant?.name || matchedPkg?.name,
     packageId: packageId || matchedPkg?.id,
     variantName: variantName || matchedVariant?.name,
-    variantId: packageId || matchedPkg?.id,
+    variantId: matchedVariant?.id || packageId || matchedPkg?.id,
     isSmtp: false,
     quantityLabel: `${safeQty} Accounts`
   };
@@ -231,15 +246,16 @@ export function sanitizeCart(rawItems: any[]): CartItem[] {
 
     const qty = Math.max(1, Number(raw.quantity) || matchedProduct.baseQuantity || 1);
     const detailedMatch = detailedServicesData.find((s) => s.id === productId);
-    const matchedVariant = raw.packageId
-      ? detailedMatch?.variants?.find((v) => v.id === raw.packageId)
+    const resolvedRawPkgId = raw.packageId || raw.variantId;
+    const matchedVariant = resolvedRawPkgId
+      ? detailedMatch?.variants?.find((v) => v.id === resolvedRawPkgId)
       : undefined;
     const pricing = calculateProductPricing(
       matchedProduct,
       qty,
-      raw.packageId,
+      resolvedRawPkgId,
       matchedVariant?.unitPrice,
-      raw.packageName || matchedVariant?.name
+      raw.packageName || raw.selectedVariant || matchedVariant?.name
     );
 
     validItems.push({
@@ -249,7 +265,9 @@ export function sanitizeCart(rawItems: any[]): CartItem[] {
       quantity: qty,
       totalPrice: pricing.totalPrice,
       packageName: raw.packageName || pricing.packageName,
-      packageId: raw.packageId || pricing.packageId,
+      packageId: resolvedRawPkgId || pricing.packageId,
+      selectedVariant: raw.selectedVariant || pricing.variantName,
+      variantId: raw.variantId || pricing.variantId,
       selectedCountry: raw.selectedCountry || matchedProduct.country,
       selectedAge: raw.selectedAge || matchedProduct.age
     });

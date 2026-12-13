@@ -550,7 +550,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 <div className="grid grid-cols-1 gap-2">
                   <button
                     onClick={() => {
-                      const reviewQty = isReview ? (activeVariant?.id.includes('5') ? 5 : 3) : customQty;
+                      const reviewQty = isReview ? (activeVariant?.id.includes('5') ? 5 : 3) * customQty : customQty;
                       const variantProduct: ServiceProduct = {
                         ...service,
                         unitPrice: isReview 
@@ -568,7 +568,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
 
                   <button
                     onClick={() => {
-                      const reviewQty = isReview ? (activeVariant?.id.includes('5') ? 5 : 3) : customQty;
+                      const reviewQty = isReview ? (activeVariant?.id.includes('5') ? 5 : 3) * customQty : customQty;
                       const variantProduct: ServiceProduct = {
                         ...service,
                         unitPrice: isReview 
@@ -788,7 +788,17 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
 
               <div className="mt-6 space-y-2">
                 <button
-                  onClick={() => onQuickBuy(service, customQty)}
+                  onClick={() => {
+                    const reviewQty = isReview ? (activeVariant?.id.includes('5') ? 5 : 3) * customQty : customQty;
+                    const variantProduct: ServiceProduct = {
+                      ...service,
+                      unitPrice: isReview 
+                        ? (activeVariant?.id.includes('5') ? (service.id === 'buy-google-reviews' ? 7.0 : 9.0) : (service.id === 'buy-google-reviews' ? 9.0 : 13.0)) 
+                        : effectiveBaseUnitRate,
+                      basePrice: activeVariant ? activeVariant.unitPrice : service.basePrice
+                    };
+                    onQuickBuy(variantProduct, reviewQty, activeVariant?.id);
+                  }}
                   className="w-full py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-blue-500/30 cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5 fill-current text-amber-300" />
@@ -796,7 +806,20 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 </button>
 
                 <button
-                  onClick={() => onAddToCart(service, customQty)}
+                  onClick={() => {
+                    const reviewQty = isReview ? (activeVariant?.id.includes('5') ? 5 : 3) * customQty : customQty;
+                    const variantProduct: ServiceProduct = {
+                      ...service,
+                      unitPrice: isReview 
+                        ? (activeVariant?.id.includes('5') ? (service.id === 'buy-google-reviews' ? 7.0 : 9.0) : (service.id === 'buy-google-reviews' ? 9.0 : 13.0)) 
+                        : effectiveBaseUnitRate,
+                      basePrice: activeVariant ? activeVariant.unitPrice : service.basePrice
+                    };
+                    const variantName = activeVariant 
+                      ? `${service.name} (${activeVariant.shortLabel || activeVariant.name})`
+                      : undefined;
+                    onAddToCart(variantProduct, reviewQty, activeVariant?.id, variantName);
+                  }}
                   className="w-full py-2.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ShoppingCart className="w-3.5 h-3.5 text-slate-200" />

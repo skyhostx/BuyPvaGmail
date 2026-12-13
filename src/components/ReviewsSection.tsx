@@ -14,7 +14,8 @@ export const ReviewsSection: React.FC = () => {
   return (
     <section className="py-16 sm:py-24 bg-slate-900 text-white relative overflow-hidden">
       {/* Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bpg-orb-float absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="bpg-orb-float-reverse absolute -bottom-24 -right-24 w-[420px] h-[420px] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -37,9 +38,9 @@ export const ReviewsSection: React.FC = () => {
           {platformStats.map((stat, idx) => (
             <div 
               key={idx}
-              className="bg-slate-800/80 backdrop-blur-md rounded-2xl p-5 sm:p-6 border border-slate-700/80 shadow-lg text-center"
+              className="bpg-card-lift bg-slate-800/80 backdrop-blur-md rounded-2xl p-5 sm:p-6 border border-slate-700/80 hover:border-blue-500/40 shadow-lg text-center"
             >
-              <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-amber-300 block">
+              <span className="bpg-gradient-flow text-2xl sm:text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-amber-300 block">
                 {stat.value}
               </span>
               <span className="text-xs sm:text-sm font-bold text-slate-200 mt-1 block">
@@ -57,7 +58,7 @@ export const ReviewsSection: React.FC = () => {
           {agencyTestimonials.map((t) => (
             <div
               key={t.id}
-              className="bg-slate-800/90 rounded-2xl p-6 sm:p-7 border border-slate-700 hover:border-slate-600 transition-all flex flex-col justify-between"
+              className="bpg-card-lift bg-slate-800/90 rounded-2xl p-6 sm:p-7 border border-slate-700 hover:border-blue-500/40 transition-all flex flex-col justify-between"
             >
               <div>
                 {/* Top: Stars & verified badge */}

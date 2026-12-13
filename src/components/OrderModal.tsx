@@ -959,13 +959,21 @@ Please provide delivery.`;
 
               {/* Cart Items List */}
               <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
-                {cartItems.map((item, index) => {
+                {cartItems.map((item) => {
                   const isSmtp = item.product.category === 'smtp' || item.product.id.startsWith('smtp-');
+                  const itemPkgId = item.packageId || item.variantId;
+                  const isFixedSmtpPlan = isSmtp && !itemPkgId?.endsWith('-variant');
                   const itemPrice = typeof item.totalPrice === 'number' && !isNaN(item.totalPrice)
                     ? item.totalPrice
                     : (Number(item.product?.unitPrice) || 3.0) * (Number(item.quantity) || 2);
                   const unitRate = item.quantity > 0 ? (itemPrice / item.quantity) : (item.product?.unitPrice || 3.0);
-                  const itemKey = item.packageId ? `${item.product.id}-${item.packageId}-${index}` : `${item.product.id}-${index}`;
+                  const rawVariantLabel = item.packageName || item.selectedVariant || '';
+                  const cleanVariantLabel = rawVariantLabel
+                    .replace(item.product.name, '')
+                    .replace(/^\s*[-–(]\s*/, '')
+                    .replace(/\)\s*$/, '')
+                    .trim() || rawVariantLabel;
+                  const itemKey = `${item.product.id}::${itemPkgId || 'default'}`;
 
                   return (
                     <div
@@ -979,7 +987,11 @@ Please provide delivery.`;
                           </span>
                           {isSmtp ? (
                             <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
-                              {item.packageName || 'Monthly SMTP Plan'}
+                              {cleanVariantLabel || 'Monthly SMTP Plan'}
+                            </span>
+                          ) : cleanVariantLabel ? (
+                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                              Variant: {cleanVariantLabel}
                             </span>
                           ) : (
                             <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
@@ -988,23 +1000,23 @@ Please provide delivery.`;
                           )}
                         </div>
                         <span className="text-xs text-slate-500 font-medium">
-                          {isSmtp 
-                            ? 'Dedicated IP • Instant Dispatch' 
-                            : `$${unitRate.toFixed(2)} / account`}
+                          {isFixedSmtpPlan
+                            ? 'Dedicated IP • Instant Dispatch'
+                            : `$${unitRate.toFixed(2)} / ${isSmtp ? 'acct' : 'account'}`}
                         </span>
                       </div>
 
                       {/* Quantity & Controls */}
                       <div className="flex items-center gap-3 shrink-0">
-                        {onUpdateCartQuantity && onRemoveCartItem && !isSmtp && (
+                        {onUpdateCartQuantity && onRemoveCartItem && !isFixedSmtpPlan && (
                           <div className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-slate-200 shadow-2xs">
                             <button
                               type="button"
                               onClick={() => {
                                 if (item.quantity <= 1) {
-                                  onRemoveCartItem(item.product.id, item.packageId);
+                                  onRemoveCartItem(item.product.id, itemPkgId);
                                 } else {
-                                  onUpdateCartQuantity(item.product.id, item.quantity - 1, item.packageId);
+                                  onUpdateCartQuantity(item.product.id, item.quantity - 1, itemPkgId);
                                 }
                               }}
                               className="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
@@ -1017,7 +1029,7 @@ Please provide delivery.`;
                             </span>
                             <button
                               type="button"
-                              onClick={() => onUpdateCartQuantity(item.product.id, item.quantity + 1, item.packageId)}
+                              onClick={() => onUpdateCartQuantity(item.product.id, item.quantity + 1, itemPkgId)}
                               className="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
                               title="Increase quantity"
                             >
@@ -1036,7 +1048,7 @@ Please provide delivery.`;
                         {onRemoveCartItem && (
                           <button
                             type="button"
-                            onClick={() => onRemoveCartItem(item.product.id, item.packageId)}
+                            onClick={() => onRemoveCartItem(item.product.id, itemPkgId)}
                             className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                             title="Remove from order"
                           >

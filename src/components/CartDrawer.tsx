@@ -126,10 +126,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     setCouponSuccess(null);
   };
 
-  const handleManualQtyChange = (productId: string, valStr: string) => {
+  const handleManualQtyChange = (productId: string, valStr: string, packageId?: string) => {
     const val = parseInt(valStr, 10);
     if (!isNaN(val) && val >= 1) {
-      onUpdateQuantity(productId, Math.min(val, 5000));
+      onUpdateQuantity(productId, Math.min(val, 5000), packageId);
     }
   };
 
@@ -225,16 +225,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             ) : (
               <div className="space-y-3">
-                {cart.map((item, index) => {
+                {cart.map((item) => {
                   const isSmtp = item.product.category === 'smtp' || item.product.id.startsWith('smtp-');
+                  const itemPkgId = item.packageId || item.variantId;
+                  const isFixedSmtpPlan = isSmtp && !itemPkgId?.endsWith('-variant');
                   const itemPrice = typeof item.totalPrice === 'number' && !isNaN(item.totalPrice)
                     ? item.totalPrice
                     : (Number(item.product?.unitPrice) || 3.0) * (Number(item.quantity) || 2);
 
                   const unitRate = item.quantity > 0 ? (itemPrice / item.quantity) : (item.product?.unitPrice || 3.0);
                   const baseUnit = item.product?.unitPrice || 3.0;
-                  const hasVolumeDiscount = !isSmtp && unitRate < baseUnit;
-                  const itemKey = item.packageId ? `${item.product.id}-${item.packageId}-${index}` : `${item.product.id}-${index}`;
+                  const hasVolumeDiscount = !isFixedSmtpPlan && unitRate < baseUnit;
+                  const rawVariantLabel = item.packageName || item.selectedVariant || '';
+                  const cleanVariantLabel = rawVariantLabel
+                    .replace(item.product.name, '')
+                    .replace(/^\s*[-–(]\s*/, '')
+                    .replace(/\)\s*$/, '')
+                    .trim() || rawVariantLabel;
+                  const itemKey = `${item.product.id}::${itemPkgId || 'default'}`;
 
                   return (
                     <div
@@ -250,13 +258,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                             {isSmtp ? (
                               <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
-                                {item.packageName || 'Dedicated SMTP Plan'}
+                                {cleanVariantLabel || 'Dedicated SMTP Plan'}
                               </span>
                             ) : (
                               <>
-                                {item.packageName ? (
+                                {cleanVariantLabel ? (
                                   <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                    Variant: {item.packageName.replace(item.product.name, '').replace(/^\s*[-–(]\s*/, '').replace(/\)\s*$/, '') || item.packageName}
+                                    Variant: {cleanVariantLabel}
                                   </span>
                                 ) : (
                                   <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
@@ -266,7 +274,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               </>
                             )}
                             
-                            {!isSmtp && (
+                            {!isFixedSmtpPlan && (
                               <span className="text-[11px] text-slate-500 font-medium">
                                 ${unitRate.toFixed(2)} / ea
                               </span>
@@ -281,7 +289,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                         <button
                           type="button"
-                          onClick={() => onRemoveItem(item.product.id, item.packageId)}
+                          onClick={() => onRemoveItem(item.product.id, itemPkgId)}
                           className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition-colors cursor-pointer shrink-0"
                           title="Remove item"
                           aria-label={`Remove ${item.product.name}`}
@@ -292,22 +300,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                       {/* Quantity Selector / Plan Details & Item Subtotal */}
                       <div className="flex items-center justify-between pt-3 border-t border-slate-200/60">
-                        {isSmtp ? (
+                        {isFixedSmtpPlan ? (
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
-                              {item.packageName || '1 Monthly License'}
+                              {cleanVariantLabel || '1 Monthly License'}
                             </span>
                           </div>
                         ) : (
-                          /* Quantity Counter for standard PVA accounts */
+                          /* Quantity Counter for accounts & SMTP variants */
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => {
                                 if (item.quantity <= 1) {
-                                  onRemoveItem(item.product.id, item.packageId);
+                                  onRemoveItem(item.product.id, itemPkgId);
                                 } else {
-                                  onUpdateQuantity(item.product.id, item.quantity - 1, item.packageId);
+                                  onUpdateQuantity(item.product.id, item.quantity - 1, itemPkgId);
                                 }
                               }}
                               className="w-7 h-7 bg-white rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-100 flex items-center justify-center text-slate-700 transition-colors cursor-pointer active:scale-95 shadow-2xs"
@@ -322,15 +330,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                 min="1"
                                 max="5000"
                                 value={item.quantity}
-                                onChange={(e) => handleManualQtyChange(item.product.id, e.target.value)}
+                                onChange={(e) => handleManualQtyChange(item.product.id, e.target.value, itemPkgId)}
                                 className="w-14 text-center text-xs font-black text-slate-900 py-1 bg-white border border-slate-200 rounded-lg focus:ring-1 focus:ring-blue-500 focus:outline-hidden"
                               />
-                              <span className="text-[10px] font-bold text-slate-400 ml-1">pcs</span>
+                              <span className="text-[10px] font-bold text-slate-400 ml-1">{isSmtp ? 'acct' : 'pcs'}</span>
                             </div>
 
                             <button
                               type="button"
-                              onClick={() => onUpdateQuantity(item.product.id, item.quantity + 1, item.packageId)}
+                              onClick={() => onUpdateQuantity(item.product.id, item.quantity + 1, itemPkgId)}
                               className="w-7 h-7 bg-white rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-100 flex items-center justify-center text-slate-700 transition-colors cursor-pointer active:scale-95 shadow-2xs"
                               title="Increase quantity"
                             >
@@ -338,24 +346,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             </button>
 
                             {/* Quick Add Pills */}
-                            <div className="hidden sm:flex items-center gap-1 ml-1.5">
-                              <button
-                                type="button"
-                                onClick={() => onUpdateQuantity(item.product.id, item.quantity + 5, item.packageId)}
-                                className="px-1.5 py-0.5 bg-slate-200/70 hover:bg-blue-100 hover:text-blue-700 rounded text-[10px] font-bold text-slate-600 transition-colors cursor-pointer"
-                                title="Add 5 accounts"
-                              >
-                                +5
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateQuantity(item.product.id, item.quantity + 10, item.packageId)}
-                                className="px-1.5 py-0.5 bg-slate-200/70 hover:bg-blue-100 hover:text-blue-700 rounded text-[10px] font-bold text-slate-600 transition-colors cursor-pointer"
-                                title="Add 10 accounts"
-                              >
-                                +10
-                              </button>
-                            </div>
+                            {!isSmtp && (
+                              <div className="hidden sm:flex items-center gap-1 ml-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => onUpdateQuantity(item.product.id, item.quantity + 5, itemPkgId)}
+                                  className="px-1.5 py-0.5 bg-slate-200/70 hover:bg-blue-100 hover:text-blue-700 rounded text-[10px] font-bold text-slate-600 transition-colors cursor-pointer"
+                                  title="Add 5 accounts"
+                                >
+                                  +5
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onUpdateQuantity(item.product.id, item.quantity + 10, itemPkgId)}
+                                  className="px-1.5 py-0.5 bg-slate-200/70 hover:bg-blue-100 hover:text-blue-700 rounded text-[10px] font-bold text-slate-600 transition-colors cursor-pointer"
+                                  title="Add 10 accounts"
+                                >
+                                  +10
+                                </button>
+                              </div>
+                            )}
                           </div>
                         )}
 

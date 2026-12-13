@@ -79,8 +79,10 @@ export const TieredPricing: React.FC<TieredPricingProps> = ({ onOrderBatch }) =>
         </div>
 
         {/* Interactive Calculator Container */}
-        <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white shadow-2xl border border-slate-800">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white shadow-2xl border border-slate-800">
+          <div aria-hidden="true" className="bpg-orb-float absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-500/15 blur-3xl pointer-events-none" />
+          <div aria-hidden="true" className="bpg-orb-float-reverse absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {/* Left Controls */}
             <div className="lg:col-span-7 space-y-6">
@@ -222,7 +224,7 @@ export const TieredPricing: React.FC<TieredPricingProps> = ({ onOrderBatch }) =>
 
               <button
                 onClick={() => onOrderBatch(selectedProduct, accountCount)}
-                className="w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-600 hover:from-blue-600 hover:to-indigo-700 text-white font-extrabold py-4 px-6 rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                className="bpg-btn-shimmer w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-600 hover:from-blue-600 hover:to-indigo-700 text-white font-extrabold py-4 px-6 rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
               >
                 <Zap className="w-5 h-5 fill-current text-amber-300" />
                 <span>Order {accountCount} Accounts (${tier.total})</span>

@@ -744,14 +744,14 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </button>
 
-              {/* Order Accounts CTA Button */}
+              {/* Instant Order CTA Button */}
               <button
                 id="header-order-btn"
                 onClick={() => onOpenOrderModal()}
                 className="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all cursor-pointer active:scale-95"
               >
                 <Zap className="w-4 h-4 fill-current text-amber-300" />
-                <span>Order Accounts</span>
+                <span>Instant Order</span>
               </button>
 
               {/* Mobile menu button */}
@@ -1025,7 +1025,7 @@ export const Header: React.FC<HeaderProps> = ({
                 className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-blue-500/20"
               >
                 <Zap className="w-4 h-4 fill-current text-amber-300" />
-                <span>Order Accounts Now</span>
+                <span>Instant Order</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

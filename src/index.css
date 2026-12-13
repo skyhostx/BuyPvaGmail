@@ -166,3 +166,271 @@ button,
     display: none !important;
   }
 }
+
+/* ========================================================================= */
+/* SMOOTH SCROLL & CONTINUOUS AMBIENT MOTION SYSTEM (GPU-COMPOSITED ONLY)    */
+/* ========================================================================= */
+
+/* Smooth anchor scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Top scroll progress bar (scales along X on compositor thread) */
+.bpg-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 99990;
+  pointer-events: none;
+  transform-origin: 0% 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #2563eb 0%, #6366f1 45%, #ec4899 75%, #ef4444 100%);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.55);
+  will-change: transform;
+}
+
+/* Scroll-triggered reveal base states */
+.bpg-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.985);
+  transition:
+    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--bpg-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.bpg-reveal-left {
+  transform: translate3d(-28px, 0, 0) scale(0.985);
+}
+
+.bpg-reveal-right {
+  transform: translate3d(28px, 0, 0) scale(0.985);
+}
+
+.bpg-reveal-zoom {
+  transform: translate3d(0, 18px, 0) scale(0.94);
+}
+
+.bpg-reveal.bpg-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Immediate above-the-fold Hero staggered entrance (plays without scrolling) */
+@keyframes bpgHeroEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.bpg-hero-enter {
+  animation: bpgHeroEnter 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Continuous drifting ambient background orbs (works even without scrolling) */
+@keyframes bpgOrbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(26px, -18px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-18px, 16px, 0) scale(0.96);
+  }
+}
+
+@keyframes bpgOrbFloatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(-24px, 20px, 0) scale(0.95);
+  }
+  66% {
+    transform: translate3d(20px, -14px, 0) scale(1.07);
+  }
+}
+
+.bpg-orb-float {
+  animation: bpgOrbFloat 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bpg-orb-float-reverse {
+  animation: bpgOrbFloatReverse 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Subtle scroll parallax wrapper for decorative Hero aura */
+.bpg-parallax-layer {
+  transform: translate3d(0, calc(var(--bpg-scroll-y, 0px) * 0.14), 0);
+  will-change: transform;
+}
+
+/* Continuous gradient text flow */
+@keyframes bpgGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.bpg-gradient-flow {
+  background-size: 220% 220%;
+  animation: bpgGradientFlow 6s ease infinite;
+}
+
+/* Smooth live order ticker glide */
+@keyframes bpgTickerSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.bpg-ticker-slide {
+  display: inline-block;
+  animation: bpgTickerSlide 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Gentle continuous icon / badge float */
+@keyframes bpgFloatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.bpg-float-gentle {
+  animation: bpgFloatGentle 4.2s ease-in-out infinite;
+}
+
+.bpg-float-gentle-delay-1 {
+  animation: bpgFloatGentle 4.6s ease-in-out 0.6s infinite;
+}
+
+.bpg-float-gentle-delay-2 {
+  animation: bpgFloatGentle 4.4s ease-in-out 1.2s infinite;
+}
+
+.bpg-float-gentle-delay-3 {
+  animation: bpgFloatGentle 4.8s ease-in-out 1.8s infinite;
+}
+
+/* Sleek periodic sheen sweep on primary CTA buttons */
+@keyframes bpgBtnShimmer {
+  0%, 62% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  88% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.bpg-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.bpg-btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  pointer-events: none;
+  animation: bpgBtnShimmer 4.8s ease-in-out infinite;
+}
+
+/* Gentle breathing halo for floating support/social controls */
+@keyframes bpgGlowBreathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.38);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) scale(1.025);
+    box-shadow: 0 18px 36px -6px rgba(37, 99, 235, 0.55);
+  }
+}
+
+.bpg-glow-breathe {
+  animation: bpgGlowBreathe 3.8s ease-in-out infinite;
+}
+
+/* Subtle interactive card lift on hover */
+.bpg-card-lift {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.bpg-card-lift:hover {
+  transform: translate3d(0, -4px, 0);
+}
+
+/* Respect accessibility reduced-motion preference globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .bpg-reveal,
+  .bpg-reveal-left,
+  .bpg-reveal-right,
+  .bpg-reveal-zoom {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .bpg-hero-enter,
+  .bpg-orb-float,
+  .bpg-orb-float-reverse,
+  .bpg-gradient-flow,
+  .bpg-ticker-slide,
+  .bpg-float-gentle,
+  .bpg-float-gentle-delay-1,
+  .bpg-float-gentle-delay-2,
+  .bpg-float-gentle-delay-3,
+  .bpg-btn-shimmer::after,
+  .bpg-glow-breathe {
+    animation: none !important;
+  }
+
+  .bpg-parallax-layer {
+    transform: none !important;
+  }
+}
+

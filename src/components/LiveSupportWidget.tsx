@@ -72,7 +72,7 @@ export const LiveSupportWidget: React.FC = () => {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white p-4 rounded-2xl shadow-2xl shadow-blue-500/40 flex items-center gap-3 transition-all hover:scale-105 cursor-pointer group"
+          className="bpg-glow-breathe bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white p-4 rounded-2xl shadow-2xl shadow-blue-500/40 flex items-center gap-3 transition-all hover:scale-105 cursor-pointer group"
           aria-label="Open 24/7 Live Support Chat"
         >
           <div className="relative">
