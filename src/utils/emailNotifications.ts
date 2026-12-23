@@ -1,5 +1,6 @@
 import { CartItem, OrderDetails } from '../types';
 import { resolveFullPackageName } from './pricing';
+import { getProductPath } from './urlHelpers';
 import {
   renderColorfulOrderEmailHtml,
   renderColorfulContactEmailHtml,
@@ -62,6 +63,24 @@ function getOrderPageUrl(): string {
   return 'https://buypvagmail.com/';
 }
 
+function getOrderItemsUrl(items: CartItem[]): string {
+  const origin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://buypvagmail.com';
+  const urls = Array.from(
+    new Set(
+      items
+        .map((item) => (item.product ? `${origin}${getProductPath(item.product)}` : ''))
+        .filter(Boolean)
+    )
+  );
+  if (urls.length > 0) {
+    return sanitizeSingleLine(urls.join(', '), 800);
+  }
+  return getOrderPageUrl();
+}
+
 function toEmailItems(items: CartItem[]): EmailOrderItem[] {
   return items.map((item) => {
     const name = sanitizeSingleLine(item.product?.name || 'Service Product', 140);
@@ -91,6 +110,13 @@ function formatFullPackagesSummary(items: EmailOrderItem[]): string {
       return `${item.name}${pkgPart} (x${item.quantity})`;
     })
     .join(' | ');
+}
+
+function formatMainProductNames(items: EmailOrderItem[]): string {
+  return items
+    .map((item) => item.name)
+    .filter(Boolean)
+    .join(', ');
 }
 
 function formatCompactItemsList(items: EmailOrderItem[]): string {
@@ -405,6 +431,7 @@ export interface OrderNotificationPayload {
   customerName: string;
   deliveryEmail: string;
   telegramUsername?: string;
+  whatsappNumber?: string;
   country?: string;
   orderNotes?: string;
   paymentMethodSummary: string;
@@ -436,9 +463,10 @@ export async function sendOrderSummaryEmail(
   const safePayment = sanitizeSingleLine(data.paymentMethodSummary, 140);
   const safeTxHash = sanitizeSingleLine(order.txHash, 200);
   const safeTelegram = sanitizeSingleLine(data.telegramUsername, 120);
+  const safeWhatsapp = sanitizeSingleLine(data.whatsappNumber, 80);
   const safeCountry = sanitizeSingleLine(data.country, 80) || 'Not specified';
   const safeNotes = sanitizeMultiLine(data.orderNotes, 800);
-  const orderPageUrl = getOrderPageUrl();
+  const orderItemsUrl = getOrderItemsUrl(items);
 
   const discountLabel =
     data.couponCode && data.discountPercent
@@ -482,8 +510,10 @@ export async function sendOrderSummaryEmail(
     customerName: safeCustomerName,
     deliveryEmail: rawEmail,
     telegramUsername: safeTelegram || undefined,
+    whatsappNumber: safeWhatsapp || undefined,
     customerCountry: safeCountry,
-    orderPageUrl,
+    orderPageUrl: orderItemsUrl,
+    orderItemsUrl,
     orderNotes: safeNotes || undefined,
     attachment: serializedAttachment,
   });
@@ -504,8 +534,10 @@ export async function sendOrderSummaryEmail(
     customerName: safeCustomerName,
     deliveryEmail: rawEmail,
     telegramUsername: safeTelegram || undefined,
+    whatsappNumber: safeWhatsapp || undefined,
     customerCountry: safeCountry,
-    orderPageUrl,
+    orderPageUrl: orderItemsUrl,
+    orderItemsUrl,
     orderNotes: safeNotes || undefined,
     timestamp,
   });
@@ -522,26 +554,28 @@ export async function sendOrderSummaryEmail(
   }
 
   const fullPackageSummary = sanitizeSingleLine(formatFullPackagesSummary(emailItems), 500);
+  const mainProductNames = sanitizeSingleLine(formatMainProductNames(emailItems), 500);
 
-  // 3. Compact side-by-side FormSubmit 'table' fallback (avoids wide stretched gray boxes)
+  // 3. Compact FormSubmit 'table' fallback in exact requested field sequence
   const payload: Record<string, string> = {
     _subject: subject,
     _template: 'table',
     _captcha: 'false',
     ...(hasValidEmail ? { _replyto: rawEmail } : {}),
-    'Order ID': `#${safeOrderId}`,
-    Status: 'PAID & SUBMITTED',
+    Order_ID: `#${safeOrderId}`,
+    Order_Status: 'PAID & SUBMITTED',
+    Order_Items: mainProductNames || 'Service Product',
     Package_Name: fullPackageSummary || sanitizeSingleLine(itemsText, 500),
-    'Order Items': sanitizeMultiLine(itemsText, 2000),
-    'Total Paid': discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
-    'Payment Method': safePayment,
-    'TxHash / Ref ID': safeTxHash,
-    'Customer Name': safeCustomerName,
-    'Delivery Email': rawEmail || 'Not provided',
+    Order_Items_URL: orderItemsUrl,
+    Total_Paid: discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
+    Payment_Method: safePayment,
+    'TxHash_/_Ref_ID': safeTxHash || 'Not provided',
     Customer_Country: safeCountry,
-    ...(safeTelegram ? { Telegram: safeTelegram } : {}),
-    Order_Page_URL: orderPageUrl,
-    ...(safeNotes ? { Notes: safeNotes } : {}),
+    Customer_Name: safeCustomerName || 'Not provided',
+    Delivery_Email: rawEmail || 'Not provided',
+    Telegram: safeTelegram || 'Not provided',
+    Whatsapp: safeWhatsapp || 'Not provided',
+    Notes: safeNotes || 'None',
   };
 
   return dispatchFormSubmitWithOptionalAttachment(payload, data.screenshotFile);
@@ -553,6 +587,7 @@ export interface IncompleteOrderNotificationPayload {
   customerName?: string;
   deliveryEmail?: string;
   telegramUsername?: string;
+  whatsappNumber?: string;
   country?: string;
   orderNotes?: string;
   paymentMethodSummary: string;
@@ -588,10 +623,11 @@ export async function sendIncompleteOrderEmail(
   const safeTotal = Number(data.totalAmount || 0).toFixed(2);
   const safePayment = sanitizeSingleLine(data.paymentMethodSummary, 140);
   const safeTelegram = sanitizeSingleLine(data.telegramUsername, 120);
+  const safeWhatsapp = sanitizeSingleLine(data.whatsappNumber, 80);
   const safeCountry = sanitizeSingleLine(data.country, 80) || 'Not specified';
   const safeNotes = sanitizeMultiLine(data.orderNotes, 800);
   const safeTxHash = sanitizeSingleLine(data.txHash, 200);
-  const orderPageUrl = getOrderPageUrl();
+  const orderItemsUrl = getOrderItemsUrl(data.items);
 
   const discountLabel =
     data.couponCode && data.discountPercent
@@ -617,31 +653,37 @@ export async function sendIncompleteOrderEmail(
     customerName: safeCustomerName || undefined,
     deliveryEmail: rawEmail || undefined,
     telegramUsername: safeTelegram || undefined,
+    whatsappNumber: safeWhatsapp || undefined,
     customerCountry: safeCountry,
-    orderPageUrl,
+    orderPageUrl: orderItemsUrl,
+    orderItemsUrl,
     orderNotes: safeNotes || undefined,
   };
 
   const fullPackageSummary = sanitizeSingleLine(formatFullPackagesSummary(emailItems), 500);
+  const mainProductNames = sanitizeSingleLine(formatMainProductNames(emailItems), 500);
 
   const formSubmitPayload: Record<string, string> = {
     _subject: subject,
     _template: 'table',
     _captcha: 'false',
     ...(hasValidEmail ? { _replyto: rawEmail } : {}),
-    'Order Ref': `#${attemptId}`,
-    Status: 'ORDER NOT COMPLETED (Payment Cancelled / Unpaid)',
+    Order_ID: `#${attemptId}`,
+    Order_Status: 'ORDER NOT COMPLETED (Payment Cancelled / Unpaid)',
+    Order_Items: mainProductNames || 'Service Product',
     Package_Name: fullPackageSummary || sanitizeSingleLine(itemsText, 500),
-    'Selected Items': sanitizeMultiLine(itemsText, 2000),
-    'Total Unpaid': discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
-    'Payment Method': safePayment,
-    'Customer Name': safeCustomerName || 'Not provided',
-    'Delivery Email': rawEmail || 'Not provided',
+    Order_Items_URL: orderItemsUrl,
+    Total_Paid: discountLabel
+      ? `$${safeTotal} USD (Unpaid — ${discountLabel})`
+      : `$${safeTotal} USD (Unpaid)`,
+    Payment_Method: safePayment,
+    'TxHash_/_Ref_ID': safeTxHash || 'Not provided',
     Customer_Country: safeCountry,
-    ...(safeTelegram ? { Telegram: safeTelegram } : {}),
-    ...(safeTxHash ? { 'TxHash / Ref ID': safeTxHash } : {}),
-    Order_Page_URL: orderPageUrl,
-    ...(safeNotes ? { Notes: safeNotes } : {}),
+    Customer_Name: safeCustomerName || 'Not provided',
+    Delivery_Email: rawEmail || 'Not provided',
+    Telegram: safeTelegram || 'Not provided',
+    Whatsapp: safeWhatsapp || 'Not provided',
+    Notes: safeNotes || 'None',
   };
 
   if (options?.preferBeacon) {
@@ -666,8 +708,10 @@ export async function sendIncompleteOrderEmail(
     customerName: safeCustomerName || undefined,
     deliveryEmail: rawEmail || undefined,
     telegramUsername: safeTelegram || undefined,
+    whatsappNumber: safeWhatsapp || undefined,
     customerCountry: safeCountry,
-    orderPageUrl,
+    orderPageUrl: orderItemsUrl,
+    orderItemsUrl,
     orderNotes: safeNotes || undefined,
     timestamp,
   });

@@ -264,8 +264,9 @@ async function createServer() {
         const customerName = cleanLine(payload.customerName, 120);
         const deliveryEmail = cleanLine(payload.deliveryEmail, 160);
         const telegramUsername = cleanLine(payload.telegramUsername, 120);
+        const whatsappNumber = cleanLine(payload.whatsappNumber, 80);
         const customerCountry = cleanLine(payload.customerCountry, 80);
-        const orderPageUrl = cleanLine(payload.orderPageUrl, 500);
+        const orderItemsUrl = cleanLine(payload.orderItemsUrl || payload.orderPageUrl, 800);
         const orderNotes = cleanText(payload.orderNotes, 1000);
         const txHash = cleanLine(payload.txHash, 200);
         const discountLabel = cleanLine(payload.discountLabel, 80) || undefined;
@@ -288,34 +289,41 @@ async function createServer() {
           customerName: customerName || undefined,
           deliveryEmail: deliveryEmail || undefined,
           telegramUsername: telegramUsername || undefined,
+          whatsappNumber: whatsappNumber || undefined,
           customerCountry: customerCountry || undefined,
-          orderPageUrl: orderPageUrl || undefined,
+          orderPageUrl: orderItemsUrl || undefined,
+          orderItemsUrl: orderItemsUrl || undefined,
           orderNotes: orderNotes || undefined,
           timestamp,
         });
 
+        const mainProductNamesLine = items
+          .map((i) => i.name)
+          .filter(Boolean)
+          .join(', ');
         const packageSummaryLine = items
           .map((i) => `${i.name}${i.variant ? ` — ${i.variant}` : ''} (x${i.quantity})`)
           .join(' | ');
+        const statusLabel =
+          type === 'completed'
+            ? 'PAID & SUBMITTED'
+            : 'ORDER NOT COMPLETED (Payment Cancelled / Unpaid)';
 
         text = [
-          `BuyPvaGmail — ${type === 'completed' ? 'NEW ORDER PAID' : 'ORDER NOT COMPLETED (CANCELLED / UNPAID)'}`,
-          `Order ID: #${orderId}`,
-          `Full Package: ${packageSummaryLine}`,
-          `Total: $${totalAmount.toFixed(2)} USD${discountLabel ? ` (${discountLabel})` : ''}`,
-          `Payment: ${paymentMethod}`,
-          ...(txHash ? [`TxHash / Ref: ${txHash}`] : []),
-          `Customer: ${customerName || 'Not provided'}`,
-          `Email: ${deliveryEmail || 'Not provided'}`,
+          `Order_ID: #${orderId}`,
+          `Order_Status: ${statusLabel}`,
+          `Order_Items: ${mainProductNamesLine || 'Service Product'}`,
+          `Package_Name: ${packageSummaryLine}`,
+          `Order_Items_URL: ${orderItemsUrl || 'https://buypvagmail.com/'}`,
+          `Total_Paid: $${totalAmount.toFixed(2)} USD${type === 'completed' ? '' : ' (Unpaid)'}${discountLabel ? ` (${discountLabel})` : ''}`,
+          `Payment_Method: ${paymentMethod}`,
+          `TxHash_/_Ref_ID: ${txHash || 'Not provided'}`,
           `Customer_Country: ${customerCountry || 'Not specified'}`,
-          ...(telegramUsername ? [`Telegram: ${telegramUsername}`] : []),
-          `Order_Page_URL: ${orderPageUrl || 'https://buypvagmail.com/'}`,
-          `Order Details:`,
-          ...items.map(
-            (i, idx) =>
-              `${idx + 1}. ${i.name}${i.variant ? ` — Package: ${i.variant}` : ''} (x${i.quantity}) — $${i.price.toFixed(2)}`
-          ),
-          ...(orderNotes ? [`Notes: ${orderNotes}`] : []),
+          `Customer_Name: ${customerName || 'Not provided'}`,
+          `Delivery_Email: ${deliveryEmail || 'Not provided'}`,
+          `Telegram: ${telegramUsername || 'Not provided'}`,
+          `Whatsapp: ${whatsappNumber || 'Not provided'}`,
+          `Notes: ${orderNotes || 'None'}`,
         ].join('\n');
       } else if (type === 'contact') {
         const name = cleanLine(payload.name, 120) || 'Visitor';

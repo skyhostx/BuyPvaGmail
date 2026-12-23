@@ -329,6 +329,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
   const [fullName, setFullName] = useState('');
   const [deliveryEmail, setDeliveryEmail] = useState('');
   const [telegramUsername, setTelegramUsername] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
   const [country, setCountry] = useState('United States');
   const [orderNotes, setOrderNotes] = useState('');
   const [contactError, setContactError] = useState('');
@@ -361,6 +362,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     fullName: string;
     deliveryEmail: string;
     telegramUsername: string;
+    whatsappNumber: string;
     country: string;
     orderNotes: string;
     paymentMode: 'crypto' | 'skrill';
@@ -401,6 +403,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       snapshot.fullName.trim() ||
         snapshot.deliveryEmail.trim() ||
         snapshot.telegramUsername.trim() ||
+        snapshot.whatsappNumber.trim() ||
         snapshot.orderNotes.trim() ||
         snapshot.txHash.trim()
     );
@@ -427,6 +430,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
         customerName: snapshot.fullName,
         deliveryEmail: snapshot.deliveryEmail,
         telegramUsername: snapshot.telegramUsername,
+        whatsappNumber: snapshot.whatsappNumber,
         country: snapshot.country,
         orderNotes: snapshot.orderNotes,
         paymentMethodSummary,
@@ -453,6 +457,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     setFullName('');
     setDeliveryEmail('');
     setTelegramUsername('');
+    setWhatsappNumber('');
     setOrderNotes('');
     setTxHash('');
     setContactError('');
@@ -670,6 +675,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     fullName,
     deliveryEmail,
     telegramUsername,
+    whatsappNumber,
     country,
     orderNotes,
     paymentMode,
@@ -759,6 +765,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       customerName: fullName,
       deliveryEmail,
       telegramUsername,
+      whatsappNumber,
       country,
       orderNotes,
       paymentMethodSummary,
@@ -1451,8 +1458,22 @@ Please provide delivery.`;
                   />
                 </div>
 
-                {/* Country / Jurisdiction */}
+                {/* WhatsApp Number */}
                 <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    WHATSAPP NUMBER (OPTIONAL)
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="e.g. +1 234 567 8900 (Optional)"
+                    value={whatsappNumber}
+                    onChange={(e) => setWhatsappNumber(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-hidden font-medium"
+                  />
+                </div>
+
+                {/* Country / Jurisdiction */}
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                     COUNTRY / JURISDICTION
                   </label>

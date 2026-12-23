@@ -16,8 +16,10 @@ export interface StyledOrderEmailData {
   customerName?: string;
   deliveryEmail?: string;
   telegramUsername?: string;
+  whatsappNumber?: string;
   customerCountry?: string;
   orderPageUrl?: string;
+  orderItemsUrl?: string;
   orderNotes?: string;
   timestamp: string;
 }
@@ -52,6 +54,14 @@ function buildTelegramHref(raw: string): string | null {
     return null;
   }
   return `https://t.me/${cleaned}`;
+}
+
+function buildWhatsappHref(raw: string): string | null {
+  const digits = raw.replace(/\D+/g, '');
+  if (digits.length < 7 || digits.length > 16) {
+    return null;
+  }
+  return `https://wa.me/${digits}`;
 }
 
 function sanitizeHttpUrl(raw: string | undefined | null): string | null {
@@ -97,9 +107,12 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
   const safeEmail = escapeHtml(rawEmail || 'Not provided');
   const safeTelegram = (data.telegramUsername || '').trim();
   const telegramHref = safeTelegram ? buildTelegramHref(safeTelegram) : null;
+  const safeWhatsapp = (data.whatsappNumber || '').trim();
+  const whatsappHref = safeWhatsapp ? buildWhatsappHref(safeWhatsapp) : null;
   const safeCountry = escapeHtml(data.customerCountry?.trim() || 'Not specified');
-  const validPageUrl = sanitizeHttpUrl(data.orderPageUrl);
-  const safePageUrlDisplay = escapeHtml(validPageUrl || data.orderPageUrl?.trim() || BRAND_SITE_URL);
+  const rawItemsUrl = (data.orderItemsUrl || data.orderPageUrl || '').trim();
+  const validItemsUrl = sanitizeHttpUrl(rawItemsUrl.split(',')[0]?.trim());
+  const safeItemsUrlDisplay = escapeHtml(rawItemsUrl || BRAND_SITE_URL);
   const safeTxHash = (data.txHash || '').trim();
   const safeNotes = (data.orderNotes || '').trim();
   const safeTimestamp = escapeHtml(data.timestamp);
@@ -153,6 +166,13 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
       </td>
     </tr>`;
 
+  const mainProductNamesHtml = escapeHtml(
+    data.items
+      .map((item) => item.name || 'Service')
+      .filter(Boolean)
+      .join(', ') || 'Service Product'
+  );
+
   const fullPackageListHtml = data.items
     .map((item) => {
       const safeSvc = escapeHtml(item.name || 'Service');
@@ -162,6 +182,10 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
     })
     .join('<br />');
 
+  const totalPaidDisplay = safeDiscount
+    ? `$${safeTotal} USD${isCompleted ? '' : ' (Unpaid)'} (${safeDiscount})`
+    : `$${safeTotal} USD${isCompleted ? '' : ' (Unpaid)'}`;
+
   const rowSpecs: Array<{
     label: string;
     labelColor: string;
@@ -170,20 +194,84 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
     pillBorder: string;
     pillText: string;
   }> = [
-    ...(fullPackageListHtml
-      ? [
-          {
-            label: 'Full Package',
-            labelColor: '#7e22ce',
-            valueHtml: fullPackageListHtml,
-            pillBg: '#f3e8ff',
-            pillBorder: '#c084fc',
-            pillText: '#581c87',
-          },
-        ]
-      : []),
     {
-      label: 'Customer',
+      label: 'Order_ID',
+      labelColor: '#1d4ed8',
+      valueHtml: `<span style="font-family:'SFMono-Regular',Consolas,monospace;">#${safeOrderId}</span>`,
+      pillBg: '#dbeafe',
+      pillBorder: '#60a5fa',
+      pillText: '#1e3a8a',
+    },
+    {
+      label: 'Order_Status',
+      labelColor: isCompleted ? '#047857' : '#b91c1c',
+      valueHtml: isCompleted ? 'PAID &amp; SUBMITTED' : 'ORDER NOT COMPLETED (Unpaid)',
+      pillBg: isCompleted ? '#d1fae5' : '#fee2e2',
+      pillBorder: isCompleted ? '#34d399' : '#f87171',
+      pillText: isCompleted ? '#065f46' : '#991b1b',
+    },
+    {
+      label: 'Order_Items',
+      labelColor: '#3730a3',
+      valueHtml: mainProductNamesHtml,
+      pillBg: '#e0e7ff',
+      pillBorder: '#818cf8',
+      pillText: '#312e81',
+    },
+    {
+      label: 'Package_Name',
+      labelColor: '#7e22ce',
+      valueHtml: fullPackageListHtml || mainProductNamesHtml,
+      pillBg: '#f3e8ff',
+      pillBorder: '#c084fc',
+      pillText: '#581c87',
+    },
+    {
+      label: 'Order_Items_URL',
+      labelColor: '#6d28d9',
+      valueHtml: validItemsUrl
+        ? `<a href="${escapeHtml(validItemsUrl)}" style="color:#5b21b6;text-decoration:none;font-weight:800;">${safeItemsUrlDisplay}</a>`
+        : safeItemsUrlDisplay,
+      pillBg: '#ede9fe',
+      pillBorder: '#a78bfa',
+      pillText: '#5b21b6',
+    },
+    {
+      label: 'Total_Paid',
+      labelColor: isCompleted ? '#059669' : '#dc2626',
+      valueHtml: totalPaidDisplay,
+      pillBg: isCompleted ? '#ecfdf5' : '#fef2f2',
+      pillBorder: isCompleted ? '#34d399' : '#fca5a5',
+      pillText: isCompleted ? '#065f46' : '#991b1b',
+    },
+    {
+      label: 'Payment_Method',
+      labelColor: isSkrill ? '#9d174d' : '#b45309',
+      valueHtml: safePayment,
+      pillBg: isSkrill ? '#fce7f3' : '#fef3c7',
+      pillBorder: isSkrill ? '#f472b6' : '#fbbf24',
+      pillText: isSkrill ? '#831843' : '#92400e',
+    },
+    {
+      label: 'TxHash_/_Ref_ID',
+      labelColor: '#4338ca',
+      valueHtml: safeTxHash
+        ? `<span style="font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;">${escapeHtml(safeTxHash)}</span>`
+        : 'Not provided',
+      pillBg: '#e0e7ff',
+      pillBorder: '#818cf8',
+      pillText: '#312e81',
+    },
+    {
+      label: 'Customer_Country',
+      labelColor: '#0f766e',
+      valueHtml: safeCountry,
+      pillBg: '#ccfbf1',
+      pillBorder: '#2dd4bf',
+      pillText: '#115e59',
+    },
+    {
+      label: 'Customer_Name',
       labelColor: '#1d4ed8',
       valueHtml: safeName,
       pillBg: '#dbeafe',
@@ -191,7 +279,7 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
       pillText: '#1e3a8a',
     },
     {
-      label: 'Delivery Email',
+      label: 'Delivery_Email',
       labelColor: '#0369a1',
       valueHtml:
         rawEmail && rawEmail.includes('@')
@@ -201,71 +289,39 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
       pillBorder: '#38bdf8',
       pillText: '#075985',
     },
-  ];
-
-  if (safeTelegram) {
-    rowSpecs.push({
+    {
       label: 'Telegram',
       labelColor: '#0e7490',
-      valueHtml: telegramHref
-        ? `<a href="${escapeHtml(telegramHref)}" style="color:#155e75;text-decoration:none;font-weight:800;">${escapeHtml(safeTelegram)}</a>`
-        : escapeHtml(safeTelegram),
+      valueHtml: safeTelegram
+        ? telegramHref
+          ? `<a href="${escapeHtml(telegramHref)}" style="color:#155e75;text-decoration:none;font-weight:800;">${escapeHtml(safeTelegram)}</a>`
+          : escapeHtml(safeTelegram)
+        : 'Not provided',
       pillBg: '#cffafe',
       pillBorder: '#22d3ee',
       pillText: '#155e75',
-    });
-  }
-
-  rowSpecs.push({
-    label: 'Country',
-    labelColor: '#0f766e',
-    valueHtml: safeCountry,
-    pillBg: '#ccfbf1',
-    pillBorder: '#2dd4bf',
-    pillText: '#115e59',
-  });
-
-  rowSpecs.push({
-    label: 'Payment',
-    labelColor: isSkrill ? '#9d174d' : '#b45309',
-    valueHtml: safePayment,
-    pillBg: isSkrill ? '#fce7f3' : '#fef3c7',
-    pillBorder: isSkrill ? '#f472b6' : '#fbbf24',
-    pillText: isSkrill ? '#831843' : '#92400e',
-  });
-
-  if (safeTxHash) {
-    rowSpecs.push({
-      label: 'TxHash / Ref',
-      labelColor: '#4338ca',
-      valueHtml: `<span style="font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;">${escapeHtml(safeTxHash)}</span>`,
-      pillBg: '#e0e7ff',
-      pillBorder: '#818cf8',
-      pillText: '#312e81',
-    });
-  }
-
-  rowSpecs.push({
-    label: 'Order Page URL',
-    labelColor: '#6d28d9',
-    valueHtml: validPageUrl
-      ? `<a href="${escapeHtml(validPageUrl)}" style="color:#5b21b6;text-decoration:none;font-weight:800;">${safePageUrlDisplay}</a>`
-      : safePageUrlDisplay,
-    pillBg: '#ede9fe',
-    pillBorder: '#a78bfa',
-    pillText: '#5b21b6',
-  });
-
-  if (safeNotes) {
-    rowSpecs.push({
-      label: 'Order Notes',
+    },
+    {
+      label: 'Whatsapp',
+      labelColor: '#15803d',
+      valueHtml: safeWhatsapp
+        ? whatsappHref
+          ? `<a href="${escapeHtml(whatsappHref)}" style="color:#166534;text-decoration:none;font-weight:800;">${escapeHtml(safeWhatsapp)}</a>`
+          : escapeHtml(safeWhatsapp)
+        : 'Not provided',
+      pillBg: '#dcfce7',
+      pillBorder: '#4ade80',
+      pillText: '#166534',
+    },
+    {
+      label: 'Notes',
       labelColor: '#c2410c',
-      valueHtml: escapeHtml(safeNotes),
+      valueHtml: safeNotes ? escapeHtml(safeNotes) : 'None',
       pillBg: '#ffedd5',
       pillBorder: '#fb923c',
       pillText: '#9a3412',
-    });
-  }
+    },
+  ];
 
   const detailRowsHtml = rowSpecs
     .map((spec, idx) =>
