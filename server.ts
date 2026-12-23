@@ -1,0 +1,384 @@
+import express from 'express';
+import nodemailer from 'nodemailer';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import {
+  renderColorfulOrderEmailHtml,
+  renderColorfulContactEmailHtml,
+  type EmailOrderItem,
+} from './src/utils/orderEmailTemplate.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const PORT = Number(process.env.PORT) || 3000;
+const RECIPIENT_EMAIL = (process.env.ORDER_NOTIFICATION_EMAIL || 'onlinespay247@gmail.com').trim();
+
+const ALLOWED_ATTACHMENT_MIMES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+  'image/gif',
+  'application/pdf',
+]);
+const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
+
+// Simple in-memory per-IP rate limiter for email notification route
+const rateBucket = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_LIMIT_MAX = 25;
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateBucket.get(ip);
+  if (!entry || now > entry.resetAt) {
+    rateBucket.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
+
+function cleanLine(value: unknown, maxLength = 200): string {
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  return String(value)
+    .replace(/[\r\n\t\u0000-\u001F\u007F]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function cleanText(value: unknown, maxLength = 2000): string {
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  return String(value)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+}
+
+function parseOrderItems(raw: unknown): EmailOrderItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 50).map((entry) => {
+    const obj = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+    return {
+      name: cleanLine(obj.name, 140) || 'Service Product',
+      variant: cleanLine(obj.variant, 120) || undefined,
+      quantity: Math.max(1, Math.min(100000, Math.round(Number(obj.quantity) || 1))),
+      price: Math.max(0, Number(obj.price) || 0),
+    };
+  });
+}
+
+interface ParsedAttachment {
+  filename: string;
+  contentType: string;
+  content: Buffer;
+}
+
+function parseAttachment(raw: unknown): ParsedAttachment | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const contentType = cleanLine(obj.contentType, 80).toLowerCase();
+  const base64 = typeof obj.base64 === 'string' ? obj.base64.trim() : '';
+  const filename = cleanLine(obj.filename, 120).replace(/[^a-zA-Z0-9._-]/g, '_') || 'payment-proof.png';
+
+  if (!ALLOWED_ATTACHMENT_MIMES.has(contentType) || !base64) {
+    return null;
+  }
+
+  const buffer = Buffer.from(base64, 'base64');
+  if (buffer.length === 0 || buffer.length > MAX_ATTACHMENT_BYTES) {
+    return null;
+  }
+
+  return { filename, contentType, content: buffer };
+}
+
+async function sendViaResend(params: {
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+  attachment?: ParsedAttachment | null;
+}): Promise<{ ok: boolean; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return { ok: false, error: 'Resend not configured' };
+
+  const fromEmail =
+    process.env.RESEND_FROM_EMAIL?.trim() || 'BuyPvaGmail Orders <onboarding@resend.dev>';
+
+  const body: Record<string, unknown> = {
+    from: fromEmail,
+    to: [RECIPIENT_EMAIL],
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+  };
+
+  if (params.replyTo && isValidEmail(params.replyTo)) {
+    body.reply_to = params.replyTo;
+  }
+
+  if (params.attachment) {
+    body.attachments = [
+      {
+        filename: params.attachment.filename,
+        content: params.attachment.content.toString('base64'),
+      },
+    ];
+  }
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    return { ok: false, error: `Resend HTTP ${response.status}: ${errText.slice(0, 160)}` };
+  }
+
+  return { ok: true };
+}
+
+async function sendViaSmtp(params: {
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+  attachment?: ParsedAttachment | null;
+}): Promise<{ ok: boolean; error?: string }> {
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  if (!smtpUser || !smtpPass) {
+    return { ok: false, error: 'SMTP not configured' };
+  }
+
+  const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+  const smtpPort = Number(process.env.SMTP_PORT) || 465;
+  const secure = smtpPort === 465;
+
+  const transporter = nodemailer.createTransport({
+    host: smtpHost,
+    port: smtpPort,
+    secure,
+    auth: {
+      user: smtpUser,
+      pass: smtpPass,
+    },
+  });
+
+  await transporter.sendMail({
+    from: `"BuyPvaGmail Orders" <${smtpUser}>`,
+    to: RECIPIENT_EMAIL,
+    replyTo: params.replyTo && isValidEmail(params.replyTo) ? params.replyTo : undefined,
+    subject: params.subject,
+    text: params.text,
+    html: params.html,
+    attachments: params.attachment
+      ? [
+          {
+            filename: params.attachment.filename,
+            content: params.attachment.content,
+            contentType: params.attachment.contentType,
+          },
+        ]
+      : undefined,
+  });
+
+  return { ok: true };
+}
+
+async function createServer() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '6mb' }));
+
+  app.post('/api/send-order-email', async (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!checkRateLimit(ip)) {
+      res.status(429).json({ ok: false, error: 'Too many requests' });
+      return;
+    }
+
+    const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+    const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
+
+    if (!hasSmtp && !hasResend) {
+      res.status(503).json({
+        ok: false,
+        notConfigured: true,
+        error: 'HTML email provider (SMTP_USER/SMTP_PASS or RESEND_API_KEY) is not configured',
+      });
+      return;
+    }
+
+    try {
+      const payload = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
+        string,
+        unknown
+      >;
+      const type = cleanLine(payload.type, 20);
+      const timestamp = new Date().toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      });
+
+      let subject = '';
+      let html = '';
+      let text = '';
+      let replyTo = '';
+      let attachment: ParsedAttachment | null = null;
+
+      if (type === 'completed' || type === 'incomplete') {
+        const items = parseOrderItems(payload.items);
+        if (items.length === 0) {
+          res.status(400).json({ ok: false, error: 'Order items are required' });
+          return;
+        }
+
+        const orderId =
+          cleanLine(payload.orderId, 50) ||
+          (type === 'completed'
+            ? `BPG-${Math.floor(100000 + Math.random() * 900000)}`
+            : `BPG-UNPAID-${Math.floor(100000 + Math.random() * 900000)}`);
+        const totalAmount = Math.max(0, Number(payload.totalAmount) || 0);
+        const paymentMethod = cleanLine(payload.paymentMethod, 120) || 'Crypto';
+        const customerName = cleanLine(payload.customerName, 120);
+        const deliveryEmail = cleanLine(payload.deliveryEmail, 160);
+        const telegramUsername = cleanLine(payload.telegramUsername, 120);
+        const orderNotes = cleanText(payload.orderNotes, 1000);
+        const txHash = cleanLine(payload.txHash, 200);
+        const discountLabel = cleanLine(payload.discountLabel, 80) || undefined;
+        attachment = type === 'completed' ? parseAttachment(payload.attachment) : null;
+
+        replyTo = deliveryEmail;
+        subject =
+          type === 'completed'
+            ? `[BuyPvaGmail] New Order #${orderId} — $${totalAmount.toFixed(2)} USD (${paymentMethod})`
+            : `[BuyPvaGmail] Order Not Completed #${orderId} — $${totalAmount.toFixed(2)} USD (${customerName || deliveryEmail || 'Guest'})`;
+
+        html = renderColorfulOrderEmailHtml({
+          kind: type,
+          orderId,
+          items,
+          totalAmount,
+          discountLabel,
+          paymentMethod,
+          txHash: txHash || undefined,
+          customerName: customerName || undefined,
+          deliveryEmail: deliveryEmail || undefined,
+          telegramUsername: telegramUsername || undefined,
+          orderNotes: orderNotes || undefined,
+          timestamp,
+        });
+
+        text = [
+          `BuyPvaGmail — ${type === 'completed' ? 'NEW ORDER PAID' : 'ORDER NOT COMPLETED (CANCELLED / UNPAID)'}`,
+          `Order ID: #${orderId}`,
+          `Total: $${totalAmount.toFixed(2)} USD${discountLabel ? ` (${discountLabel})` : ''}`,
+          `Payment: ${paymentMethod}`,
+          ...(txHash ? [`TxHash / Ref: ${txHash}`] : []),
+          `Customer: ${customerName || 'Not provided'}`,
+          `Email: ${deliveryEmail || 'Not provided'}`,
+          ...(telegramUsername ? [`Telegram: ${telegramUsername}`] : []),
+          `Items:`,
+          ...items.map(
+            (i, idx) =>
+              `${idx + 1}. ${i.name}${i.variant ? ` (${i.variant})` : ''} x${i.quantity} — $${i.price.toFixed(2)}`
+          ),
+          ...(orderNotes ? [`Notes: ${orderNotes}`] : []),
+        ].join('\n');
+      } else if (type === 'contact') {
+        const name = cleanLine(payload.name, 120) || 'Visitor';
+        const email = cleanLine(payload.email, 160);
+        const topic = cleanLine(payload.topic, 140) || 'General Inquiry';
+        const message = cleanText(payload.message, 2500);
+        const telegram = cleanLine(payload.telegram, 120);
+        const orderId = cleanLine(payload.orderId, 60);
+
+        if (!message) {
+          res.status(400).json({ ok: false, error: 'Message is required' });
+          return;
+        }
+
+        replyTo = email;
+        subject = `[BuyPvaGmail] Inquiry: ${topic} — ${name}`;
+        html = renderColorfulContactEmailHtml({
+          formSource: cleanLine(payload.formSource, 100) || 'Website Form',
+          name,
+          email,
+          topic,
+          message,
+          telegram: telegram || undefined,
+          orderId: orderId || undefined,
+          timestamp,
+        });
+        text = `BuyPvaGmail Inquiry\nFrom: ${name} (${email})\nTopic: ${topic}\n${message}`;
+      } else {
+        res.status(400).json({ ok: false, error: 'Invalid notification type' });
+        return;
+      }
+
+      const result = hasResend
+        ? await sendViaResend({ subject, html, text, replyTo, attachment })
+        : await sendViaSmtp({ subject, html, text, replyTo, attachment });
+
+      if (!result.ok) {
+        res.status(502).json(result);
+        return;
+      }
+
+      res.json({ ok: true, provider: hasResend ? 'resend' : 'smtp' });
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Failed to send HTML email',
+      });
+    }
+  });
+
+  if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir));
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+createServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
