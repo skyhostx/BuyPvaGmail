@@ -584,9 +584,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                           : effectiveBaseUnitRate,
                         basePrice: activeVariant ? activeVariant.unitPrice : service.basePrice
                       };
-                      const variantName = activeVariant 
-                        ? `${service.name} (${activeVariant.shortLabel || activeVariant.name})`
-                        : undefined;
+                      const variantName = activeVariant ? activeVariant.name : undefined;
                       onAddToCart(variantProduct, reviewQty, activeVariant?.id, variantName);
                     }}
                     className="w-full py-3 bg-white hover:bg-slate-50 text-slate-800 hover:text-blue-600 rounded-2xl text-sm font-bold border border-slate-200 hover:border-blue-300 shadow-2xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
@@ -823,9 +821,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                         : effectiveBaseUnitRate,
                       basePrice: activeVariant ? activeVariant.unitPrice : service.basePrice
                     };
-                    const variantName = activeVariant 
-                      ? `${service.name} (${activeVariant.shortLabel || activeVariant.name})`
-                      : undefined;
+                    const variantName = activeVariant ? activeVariant.name : undefined;
                     onAddToCart(variantProduct, reviewQty, activeVariant?.id, variantName);
                   }}
                   className="w-full py-2.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
@@ -956,7 +952,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
               unitPrice: variant.unitPrice,
               basePrice: +(variant.unitPrice * service.baseQuantity).toFixed(2)
             };
-            const variantName = `${service.name} (${variant.shortLabel || variant.name})`;
+            const variantName = variant.name;
             onAddToCart(variantProduct, qty, variant.id, variantName);
           }}
         />

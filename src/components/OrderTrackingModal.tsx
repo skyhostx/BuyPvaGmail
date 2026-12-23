@@ -15,6 +15,7 @@ import {
   Send
 } from 'lucide-react';
 import { OrderDetails } from '../types';
+import { resolveFullPackageName } from '../utils/pricing';
 import { GmailLogo } from './GmailLogo';
 
 interface OrderTrackingModalProps {
@@ -97,10 +98,28 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
         ? (foundLocalOrder.paymentMethod === 'skrill' ? `Skrill (${foundLocalOrder.skrillEmail || 'onlinespay247@gmail.com'})` : foundLocalOrder.cryptoCurrency || 'USDT (TRC20)')
         : 'USDT (TRC20)';
 
+      const resolvedPackageTitle = foundLocalOrder && foundLocalOrder.items?.length > 0
+        ? foundLocalOrder.items
+            .map((item) => {
+              const fullPkg = resolveFullPackageName(
+                item.product,
+                item.quantity,
+                item.packageId || item.variantId,
+                item.packageName || item.selectedVariant
+              );
+              return `${item.product?.name || 'Service'} — ${fullPkg}${foundLocalOrder.items.length > 1 ? ` (x${item.quantity})` : ''}`;
+            })
+            .join(' | ')
+        : 'USA Aged (2021) PVA Gmail Accounts — 2020–2023 Seasoned USA Aged';
+
+      const totalQty = foundLocalOrder && foundLocalOrder.items?.length > 0
+        ? foundLocalOrder.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+        : 25;
+
       setSearchedOrder({
         orderId: cleanOrderId,
-        packageTitle: foundLocalOrder ? foundLocalOrder.items[0]?.product.name : 'USA Aged (2021) PVA Gmail Accounts',
-        quantity: foundLocalOrder ? foundLocalOrder.items[0]?.quantity : 25,
+        packageTitle: resolvedPackageTitle,
+        quantity: totalQty,
         deliveryEmail: foundLocalOrder ? foundLocalOrder.email : 'buyer.agency@gmail.com',
         date: deliveryDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         status: 'delivered',

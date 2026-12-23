@@ -508,7 +508,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                     id={`buy-now-${product.id}`}
                     onClick={() => {
                       const matchedPkg = product.packages?.find((p) => p.quantity === currentQty);
-                      onQuickBuy(product, currentQty, matchedPkg?.id);
+                      const fallbackId =
+                        product.category === 'smm' || product.category === 'account'
+                          ? product.variants?.[0]?.id
+                          : undefined;
+                      onQuickBuy(product, currentQty, matchedPkg?.id || fallbackId);
                     }}
                     className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-sm shadow-md shadow-blue-500/20 hover:shadow-blue-500/35 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
                   >
@@ -527,10 +531,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                         let pkgName = '';
                         let pkgId = '';
                         if (product.id === 'buy-google-reviews') {
-                          pkgName = currentQty === 5 ? '05 Google Review' : '03 Local Guide Google Review';
+                          pkgName = currentQty === 5 ? '05 Google Reviews' : '03 Local Guide Google Reviews';
                           pkgId = currentQty === 5 ? 'google-review-5-standard' : 'google-review-3-local-guide';
                         } else {
-                          pkgName = currentQty === 5 ? '05 Truatpilot Review' : '03 Verified Truatpilot Review';
+                          pkgName = currentQty === 5 ? '05 Truatpilot Reviews' : '03 Verified Truatpilot Reviews';
                           pkgId = currentQty === 5 ? 'truatpilot-review-5-standard' : 'truatpilot-review-3-verified';
                         }
                         onAddToCart(product, currentQty, pkgId, pkgName);
@@ -540,10 +544,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onAddToCart, o
                           product,
                           currentQty,
                           defaultVariant?.id,
-                          defaultVariant ? `${product.name} (${defaultVariant.shortLabel || defaultVariant.name})` : undefined
+                          defaultVariant?.name
                         );
                       } else {
-                        onAddToCart(product, currentQty);
+                        const matchedPkg = product.packages?.find((p) => p.quantity === currentQty);
+                        onAddToCart(product, currentQty, matchedPkg?.id, matchedPkg?.name);
                       }
                     }}
                     className="w-full bg-white hover:bg-slate-100 text-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs border border-slate-200 transition-all flex items-center justify-center gap-1.5 cursor-pointer"

@@ -119,7 +119,7 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
             <span style="font-weight:800;color:#1e1b4b;line-height:1.3;">${safeNameCell}</span>
             ${
               safeVariant
-                ? `<br /><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background-color:#f3e8ff;border:1px solid #c084fc;color:#7e22ce;font-size:11px;font-weight:800;">${safeVariant}</span>`
+                ? `<br /><span style="display:inline-block;margin-top:4px;padding:3px 9px;border-radius:8px;background-color:#f3e8ff;border:1px solid #c084fc;color:#6b21a8;font-size:11px;font-weight:800;line-height:1.3;">Package: ${safeVariant}</span>`
                 : ''
             }
           </td>
@@ -153,6 +153,15 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
       </td>
     </tr>`;
 
+  const fullPackageListHtml = data.items
+    .map((item) => {
+      const safeSvc = escapeHtml(item.name || 'Service');
+      const safePkg = item.variant ? escapeHtml(item.variant) : '';
+      const qty = Number(item.quantity) || 1;
+      return safePkg ? `${safeSvc} &mdash; ${safePkg} (&times;${qty})` : `${safeSvc} (&times;${qty})`;
+    })
+    .join('<br />');
+
   const rowSpecs: Array<{
     label: string;
     labelColor: string;
@@ -161,6 +170,18 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
     pillBorder: string;
     pillText: string;
   }> = [
+    ...(fullPackageListHtml
+      ? [
+          {
+            label: 'Full Package',
+            labelColor: '#7e22ce',
+            valueHtml: fullPackageListHtml,
+            pillBg: '#f3e8ff',
+            pillBorder: '#c084fc',
+            pillText: '#581c87',
+          },
+        ]
+      : []),
     {
       label: 'Customer',
       labelColor: '#1d4ed8',
@@ -374,7 +395,7 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;border-collapse:separate;">
                 <thead>
                   <tr style="background-color:#1e3a8a;background:linear-gradient(90deg,#1e3a8a 0%,#4f46e5 100%);">
-                    <th align="left" style="padding:8px 12px;font-size:10px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Product &amp; Variant</th>
+                    <th align="left" style="padding:8px 12px;font-size:10px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Service &amp; Full Package</th>
                     <th align="center" style="padding:8px 8px;font-size:10px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Qty</th>
                     <th align="right" style="padding:8px 12px;font-size:10px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Price</th>
                   </tr>

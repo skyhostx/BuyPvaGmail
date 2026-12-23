@@ -154,9 +154,7 @@ export const AccountCategoryPage: React.FC<AccountCategoryPageProps> = ({
             const activeVariant =
               variants.find((v) => v.id === selectedVariantIds[product.id]) || variants[0];
             const PlatformIcon = getProductIcon(product.id);
-            const variantLabel = activeVariant
-              ? `${product.name} (${activeVariant.shortLabel || activeVariant.name})`
-              : product.name;
+            const variantLabel = activeVariant ? activeVariant.name : undefined;
 
             return (
               <div

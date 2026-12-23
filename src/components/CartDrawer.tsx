@@ -15,6 +15,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { CartItem } from '../types';
+import { resolveFullPackageName } from '../utils/pricing';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -236,12 +237,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   const unitRate = item.quantity > 0 ? (itemPrice / item.quantity) : (item.product?.unitPrice || 3.0);
                   const baseUnit = item.product?.unitPrice || 3.0;
                   const hasVolumeDiscount = !isFixedSmtpPlan && unitRate < baseUnit;
-                  const rawVariantLabel = item.packageName || item.selectedVariant || '';
-                  const cleanVariantLabel = rawVariantLabel
-                    .replace(item.product.name, '')
-                    .replace(/^\s*[-–(]\s*/, '')
-                    .replace(/\)\s*$/, '')
-                    .trim() || rawVariantLabel;
+                  const fullPackageLabel = resolveFullPackageName(
+                    item.product,
+                    item.quantity,
+                    itemPkgId,
+                    item.packageName || item.selectedVariant
+                  );
                   const itemKey = `${item.product.id}::${itemPkgId || 'default'}`;
 
                   return (
@@ -256,23 +257,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             {item.product.name}
                           </h4>
                           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                            {isSmtp ? (
-                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
-                                {cleanVariantLabel || 'Dedicated SMTP Plan'}
-                              </span>
-                            ) : (
-                              <>
-                                {cleanVariantLabel ? (
-                                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                    Variant: {cleanVariantLabel}
-                                  </span>
-                                ) : (
-                                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
-                                    {item.product.age || 'PVA Verified'}
-                                  </span>
-                                )}
-                              </>
-                            )}
+                            <span
+                              className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${
+                                isSmtp
+                                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                              }`}
+                            >
+                              Package: {fullPackageLabel}
+                            </span>
                             
                             {!isFixedSmtpPlan && (
                               <span className="text-[11px] text-slate-500 font-medium">
@@ -303,7 +296,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         {isFixedSmtpPlan ? (
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
-                              {cleanVariantLabel || '1 Monthly License'}
+                              {fullPackageLabel || '1 Monthly License'}
                             </span>
                           </div>
                         ) : (

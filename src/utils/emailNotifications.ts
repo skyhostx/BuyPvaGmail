@@ -1,4 +1,5 @@
 import { CartItem, OrderDetails } from '../types';
+import { resolveFullPackageName } from './pricing';
 import {
   renderColorfulOrderEmailHtml,
   renderColorfulContactEmailHtml,
@@ -64,15 +65,15 @@ function getOrderPageUrl(): string {
 function toEmailItems(items: CartItem[]): EmailOrderItem[] {
   return items.map((item) => {
     const name = sanitizeSingleLine(item.product?.name || 'Service Product', 140);
-    const rawVariant = sanitizeSingleLine(item.packageName || item.selectedVariant || '', 120);
-    const variant =
-      rawVariant && rawVariant.toLowerCase() !== name.toLowerCase()
-        ? rawVariant
-            .replace(name, '')
-            .replace(/^\s*[-–(]\s*/, '')
-            .replace(/\)\s*$/, '')
-            .trim() || rawVariant
-        : undefined;
+    const fullPackage = item.product
+      ? resolveFullPackageName(
+          item.product,
+          Number(item.quantity) || 1,
+          item.packageId || item.variantId,
+          item.packageName || item.selectedVariant
+        )
+      : sanitizeSingleLine(item.packageName || item.selectedVariant || '', 160);
+    const variant = sanitizeSingleLine(fullPackage, 160) || undefined;
 
     return {
       name,
@@ -83,11 +84,20 @@ function toEmailItems(items: CartItem[]): EmailOrderItem[] {
   });
 }
 
+function formatFullPackagesSummary(items: EmailOrderItem[]): string {
+  return items
+    .map((item) => {
+      const pkgPart = item.variant ? ` — ${item.variant}` : '';
+      return `${item.name}${pkgPart} (x${item.quantity})`;
+    })
+    .join(' | ');
+}
+
 function formatCompactItemsList(items: EmailOrderItem[]): string {
   return items
     .map((item, idx) => {
-      const variantPart = item.variant ? ` (${item.variant})` : '';
-      return `${idx + 1}. ${item.name}${variantPart} x${item.quantity} — $${item.price.toFixed(2)}`;
+      const pkgPart = item.variant ? ` — Package: ${item.variant}` : '';
+      return `${idx + 1}. ${item.name}${pkgPart} (x${item.quantity}) — $${item.price.toFixed(2)}`;
     })
     .join('\n');
 }
@@ -529,6 +539,8 @@ export async function sendOrderSummaryEmail(
     return { ok: true };
   }
 
+  const fullPackageSummary = sanitizeSingleLine(formatFullPackagesSummary(emailItems), 500);
+
   // 3. Compact side-by-side FormSubmit 'table' fallback (avoids wide stretched gray boxes)
   const payload: Record<string, string> = {
     _subject: subject,
@@ -537,6 +549,7 @@ export async function sendOrderSummaryEmail(
     ...(hasValidEmail ? { _replyto: rawEmail } : {}),
     'Order ID': `#${safeOrderId}`,
     Status: 'PAID & SUBMITTED',
+    Package_Name: fullPackageSummary || sanitizeSingleLine(itemsText, 500),
     'Order Items': sanitizeMultiLine(itemsText, 2000),
     'Total Paid': discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
     'Payment Method': safePayment,
@@ -627,6 +640,8 @@ export async function sendIncompleteOrderEmail(
     orderNotes: safeNotes || undefined,
   };
 
+  const fullPackageSummary = sanitizeSingleLine(formatFullPackagesSummary(emailItems), 500);
+
   const formSubmitPayload: Record<string, string> = {
     _subject: subject,
     _template: 'table',
@@ -634,6 +649,7 @@ export async function sendIncompleteOrderEmail(
     ...(hasValidEmail ? { _replyto: rawEmail } : {}),
     'Order Ref': `#${attemptId}`,
     Status: 'ORDER NOT COMPLETED (Payment Cancelled / Unpaid)',
+    Package_Name: fullPackageSummary || sanitizeSingleLine(itemsText, 500),
     'Selected Items': sanitizeMultiLine(itemsText, 2000),
     'Total Unpaid': discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
     'Payment Method': safePayment,

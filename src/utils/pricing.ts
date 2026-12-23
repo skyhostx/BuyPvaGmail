@@ -29,6 +29,75 @@ export function getAutoDiscountRate(orderAmount: number): number {
 }
 
 /**
+ * Resolves the complete, non-abbreviated package or variant name for any service item.
+ * Always upgrades shortLabel values back to the full official variant.name / package.name.
+ */
+export function resolveFullPackageName(
+  product: ServiceProduct,
+  quantity: number,
+  packageId?: string,
+  providedName?: string
+): string {
+  const safeQty = Math.max(1, Number(quantity) || 1);
+  const detailed = detailedServicesData.find((s) => s.id === product.id);
+  const cleanProvided = (providedName || '')
+    .replace(product.name, '')
+    .replace(/^\s*[-–(]\s*/, '')
+    .replace(/\)\s*$/, '')
+    .trim();
+
+  // 1. Exact match by packageId against variants (full variant.name)
+  if (packageId && detailed?.variants?.length) {
+    const byVariantId = detailed.variants.find((v) => v.id === packageId);
+    if (byVariantId?.name) return byVariantId.name;
+  }
+
+  // 2. Exact match by packageId against packages (full package.name)
+  if (packageId && detailed?.packages?.length) {
+    const byPkgId = detailed.packages.find((p) => p.id === packageId);
+    if (byPkgId?.name) return byPkgId.name;
+  }
+
+  // 3. Upgrade provided shortLabel/name to full official variant.name or package.name if matched
+  if (cleanProvided) {
+    const lowerProvided = cleanProvided.toLowerCase();
+    const matchedVariantByLabel = detailed?.variants?.find(
+      (v) =>
+        v.name.toLowerCase() === lowerProvided ||
+        (v.shortLabel && v.shortLabel.toLowerCase() === lowerProvided)
+    );
+    if (matchedVariantByLabel?.name) return matchedVariantByLabel.name;
+
+    const matchedPkgByLabel = detailed?.packages?.find(
+      (p) => p.name.toLowerCase() === lowerProvided
+    );
+    if (matchedPkgByLabel?.name) return matchedPkgByLabel.name;
+
+    return cleanProvided;
+  }
+
+  // 4. Match package by exact quantity (e.g. 10x -> Cold Outreach Pack, 25x -> Agency Scale Pack)
+  if (detailed?.packages?.length) {
+    const byQty = detailed.packages.find((p) => p.quantity === safeQty);
+    if (byQty?.name) return byQty.name;
+  }
+
+  // 5. Fallback to default variant or descriptive pack label
+  if (detailed?.variants?.[0]?.name) {
+    return detailed.variants[0].name;
+  }
+
+  const isSmm = product.category === 'smm' || product.id.includes('-smm-');
+  const isReview =
+    product.category === 'review' ||
+    product.id === 'buy-google-reviews' ||
+    product.id === 'buy-truatpilot-reviews';
+  if (isReview) return `${safeQty} Verified Reviews Pack`;
+  if (isSmm) return `${safeQty} ${safeQty === 1 ? 'Growth Pack' : 'Growth Packs'}`;
+  return `${safeQty} ${safeQty === 1 ? 'Account' : 'Accounts'} Standard Pack`;
+}
+
+/**
  * Calculates standard, uniform, and verified pricing for any product, variant, and quantity.
  */
 export function calculateProductPricing(
@@ -97,7 +166,9 @@ export function calculateProductPricing(
     }
 
     const resolvedSmtpId = matchedVariant?.id || packageId || pkgId;
-    const resolvedSmtpName = variantName || matchedVariant?.name || packageName;
+    const resolvedSmtpName =
+      matchedVariant?.name ||
+      resolveFullPackageName(product, safeQty, resolvedSmtpId, variantName || packageName);
 
     return {
       totalPrice,
@@ -105,7 +176,7 @@ export function calculateProductPricing(
       discountPercent,
       packageName: resolvedSmtpName,
       packageId: resolvedSmtpId,
-      variantName: variantName || matchedVariant?.name,
+      variantName: resolvedSmtpName,
       variantId: resolvedSmtpId,
       isSmtp: true,
       quantityLabel: resolvedSmtpName
@@ -119,13 +190,14 @@ export function calculateProductPricing(
       if (isFivePack) {
         const reviewUnit = 7.0;
         const resolvedId = matchedVariant?.id || 'google-review-5-standard';
+        const fullName = matchedVariant?.name || resolveFullPackageName(product, safeQty, resolvedId, variantName || '05 Google Reviews (Standard Pack)');
         return {
           totalPrice: +(reviewUnit * safeQty).toFixed(2),
           unitPrice: reviewUnit,
           discountPercent: 0,
-          packageName: variantName || matchedVariant?.name || '05 Google Review',
+          packageName: fullName,
           packageId: resolvedId,
-          variantName: variantName || matchedVariant?.name || '05 Google Review',
+          variantName: fullName,
           variantId: resolvedId,
           isSmtp: false,
           quantityLabel: `${safeQty} Google Reviews`
@@ -134,13 +206,14 @@ export function calculateProductPricing(
       // Default to 03 Local Guide Google Review ($9/review, $27 for 3)
       const reviewUnit = 9.0;
       const resolvedId = matchedVariant?.id || 'google-review-3-local-guide';
+      const fullName = matchedVariant?.name || resolveFullPackageName(product, safeQty, resolvedId, variantName || '03 Local Guide Google Reviews');
       return {
         totalPrice: +(reviewUnit * safeQty).toFixed(2),
         unitPrice: reviewUnit,
         discountPercent: 0,
-        packageName: variantName || matchedVariant?.name || '03 Local Guide Google Review',
+        packageName: fullName,
         packageId: resolvedId,
-        variantName: variantName || matchedVariant?.name || '03 Local Guide Google Review',
+        variantName: fullName,
         variantId: resolvedId,
         isSmtp: false,
         quantityLabel: `${safeQty} Local Guide Google Reviews`
@@ -152,13 +225,14 @@ export function calculateProductPricing(
       if (isFivePack) {
         const reviewUnit = 9.0;
         const resolvedId = matchedVariant?.id || 'truatpilot-review-5-standard';
+        const fullName = matchedVariant?.name || resolveFullPackageName(product, safeQty, resolvedId, variantName || '05 Truatpilot Reviews (Standard Pack)');
         return {
           totalPrice: +(reviewUnit * safeQty).toFixed(2),
           unitPrice: reviewUnit,
           discountPercent: 0,
-          packageName: variantName || matchedVariant?.name || '05 Truatpilot Review',
+          packageName: fullName,
           packageId: resolvedId,
-          variantName: variantName || matchedVariant?.name || '05 Truatpilot Review',
+          variantName: fullName,
           variantId: resolvedId,
           isSmtp: false,
           quantityLabel: `${safeQty} Truatpilot Reviews`
@@ -167,13 +241,14 @@ export function calculateProductPricing(
       // Default to 03 Verified Truatpilot Review ($13/review, $39 for 3)
       const reviewUnit = 13.0;
       const resolvedId = matchedVariant?.id || 'truatpilot-review-3-verified';
+      const fullName = matchedVariant?.name || resolveFullPackageName(product, safeQty, resolvedId, variantName || '03 Verified Truatpilot Reviews');
       return {
         totalPrice: +(reviewUnit * safeQty).toFixed(2),
         unitPrice: reviewUnit,
         discountPercent: 0,
-        packageName: variantName || matchedVariant?.name || '03 Verified Truatpilot Review',
+        packageName: fullName,
         packageId: resolvedId,
-        variantName: variantName || matchedVariant?.name || '03 Verified Truatpilot Review',
+        variantName: fullName,
         variantId: resolvedId,
         isSmtp: false,
         quantityLabel: `${safeQty} Verified Truatpilot Reviews`
@@ -210,14 +285,20 @@ export function calculateProductPricing(
   const discountedUnitRate = +(finalTotal / safeQty).toFixed(2);
 
   const isSmm = product.category === 'smm' || product.id.includes('-smm-');
+  const fullPackageName = resolveFullPackageName(
+    product,
+    safeQty,
+    packageId || matchedPkg?.id,
+    variantName
+  );
 
   return {
     totalPrice: finalTotal,
     unitPrice: discountedUnitRate,
     discountPercent: Math.round(discount * 100),
-    packageName: variantName || matchedVariant?.name || matchedPkg?.name,
+    packageName: fullPackageName,
     packageId: packageId || matchedPkg?.id,
-    variantName: variantName || matchedVariant?.name,
+    variantName: fullPackageName,
     variantId: matchedVariant?.id || packageId || matchedPkg?.id,
     isSmtp: false,
     quantityLabel: isSmm ? `${safeQty} ${safeQty === 1 ? 'Pack' : 'Packs'}` : `${safeQty} Accounts`
@@ -266,9 +347,9 @@ export function sanitizeCart(rawItems: any[]): CartItem[] {
         : matchedProduct,
       quantity: qty,
       totalPrice: pricing.totalPrice,
-      packageName: raw.packageName || pricing.packageName,
+      packageName: pricing.packageName,
       packageId: resolvedRawPkgId || pricing.packageId,
-      selectedVariant: raw.selectedVariant || pricing.variantName,
+      selectedVariant: pricing.variantName,
       variantId: raw.variantId || pricing.variantId,
       selectedCountry: raw.selectedCountry || matchedProduct.country,
       selectedAge: raw.selectedAge || matchedProduct.age

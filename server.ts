@@ -294,9 +294,14 @@ async function createServer() {
           timestamp,
         });
 
+        const packageSummaryLine = items
+          .map((i) => `${i.name}${i.variant ? ` — ${i.variant}` : ''} (x${i.quantity})`)
+          .join(' | ');
+
         text = [
           `BuyPvaGmail — ${type === 'completed' ? 'NEW ORDER PAID' : 'ORDER NOT COMPLETED (CANCELLED / UNPAID)'}`,
           `Order ID: #${orderId}`,
+          `Full Package: ${packageSummaryLine}`,
           `Total: $${totalAmount.toFixed(2)} USD${discountLabel ? ` (${discountLabel})` : ''}`,
           `Payment: ${paymentMethod}`,
           ...(txHash ? [`TxHash / Ref: ${txHash}`] : []),
@@ -305,10 +310,10 @@ async function createServer() {
           `Customer_Country: ${customerCountry || 'Not specified'}`,
           ...(telegramUsername ? [`Telegram: ${telegramUsername}`] : []),
           `Order_Page_URL: ${orderPageUrl || 'https://buypvagmail.com/'}`,
-          `Items:`,
+          `Order Details:`,
           ...items.map(
             (i, idx) =>
-              `${idx + 1}. ${i.name}${i.variant ? ` (${i.variant})` : ''} x${i.quantity} — $${i.price.toFixed(2)}`
+              `${idx + 1}. ${i.name}${i.variant ? ` — Package: ${i.variant}` : ''} (x${i.quantity}) — $${i.price.toFixed(2)}`
           ),
           ...(orderNotes ? [`Notes: ${orderNotes}`] : []),
         ].join('\n');

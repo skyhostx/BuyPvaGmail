@@ -1413,7 +1413,7 @@ export default function App() {
 
   const handleAddToCart = (product: ServiceProduct, quantity: number, packageId?: string, packageName?: string) => {
     const pricing = calculateProductPricing(product, quantity, packageId, undefined, packageName);
-    const resolvedPackageName = packageName || pricing.packageName;
+    const resolvedPackageName = pricing.packageName || packageName;
     const resolvedPackageId = packageId || pricing.packageId;
 
     setCart((prev) => {
@@ -1444,9 +1444,9 @@ export default function App() {
           ...existingItem,
           quantity: newQty,
           totalPrice: newPricing.totalPrice,
-          packageName: existingItem.packageName || resolvedPackageName,
+          packageName: newPricing.packageName || existingItem.packageName || resolvedPackageName,
           packageId: resolvedPackageId,
-          selectedVariant: existingItem.selectedVariant || pricing.variantName,
+          selectedVariant: newPricing.variantName || existingItem.selectedVariant || pricing.variantName,
           variantId: existingItem.variantId || pricing.variantId
         };
         return updated;

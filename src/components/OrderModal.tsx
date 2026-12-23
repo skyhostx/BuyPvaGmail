@@ -34,7 +34,7 @@ import {
 import confetti from 'canvas-confetti';
 import { ServiceProduct, CartItem, OrderDetails } from '../types';
 import { detailedServicesData } from '../data/servicesData';
-import { calculateProductPricing } from '../utils/pricing';
+import { calculateProductPricing, resolveFullPackageName } from '../utils/pricing';
 import { GmailLogo } from './GmailLogo';
 import { TELEGRAM_SUPPORT_URL } from '../utils/contactLinks';
 import { sendOrderSummaryEmail, sendIncompleteOrderEmail } from '../utils/emailNotifications';
@@ -529,25 +529,29 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       const isReviewProd = targetServiceId === 'buy-google-reviews' || targetServiceId === 'buy-truatpilot-reviews' || detailedProd.category === 'review';
       const isSmtpProd = targetServiceId.startsWith('smtp-') || detailedProd.category === 'smtp';
 
+      const matchedVariant = initialPackageId
+        ? detailedProd.variants?.find((v) => v.id === initialPackageId)
+        : undefined;
+
       if (isReviewProd) {
         const qty = initialQuantity === 5 ? 5 : 3;
         setSelectedQuantity(qty);
         const matchedPkg = detailedProd.packages?.find((p) => (initialPackageId && p.id === initialPackageId) || p.quantity === qty);
-        setSelectedPackageId(matchedPkg?.id || (qty === 5 ? `${targetServiceId}-5` : `${targetServiceId}-3`));
+        setSelectedPackageId(matchedVariant?.id || matchedPkg?.id || (qty === 5 ? `${targetServiceId}-5` : `${targetServiceId}-3`));
       } else if (isSmtpProd) {
         const qty = (initialQuantity && initialQuantity >= 50) ? initialQuantity : 50;
         setSelectedQuantity(qty);
         const matchedPkg = detailedProd.packages?.find((p) => (initialPackageId && p.id === initialPackageId) || p.quantity === qty) || detailedProd.packages?.[0];
-        setSelectedPackageId(matchedPkg?.id);
+        setSelectedPackageId(matchedVariant?.id || matchedPkg?.id);
       } else {
         if (initialQuantity && initialQuantity > 0) {
           setSelectedQuantity(initialQuantity);
           const matchedPkg = detailedProd.packages?.find((p) => (initialPackageId && p.id === initialPackageId) || p.quantity === initialQuantity);
-          setSelectedPackageId(matchedPkg?.id);
+          setSelectedPackageId(matchedVariant?.id || matchedPkg?.id || detailedProd.variants?.[0]?.id);
         } else {
           const defaultQty = detailedProd.baseQuantity || 1;
           setSelectedQuantity(defaultQty);
-          setSelectedPackageId(detailedProd.packages?.[0]?.id);
+          setSelectedPackageId(matchedVariant?.id || detailedProd.packages?.[0]?.id || detailedProd.variants?.[0]?.id);
         }
       }
     }
@@ -618,14 +622,34 @@ export const OrderModal: React.FC<OrderModalProps> = ({
   const effectiveTotal = isCartMode ? cartTotal : currentPricing.totalPrice;
   const effectiveAccounts = isCartMode ? totalCartAccounts : selectedQuantity;
 
+  const fullSinglePackageName = resolveFullPackageName(
+    activeProduct,
+    selectedQuantity,
+    selectedPackageId,
+    currentPricing.packageName
+  );
+
   const currentOrderItems: CartItem[] = isCartMode
-    ? cartItems
+    ? cartItems.map((item) => {
+        const fullPkg = resolveFullPackageName(
+          item.product,
+          item.quantity,
+          item.packageId || item.variantId,
+          item.packageName || item.selectedVariant
+        );
+        return {
+          ...item,
+          packageName: fullPkg,
+          selectedVariant: fullPkg
+        };
+      })
     : [
         {
           product: activeProduct,
           quantity: selectedQuantity,
           totalPrice: currentPricing.totalPrice,
-          packageName: currentPricing.packageName,
+          packageName: fullSinglePackageName,
+          selectedVariant: fullSinglePackageName,
           packageId: selectedPackageId
         }
       ];
@@ -790,12 +814,23 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     if (!completedOrder) return TELEGRAM_SUPPORT_URL;
 
     const itemsSummary = completedOrder.items && completedOrder.items.length > 0
-      ? completedOrder.items.map((item) => `- ${item.packageName || `${item.quantity}x ${item.product?.name || 'Account'}`} ($${item.totalPrice} USD)`).join('\n')
-      : `- ${currentPricing.packageName || `${selectedQuantity}x ${activeProduct.name}`} ($${effectiveTotal} USD)`;
+      ? completedOrder.items
+          .map((item) => {
+            const serviceName = item.product?.name || 'Service';
+            const fullPkg = resolveFullPackageName(
+              item.product,
+              item.quantity,
+              item.packageId || item.variantId,
+              item.packageName || item.selectedVariant
+            );
+            return `- ${serviceName} — Package: ${fullPkg} (x${item.quantity}) — $${item.totalPrice} USD`;
+          })
+          .join('\n')
+      : `- ${activeProduct.name} — Package: ${fullSinglePackageName} (x${selectedQuantity}) — $${effectiveTotal} USD`;
 
     const message = `Hello, I completed order ${completedOrder.orderId}.
 
-Ordered Items & Quantities:
+Ordered Items & Full Packages:
 ${itemsSummary}
 
 Total Paid: $${completedOrder.totalAmount} USD
@@ -968,12 +1003,12 @@ Please provide delivery.`;
                     ? item.totalPrice
                     : (Number(item.product?.unitPrice) || 3.0) * (Number(item.quantity) || 2);
                   const unitRate = item.quantity > 0 ? (itemPrice / item.quantity) : (item.product?.unitPrice || 3.0);
-                  const rawVariantLabel = item.packageName || item.selectedVariant || '';
-                  const cleanVariantLabel = rawVariantLabel
-                    .replace(item.product.name, '')
-                    .replace(/^\s*[-–(]\s*/, '')
-                    .replace(/\)\s*$/, '')
-                    .trim() || rawVariantLabel;
+                  const fullPackageLabel = resolveFullPackageName(
+                    item.product,
+                    item.quantity,
+                    itemPkgId,
+                    item.packageName || item.selectedVariant
+                  );
                   const itemKey = `${item.product.id}::${itemPkgId || 'default'}`;
 
                   return (
@@ -983,22 +1018,18 @@ Please provide delivery.`;
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-black text-slate-900 truncate">
+                          <span className="text-sm font-black text-slate-900">
                             {item.product.name}
                           </span>
-                          {isSmtp ? (
-                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
-                              {cleanVariantLabel || 'Monthly SMTP Plan'}
-                            </span>
-                          ) : cleanVariantLabel ? (
-                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
-                              Variant: {cleanVariantLabel}
-                            </span>
-                          ) : (
-                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
-                              {item.product.age || 'PVA Verified'}
-                            </span>
-                          )}
+                          <span
+                            className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${
+                              isSmtp
+                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            }`}
+                          >
+                            Package: {fullPackageLabel}
+                          </span>
                         </div>
                         <span className="text-xs text-slate-500 font-medium">
                           {isFixedSmtpPlan
@@ -1299,12 +1330,26 @@ Please provide delivery.`;
               {/* Selected Package Summary Box */}
               <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs text-slate-500 font-semibold block">Selected Package:</span>
-                  <h4 className="text-base sm:text-lg font-black text-slate-900">
-                    {currentPricing.packageName || activeProduct.name} ({selectedQuantity} {activeProduct.category === 'review' ? 'Reviews' : activeProduct.category === 'smtp' ? 'Sending Plan' : 'Accounts'})
+                  <span className="text-xs text-slate-500 font-semibold block">Selected Service &amp; Full Package:</span>
+                  <h4 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                    {activeProduct.name}
                   </h4>
-                  <span className="text-xs text-slate-500 font-medium">
-                    Estimated Unit Cost: ${currentPricing.unitPrice} / {activeProduct.category === 'smtp' ? 'month' : activeProduct.category === 'review' ? 'review' : 'account'}
+                  <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-lg">
+                    <span>Package: {fullSinglePackageName}</span>
+                    <span className="text-indigo-400">•</span>
+                    <span>
+                      Qty: {selectedQuantity}{' '}
+                      {activeProduct.category === 'review'
+                        ? 'Reviews'
+                        : activeProduct.category === 'smtp'
+                        ? 'Plan'
+                        : activeProduct.category === 'smm'
+                        ? selectedQuantity === 1 ? 'Pack' : 'Packs'
+                        : selectedQuantity === 1 ? 'Account' : 'Accounts'}
+                    </span>
+                  </div>
+                  <span className="text-xs text-slate-500 font-medium block mt-1">
+                    Estimated Unit Cost: ${currentPricing.unitPrice} / {activeProduct.category === 'smtp' ? 'month' : activeProduct.category === 'review' ? 'review' : activeProduct.category === 'smm' ? 'pack' : 'account'}
                   </span>
                 </div>
 
@@ -1955,14 +2000,19 @@ Please provide delivery.`;
               </div>
 
               {/* Order Summary Confirmation Card */}
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
-                <div className="flex justify-between text-slate-600">
-                  <span className="font-medium">Order Summary:</span>
-                  <span className="font-bold text-slate-900">
-                    {isCartMode
-                      ? `${effectiveAccounts} Accounts across ${cartItems.length} Products`
-                      : `${selectedQuantity}x ${activeProduct.name}`}
-                  </span>
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 text-slate-600">
+                  <span className="font-medium shrink-0">Order Details:</span>
+                  <div className="sm:text-right space-y-1">
+                    {currentOrderItems.map((item, idx) => (
+                      <div key={`${item.product.id}-${item.packageId || idx}`} className="leading-snug">
+                        <span className="font-bold text-slate-900">{item.product.name}</span>
+                        <span className="text-slate-400"> — </span>
+                        <span className="font-extrabold text-indigo-700">{item.packageName}</span>
+                        <span className="font-semibold text-slate-600"> (x{item.quantity})</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span className="font-medium">Payment Channel:</span>
@@ -2061,13 +2111,26 @@ Please provide delivery.`;
                   <span>Order Reference:</span>
                   <span className="font-mono font-bold text-slate-900">{completedOrder.orderId}</span>
                 </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Package:</span>
-                  <span className="font-bold text-slate-900">
-                    {completedOrder.items.length > 1
-                      ? `${completedOrder.items.reduce((s, i) => s + (Number(i.quantity) || 0), 0)} Accounts (${completedOrder.items.length} Services)`
-                      : `${completedOrder.items[0]?.quantity || selectedQuantity}x ${completedOrder.items[0]?.product?.name || activeProduct.name}`}
-                  </span>
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 text-slate-600">
+                  <span className="shrink-0">Service &amp; Full Package:</span>
+                  <div className="sm:text-right space-y-1">
+                    {completedOrder.items.map((item, idx) => {
+                      const fullPkg = resolveFullPackageName(
+                        item.product,
+                        item.quantity,
+                        item.packageId || item.variantId,
+                        item.packageName || item.selectedVariant
+                      );
+                      return (
+                        <div key={`${item.product?.id || idx}-${item.packageId || idx}`} className="leading-snug">
+                          <span className="font-bold text-slate-900">{item.product?.name || activeProduct.name}</span>
+                          <span className="text-slate-400"> — </span>
+                          <span className="font-extrabold text-indigo-700">{fullPkg}</span>
+                          <span className="font-semibold text-slate-600"> (x{item.quantity})</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Total Amount Paid:</span>
