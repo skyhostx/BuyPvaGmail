@@ -748,25 +748,26 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       status: 'delivered'
     };
 
-    try {
-      await sendOrderSummaryEmail({
-        order,
-        items: orderItems,
-        customerName: fullName,
-        deliveryEmail,
-        telegramUsername,
-        country,
-        orderNotes,
-        paymentMethodSummary,
-        paymentDestinationDetails,
-        subtotalAmount: isCartMode ? cartSubtotal : currentPricing.totalPrice,
-        couponCode: isCartMode ? (effectiveCartCouponCode || undefined) : undefined,
-        discountPercent: isCartMode ? effectiveCartDiscountPercent : currentPricing.discountPercent,
-        screenshotFile
-      });
-    } catch {
-      // Do not block customer order confirmation if email relay encounters a transient network error
-    }
+    // Dispatch order notification immediately in the background so checkout completes instantly
+    void sendOrderSummaryEmail({
+      order,
+      items: orderItems,
+      customerName: fullName,
+      deliveryEmail,
+      telegramUsername,
+      country,
+      orderNotes,
+      paymentMethodSummary,
+      paymentDestinationDetails,
+      subtotalAmount: isCartMode ? cartSubtotal : currentPricing.totalPrice,
+      couponCode: isCartMode ? (effectiveCartCouponCode || undefined) : undefined,
+      discountPercent: isCartMode ? effectiveCartDiscountPercent : currentPricing.discountPercent,
+      screenshotFile
+    }).catch(() => {
+      // Background dispatch error handled internally with automatic fallback
+    });
+
+    await new Promise((resolve) => window.setTimeout(resolve, 220));
 
     setIsSubmitting(false);
     setCompletedOrder(order);

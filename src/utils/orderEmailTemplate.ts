@@ -17,7 +17,6 @@ export interface StyledOrderEmailData {
   deliveryEmail?: string;
   telegramUsername?: string;
   customerCountry?: string;
-  paymentScreenshotFile?: string;
   orderPageUrl?: string;
   orderNotes?: string;
   timestamp: string;
@@ -99,9 +98,6 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
   const safeTelegram = (data.telegramUsername || '').trim();
   const telegramHref = safeTelegram ? buildTelegramHref(safeTelegram) : null;
   const safeCountry = escapeHtml(data.customerCountry?.trim() || 'Not specified');
-  const rawScreenshot = (data.paymentScreenshotFile || '').trim();
-  const hasScreenshot = Boolean(rawScreenshot && !/^not uploaded$/i.test(rawScreenshot));
-  const safeScreenshot = escapeHtml(rawScreenshot || 'Not uploaded');
   const validPageUrl = sanitizeHttpUrl(data.orderPageUrl);
   const safePageUrlDisplay = escapeHtml(validPageUrl || data.orderPageUrl?.trim() || BRAND_SITE_URL);
   const safeTxHash = (data.txHash || '').trim();
@@ -119,130 +115,150 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
 
       return `
         <tr style="background-color:${rowBg};">
-          <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;vertical-align:middle;">
-            <div style="font-weight:800;color:#1e1b4b;line-height:1.35;">${safeNameCell}</div>
+          <td style="padding:9px 12px;border-bottom:1px solid #e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;vertical-align:middle;">
+            <span style="font-weight:800;color:#1e1b4b;line-height:1.3;">${safeNameCell}</span>
             ${
               safeVariant
-                ? `<div style="display:inline-block;margin-top:5px;padding:3px 9px;border-radius:999px;background-color:#f3e8ff;border:1px solid #d8b4fe;color:#7e22ce;font-size:11px;font-weight:800;">${safeVariant}</div>`
+                ? `<br /><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background-color:#f3e8ff;border:1px solid #c084fc;color:#7e22ce;font-size:11px;font-weight:800;">${safeVariant}</span>`
                 : ''
             }
           </td>
-          <td align="center" style="padding:12px 10px;border-bottom:1px solid #e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;vertical-align:middle;">
-            <span style="display:inline-block;padding:4px 11px;border-radius:999px;background-color:#dbeafe;border:1px solid #93c5fd;color:#1d4ed8;font-weight:900;">&times;${qty}</span>
+          <td align="center" style="padding:9px 8px;border-bottom:1px solid #e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;white-space:nowrap;vertical-align:middle;">
+            <span style="display:inline-block;padding:3px 9px;border-radius:999px;background-color:#dbeafe;border:1px solid #60a5fa;color:#1d4ed8;font-weight:900;">&times;${qty}</span>
           </td>
-          <td align="right" style="padding:12px 14px;border-bottom:1px solid #e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:900;color:${accentColor};white-space:nowrap;vertical-align:middle;">
+          <td align="right" style="padding:9px 12px;border-bottom:1px solid #e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:900;color:${accentColor};white-space:nowrap;vertical-align:middle;">
             $${price}
           </td>
         </tr>`;
     })
     .join('');
 
-  const detailRows: string[] = [];
-
-  detailRows.push(`
+  const buildInfoRow = (
+    label: string,
+    labelColor: string,
+    valueHtml: string,
+    pillBg: string,
+    pillBorder: string,
+    pillText: string,
+    isLast = false
+  ) => `
     <tr>
-      <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:middle;">Customer</td>
-      <td style="padding:8px 0;font-size:13px;">
-        <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:800;">${safeName}</span>
+      <td style="padding:7px 10px;width:130px;white-space:nowrap;font-size:11px;font-weight:800;color:${labelColor};text-transform:uppercase;letter-spacing:0.4px;vertical-align:middle;${isLast ? '' : 'border-bottom:1px solid #e2e8f0;'}">
+        ${label}
       </td>
-    </tr>
-  `);
-
-  detailRows.push(`
-    <tr>
-      <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:middle;">Delivery Email</td>
-      <td style="padding:8px 0;font-size:13px;">
-        <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:#e0f2fe;border:1px solid #7dd3fc;color:#0369a1;font-weight:800;">
-          ${
-            rawEmail && rawEmail.includes('@')
-              ? `<a href="mailto:${safeEmail}" style="color:#0369a1;text-decoration:none;font-weight:800;">${safeEmail}</a>`
-              : safeEmail
-          }
+      <td style="padding:7px 10px;font-size:12px;vertical-align:middle;${isLast ? '' : 'border-bottom:1px solid #e2e8f0;'}">
+        <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:${pillBg};border:1px solid ${pillBorder};color:${pillText};font-weight:800;line-height:1.35;word-break:break-word;">
+          ${valueHtml}
         </span>
       </td>
-    </tr>
-  `);
+    </tr>`;
+
+  const rowSpecs: Array<{
+    label: string;
+    labelColor: string;
+    valueHtml: string;
+    pillBg: string;
+    pillBorder: string;
+    pillText: string;
+  }> = [
+    {
+      label: 'Customer',
+      labelColor: '#1d4ed8',
+      valueHtml: safeName,
+      pillBg: '#dbeafe',
+      pillBorder: '#60a5fa',
+      pillText: '#1e3a8a',
+    },
+    {
+      label: 'Delivery Email',
+      labelColor: '#0369a1',
+      valueHtml:
+        rawEmail && rawEmail.includes('@')
+          ? `<a href="mailto:${safeEmail}" style="color:#075985;text-decoration:none;font-weight:800;">${safeEmail}</a>`
+          : safeEmail,
+      pillBg: '#e0f2fe',
+      pillBorder: '#38bdf8',
+      pillText: '#075985',
+    },
+  ];
 
   if (safeTelegram) {
-    detailRows.push(`
-      <tr>
-        <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:middle;">Telegram</td>
-        <td style="padding:8px 0;font-size:13px;">
-          <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:#ecfeff;border:1px solid #67e8f9;color:#0e7490;font-weight:800;">
-            ${
-              telegramHref
-                ? `<a href="${escapeHtml(telegramHref)}" style="color:#0e7490;text-decoration:none;font-weight:800;">${escapeHtml(safeTelegram)}</a>`
-                : escapeHtml(safeTelegram)
-            }
-          </span>
-        </td>
-      </tr>
-    `);
+    rowSpecs.push({
+      label: 'Telegram',
+      labelColor: '#0e7490',
+      valueHtml: telegramHref
+        ? `<a href="${escapeHtml(telegramHref)}" style="color:#155e75;text-decoration:none;font-weight:800;">${escapeHtml(safeTelegram)}</a>`
+        : escapeHtml(safeTelegram),
+      pillBg: '#cffafe',
+      pillBorder: '#22d3ee',
+      pillText: '#155e75',
+    });
   }
 
-  detailRows.push(`
-    <tr>
-      <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:middle;">Customer Country</td>
-      <td style="padding:8px 0;font-size:13px;">
-        <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:#ccfbf1;border:1px solid #5eead4;color:#0f766e;font-weight:800;">${safeCountry}</span>
-      </td>
-    </tr>
-  `);
+  rowSpecs.push({
+    label: 'Country',
+    labelColor: '#0f766e',
+    valueHtml: safeCountry,
+    pillBg: '#ccfbf1',
+    pillBorder: '#2dd4bf',
+    pillText: '#115e59',
+  });
 
-  detailRows.push(`
-    <tr>
-      <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:middle;">Payment Method</td>
-      <td style="padding:8px 0;font-size:13px;">
-        <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:${isSkrill ? '#fce7f3' : '#fef3c7'};border:1px solid ${isSkrill ? '#f9a8d4' : '#fcd34d'};color:${isSkrill ? '#9d174d' : '#b45309'};font-weight:800;">${safePayment}</span>
-      </td>
-    </tr>
-  `);
+  rowSpecs.push({
+    label: 'Payment',
+    labelColor: isSkrill ? '#9d174d' : '#b45309',
+    valueHtml: safePayment,
+    pillBg: isSkrill ? '#fce7f3' : '#fef3c7',
+    pillBorder: isSkrill ? '#f472b6' : '#fbbf24',
+    pillText: isSkrill ? '#831843' : '#92400e',
+  });
 
   if (safeTxHash) {
-    detailRows.push(`
-      <tr>
-        <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:top;">TxHash / Ref</td>
-        <td style="padding:8px 0;font-size:12px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;word-break:break-all;">
-          <span style="display:inline-block;padding:5px 10px;border-radius:8px;background-color:#e0e7ff;border:1px solid #a5b4fc;color:#3730a3;font-weight:800;">${escapeHtml(safeTxHash)}</span>
-        </td>
-      </tr>
-    `);
+    rowSpecs.push({
+      label: 'TxHash / Ref',
+      labelColor: '#4338ca',
+      valueHtml: `<span style="font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;">${escapeHtml(safeTxHash)}</span>`,
+      pillBg: '#e0e7ff',
+      pillBorder: '#818cf8',
+      pillText: '#312e81',
+    });
   }
 
-  detailRows.push(`
-    <tr>
-      <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:middle;">Payment Screenshot</td>
-      <td style="padding:8px 0;font-size:12px;">
-        <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:${hasScreenshot ? '#d1fae5' : '#fef3c7'};border:1px solid ${hasScreenshot ? '#6ee7b7' : '#fde68a'};color:${hasScreenshot ? '#047857' : '#92400e'};font-weight:800;">${safeScreenshot}</span>
-      </td>
-    </tr>
-  `);
-
-  detailRows.push(`
-    <tr>
-      <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:top;">Order Page URL</td>
-      <td style="padding:8px 0;font-size:12px;word-break:break-all;">
-        <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:#eef2ff;border:1px solid #c7d2fe;color:#4338ca;font-weight:700;">
-          ${
-            validPageUrl
-              ? `<a href="${escapeHtml(validPageUrl)}" style="color:#4338ca;text-decoration:none;font-weight:700;">${safePageUrlDisplay}</a>`
-              : safePageUrlDisplay
-          }
-        </span>
-      </td>
-    </tr>
-  `);
+  rowSpecs.push({
+    label: 'Order Page URL',
+    labelColor: '#6d28d9',
+    valueHtml: validPageUrl
+      ? `<a href="${escapeHtml(validPageUrl)}" style="color:#5b21b6;text-decoration:none;font-weight:800;">${safePageUrlDisplay}</a>`
+      : safePageUrlDisplay,
+    pillBg: '#ede9fe',
+    pillBorder: '#a78bfa',
+    pillText: '#5b21b6',
+  });
 
   if (safeNotes) {
-    detailRows.push(`
-      <tr>
-        <td style="padding:8px 0;width:165px;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.4px;vertical-align:top;">Order Notes</td>
-        <td style="padding:8px 0;font-size:13px;line-height:1.45;">
-          <div style="padding:8px 12px;border-radius:8px;background-color:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-weight:700;">${escapeHtml(safeNotes)}</div>
-        </td>
-      </tr>
-    `);
+    rowSpecs.push({
+      label: 'Order Notes',
+      labelColor: '#c2410c',
+      valueHtml: escapeHtml(safeNotes),
+      pillBg: '#ffedd5',
+      pillBorder: '#fb923c',
+      pillText: '#9a3412',
+    });
   }
+
+  const detailRowsHtml = rowSpecs
+    .map((spec, idx) =>
+      buildInfoRow(
+        spec.label,
+        spec.labelColor,
+        spec.valueHtml,
+        spec.pillBg,
+        spec.pillBorder,
+        spec.pillText,
+        idx === rowSpecs.length - 1
+      )
+    )
+    .join('');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -252,10 +268,10 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
   <title>BuyPvaGmail Order Notification</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f9;padding:24px 12px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f9;padding:18px 10px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 12px 30px rgba(15,23,42,0.08);">
+        <table role="presentation" width="500" cellspacing="0" cellpadding="0" border="0" style="max-width:500px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;box-shadow:0 10px 24px rgba(15,23,42,0.08);">
 
           <!-- Top 4-Color Accent Strip -->
           <tr>
@@ -273,22 +289,22 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
 
           <!-- Branded Colorful Header with Logo + Website Name -->
           <tr>
-            <td style="background-color:${headerFallbackBg};background:${headerBg};padding:22px 24px;">
+            <td style="background-color:${headerFallbackBg};background:${headerBg};padding:16px 18px;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td valign="middle">
                     <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                       <tr>
-                        <td valign="middle" style="padding-right:12px;">
-                          <div style="width:44px;height:44px;border-radius:12px;background-color:#ffffff;text-align:center;line-height:44px;box-shadow:0 4px 12px rgba(0,0,0,0.22);">
-                            <img src="${BRAND_LOGO_URL}" alt="BuyPvaGmail" width="30" height="30" style="display:inline-block;vertical-align:middle;border:0;outline:none;border-radius:6px;" />
+                        <td valign="middle" style="padding-right:10px;">
+                          <div style="width:40px;height:40px;border-radius:10px;background-color:#ffffff;text-align:center;line-height:40px;">
+                            <img src="${BRAND_LOGO_URL}" alt="BuyPvaGmail" width="28" height="28" style="display:inline-block;vertical-align:middle;border:0;outline:none;border-radius:6px;" />
                           </div>
                         </td>
                         <td valign="middle">
-                          <div style="font-size:21px;font-weight:900;letter-spacing:-0.3px;line-height:1.1;color:#ffffff;">
+                          <div style="font-size:19px;font-weight:900;letter-spacing:-0.3px;line-height:1.1;color:#ffffff;">
                             BuyPva<span style="color:#f87171;">Gmail</span>
                           </div>
-                          <div style="font-size:11px;font-weight:600;color:#cbd5e1;margin-top:3px;letter-spacing:0.3px;">
+                          <div style="font-size:10px;font-weight:600;color:#cbd5e1;margin-top:2px;">
                             buypvagmail.com &bull; Digital Order Desk
                           </div>
                         </td>
@@ -296,7 +312,7 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
                     </table>
                   </td>
                   <td align="right" valign="middle">
-                    <span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:${statusBg};color:#ffffff;font-size:11px;font-weight:800;letter-spacing:0.5px;">
+                    <span style="display:inline-block;padding:5px 10px;border-radius:999px;background-color:${statusBg};color:#ffffff;font-size:10px;font-weight:900;letter-spacing:0.4px;white-space:nowrap;">
                       ${statusText}
                     </span>
                   </td>
@@ -305,30 +321,30 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
             </td>
           </tr>
 
-          <!-- Status Banner & Key Metrics Strip -->
+          <!-- Compact Key Metrics Strip -->
           <tr>
-            <td style="padding:20px 24px 10px 24px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:${accentSoftBg};border:1px solid ${accentBorder};border-radius:14px;">
+            <td style="padding:14px 16px 8px 16px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:${accentSoftBg};border:1px solid ${accentBorder};border-radius:12px;">
                 <tr>
-                  <td style="padding:14px 16px;" valign="middle">
-                    <div style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;">
+                  <td style="padding:11px 14px;" valign="middle">
+                    <div style="font-size:10px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.5px;">
                       ${isCompleted ? 'Order ID' : 'Attempt Ref'}
                     </div>
-                    <div style="font-size:17px;font-weight:900;color:#1d4ed8;margin-top:2px;font-family:'SFMono-Regular',Consolas,monospace;">
+                    <div style="font-size:16px;font-weight:900;color:#1d4ed8;margin-top:2px;font-family:'SFMono-Regular',Consolas,monospace;">
                       #${safeOrderId}
                     </div>
-                    <div style="font-size:11px;color:#475569;font-weight:600;margin-top:3px;">${safeTimestamp}</div>
+                    <div style="font-size:10px;color:#475569;font-weight:600;margin-top:2px;">${safeTimestamp}</div>
                   </td>
-                  <td align="right" style="padding:14px 16px;" valign="middle">
-                    <div style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;">
+                  <td align="right" style="padding:11px 14px;" valign="middle">
+                    <div style="font-size:10px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.5px;">
                       ${isCompleted ? 'Total Paid' : 'Amount Unpaid'}
                     </div>
-                    <div style="font-size:25px;font-weight:900;color:${accentColor};margin-top:2px;line-height:1.1;">
-                      $${safeTotal} <span style="font-size:12px;font-weight:800;">USD</span>
+                    <div style="font-size:22px;font-weight:900;color:${accentColor};margin-top:2px;line-height:1.1;">
+                      $${safeTotal} <span style="font-size:11px;font-weight:800;">USD</span>
                     </div>
                     ${
                       safeDiscount
-                        ? `<div style="display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;background-color:#d1fae5;border:1px solid #6ee7b7;color:#065f46;font-size:10px;font-weight:800;">${safeDiscount}</div>`
+                        ? `<div style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background-color:#d1fae5;border:1px solid #34d399;color:#065f46;font-size:10px;font-weight:800;">${safeDiscount}</div>`
                         : ''
                     }
                   </td>
@@ -340,27 +356,27 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
           ${
             !isCompleted
               ? `<tr>
-                  <td style="padding:4px 24px 8px 24px;">
-                    <div style="padding:10px 14px;border-radius:10px;background-color:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:12px;font-weight:700;">
-                      Notice: The customer cancelled or exited checkout before completing payment. All entered details are listed below.
+                  <td style="padding:4px 16px 6px 16px;">
+                    <div style="padding:8px 12px;border-radius:10px;background-color:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:11px;font-weight:700;">
+                      Notice: Customer cancelled or exited checkout before completing payment.
                     </div>
                   </td>
                 </tr>`
               : ''
           }
 
-          <!-- Ordered Items Table -->
+          <!-- Compact Ordered Items Table -->
           <tr>
-            <td style="padding:10px 24px 14px 24px;">
-              <div style="font-size:11px;font-weight:800;color:#4338ca;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;">
+            <td style="padding:8px 16px 10px 16px;">
+              <div style="font-size:11px;font-weight:800;color:#4338ca;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">
                 Order Details
               </div>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;border-collapse:separate;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;border-collapse:separate;">
                 <thead>
                   <tr style="background-color:#1e3a8a;background:linear-gradient(90deg,#1e3a8a 0%,#4f46e5 100%);">
-                    <th align="left" style="padding:10px 14px;font-size:11px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Product &amp; Variant</th>
-                    <th align="center" style="padding:10px 10px;font-size:11px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Qty</th>
-                    <th align="right" style="padding:10px 14px;font-size:11px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Price</th>
+                    <th align="left" style="padding:8px 12px;font-size:10px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Product &amp; Variant</th>
+                    <th align="center" style="padding:8px 8px;font-size:10px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Qty</th>
+                    <th align="right" style="padding:8px 12px;font-size:10px;font-weight:800;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;">Price</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -370,21 +386,21 @@ export function renderColorfulOrderEmailHtml(data: StyledOrderEmailData): string
             </td>
           </tr>
 
-          <!-- Essential Order & Customer Information -->
+          <!-- Compact Uniform Colorful Order Information -->
           <tr>
-            <td style="padding:4px 24px 22px 24px;">
-              <div style="font-size:11px;font-weight:800;color:#4338ca;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;">
+            <td style="padding:4px 16px 16px 16px;">
+              <div style="font-size:11px;font-weight:800;color:#4338ca;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">
                 Order Information
               </div>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid ${infoCardBorder};border-radius:12px;padding:12px 16px;">
-                ${detailRows.join('')}
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid ${infoCardBorder};border-radius:10px;border-collapse:separate;">
+                ${detailRowsHtml}
               </table>
             </td>
           </tr>
 
           <!-- Clean Branded Footer -->
           <tr>
-            <td align="center" style="background-color:#0f172a;padding:14px 24px;color:#94a3b8;font-size:11px;">
+            <td align="center" style="background-color:#0f172a;padding:12px 16px;color:#94a3b8;font-size:11px;">
               <a href="${BRAND_SITE_URL}" style="color:#ffffff;font-weight:800;text-decoration:none;">BuyPvaGmail</a>
               &nbsp;&bull;&nbsp; Automated Digital Order Notification
             </td>

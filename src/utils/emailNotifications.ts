@@ -115,6 +115,8 @@ export interface EmailNotificationResult {
   error?: string;
 }
 
+let backendEmailUnavailable = false;
+
 /**
  * Primary channel: Backend /api/send-order-email sending full colorful HTML email
  * with BuyPvaGmail logo, website name, and styled digital order card.
@@ -123,7 +125,10 @@ async function tryBackendHtmlEmail(
   body: Record<string, unknown>,
   options?: { keepalive?: boolean }
 ): Promise<boolean> {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || backendEmailUnavailable) return false;
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 1500) : null;
+
   try {
     const response = await fetch(BACKEND_EMAIL_ENDPOINT, {
       method: 'POST',
@@ -133,13 +138,21 @@ async function tryBackendHtmlEmail(
       },
       body: JSON.stringify(body),
       keepalive: Boolean(options?.keepalive),
+      signal: controller?.signal,
     });
+
+    if (response.status === 404 || response.status === 405 || response.status === 503) {
+      backendEmailUnavailable = true;
+      return false;
+    }
 
     if (!response.ok) return false;
     const data = await response.json().catch(() => null);
     return Boolean(data?.ok);
   } catch {
     return false;
+  } finally {
+    if (timer !== null) window.clearTimeout(timer);
   }
 }
 
@@ -391,7 +404,7 @@ async function dispatchFormSubmitWithOptionalAttachment(
     }
   }
 
-  return dispatchFormSubmitUrlEncoded(payload);
+  return dispatchFormSubmitUrlEncoded(payload, { keepalive: true });
 }
 
 export interface OrderNotificationPayload {
@@ -434,9 +447,6 @@ export async function sendOrderSummaryEmail(
   const safeCountry = sanitizeSingleLine(data.country, 80) || 'Not specified';
   const safeNotes = sanitizeMultiLine(data.orderNotes, 800);
   const orderPageUrl = getOrderPageUrl();
-  const paymentScreenshotLabel = data.screenshotFile
-    ? `${sanitizeSingleLine(data.screenshotFile.name, 120)} (${Math.round(data.screenshotFile.size / 1024)} KB)`
-    : 'Not uploaded';
 
   const discountLabel =
     data.couponCode && data.discountPercent
@@ -481,7 +491,6 @@ export async function sendOrderSummaryEmail(
     deliveryEmail: rawEmail,
     telegramUsername: safeTelegram || undefined,
     customerCountry: safeCountry,
-    paymentScreenshotFile: paymentScreenshotLabel,
     orderPageUrl,
     orderNotes: safeNotes || undefined,
     attachment: serializedAttachment,
@@ -504,7 +513,6 @@ export async function sendOrderSummaryEmail(
     deliveryEmail: rawEmail,
     telegramUsername: safeTelegram || undefined,
     customerCountry: safeCountry,
-    paymentScreenshotFile: paymentScreenshotLabel,
     orderPageUrl,
     orderNotes: safeNotes || undefined,
     timestamp,
@@ -521,10 +529,10 @@ export async function sendOrderSummaryEmail(
     return { ok: true };
   }
 
-  // 3. Clean, clutter-free FormSubmit 'box' card fallback (ONLY essential fields)
+  // 3. Compact side-by-side FormSubmit 'table' fallback (avoids wide stretched gray boxes)
   const payload: Record<string, string> = {
     _subject: subject,
-    _template: 'box',
+    _template: 'table',
     _captcha: 'false',
     ...(hasValidEmail ? { _replyto: rawEmail } : {}),
     'Order ID': `#${safeOrderId}`,
@@ -533,7 +541,6 @@ export async function sendOrderSummaryEmail(
     'Total Paid': discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
     'Payment Method': safePayment,
     'TxHash / Ref ID': safeTxHash,
-    Payment_Screenshot_File: paymentScreenshotLabel,
     'Customer Name': safeCustomerName,
     'Delivery Email': rawEmail || 'Not provided',
     Customer_Country: safeCountry,
@@ -590,9 +597,6 @@ export async function sendIncompleteOrderEmail(
   const safeNotes = sanitizeMultiLine(data.orderNotes, 800);
   const safeTxHash = sanitizeSingleLine(data.txHash, 200);
   const orderPageUrl = getOrderPageUrl();
-  const paymentScreenshotLabel = data.screenshotFileName
-    ? `${sanitizeSingleLine(data.screenshotFileName, 120)} (Attached before cancel)`
-    : 'Not uploaded';
 
   const discountLabel =
     data.couponCode && data.discountPercent
@@ -619,14 +623,13 @@ export async function sendIncompleteOrderEmail(
     deliveryEmail: rawEmail || undefined,
     telegramUsername: safeTelegram || undefined,
     customerCountry: safeCountry,
-    paymentScreenshotFile: paymentScreenshotLabel,
     orderPageUrl,
     orderNotes: safeNotes || undefined,
   };
 
   const formSubmitPayload: Record<string, string> = {
     _subject: subject,
-    _template: 'box',
+    _template: 'table',
     _captcha: 'false',
     ...(hasValidEmail ? { _replyto: rawEmail } : {}),
     'Order Ref': `#${attemptId}`,
@@ -634,7 +637,6 @@ export async function sendIncompleteOrderEmail(
     'Selected Items': sanitizeMultiLine(itemsText, 2000),
     'Total Unpaid': discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
     'Payment Method': safePayment,
-    Payment_Screenshot_File: paymentScreenshotLabel,
     'Customer Name': safeCustomerName || 'Not provided',
     'Delivery Email': rawEmail || 'Not provided',
     Customer_Country: safeCountry,
@@ -667,7 +669,6 @@ export async function sendIncompleteOrderEmail(
     deliveryEmail: rawEmail || undefined,
     telegramUsername: safeTelegram || undefined,
     customerCountry: safeCountry,
-    paymentScreenshotFile: paymentScreenshotLabel,
     orderPageUrl,
     orderNotes: safeNotes || undefined,
     timestamp,
@@ -757,7 +758,7 @@ export async function sendFormSubmissionEmail(
 
   const payload: Record<string, string> = {
     _subject: subject,
-    _template: 'box',
+    _template: 'table',
     _captcha: 'false',
     ...(hasValidEmail ? { _replyto: safeEmail } : {}),
     Sender: safeName,

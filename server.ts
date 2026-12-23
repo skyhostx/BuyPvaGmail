@@ -264,7 +264,6 @@ async function createServer() {
         const deliveryEmail = cleanLine(payload.deliveryEmail, 160);
         const telegramUsername = cleanLine(payload.telegramUsername, 120);
         const customerCountry = cleanLine(payload.customerCountry, 80);
-        const paymentScreenshotFile = cleanLine(payload.paymentScreenshotFile, 160);
         const orderPageUrl = cleanLine(payload.orderPageUrl, 500);
         const orderNotes = cleanText(payload.orderNotes, 1000);
         const txHash = cleanLine(payload.txHash, 200);
@@ -289,7 +288,6 @@ async function createServer() {
           deliveryEmail: deliveryEmail || undefined,
           telegramUsername: telegramUsername || undefined,
           customerCountry: customerCountry || undefined,
-          paymentScreenshotFile: paymentScreenshotFile || undefined,
           orderPageUrl: orderPageUrl || undefined,
           orderNotes: orderNotes || undefined,
           timestamp,
@@ -301,7 +299,6 @@ async function createServer() {
           `Total: $${totalAmount.toFixed(2)} USD${discountLabel ? ` (${discountLabel})` : ''}`,
           `Payment: ${paymentMethod}`,
           ...(txHash ? [`TxHash / Ref: ${txHash}`] : []),
-          `Payment_Screenshot_File: ${paymentScreenshotFile || 'Not uploaded'}`,
           `Customer: ${customerName || 'Not provided'}`,
           `Email: ${deliveryEmail || 'Not provided'}`,
           `Customer_Country: ${customerCountry || 'Not specified'}`,
