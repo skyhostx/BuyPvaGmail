@@ -54,6 +54,13 @@ function getCompactTimestamp(): string {
   });
 }
 
+function getOrderPageUrl(): string {
+  if (typeof window !== 'undefined' && window.location?.href) {
+    return sanitizeSingleLine(window.location.href, 500);
+  }
+  return 'https://buypvagmail.com/';
+}
+
 function toEmailItems(items: CartItem[]): EmailOrderItem[] {
   return items.map((item) => {
     const name = sanitizeSingleLine(item.product?.name || 'Service Product', 140);
@@ -424,7 +431,12 @@ export async function sendOrderSummaryEmail(
   const safePayment = sanitizeSingleLine(data.paymentMethodSummary, 140);
   const safeTxHash = sanitizeSingleLine(order.txHash, 200);
   const safeTelegram = sanitizeSingleLine(data.telegramUsername, 120);
+  const safeCountry = sanitizeSingleLine(data.country, 80) || 'Not specified';
   const safeNotes = sanitizeMultiLine(data.orderNotes, 800);
+  const orderPageUrl = getOrderPageUrl();
+  const paymentScreenshotLabel = data.screenshotFile
+    ? `${sanitizeSingleLine(data.screenshotFile.name, 120)} (${Math.round(data.screenshotFile.size / 1024)} KB)`
+    : 'Not uploaded';
 
   const discountLabel =
     data.couponCode && data.discountPercent
@@ -468,6 +480,9 @@ export async function sendOrderSummaryEmail(
     customerName: safeCustomerName,
     deliveryEmail: rawEmail,
     telegramUsername: safeTelegram || undefined,
+    customerCountry: safeCountry,
+    paymentScreenshotFile: paymentScreenshotLabel,
+    orderPageUrl,
     orderNotes: safeNotes || undefined,
     attachment: serializedAttachment,
   });
@@ -488,6 +503,9 @@ export async function sendOrderSummaryEmail(
     customerName: safeCustomerName,
     deliveryEmail: rawEmail,
     telegramUsername: safeTelegram || undefined,
+    customerCountry: safeCountry,
+    paymentScreenshotFile: paymentScreenshotLabel,
+    orderPageUrl,
     orderNotes: safeNotes || undefined,
     timestamp,
   });
@@ -515,9 +533,12 @@ export async function sendOrderSummaryEmail(
     'Total Paid': discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
     'Payment Method': safePayment,
     'TxHash / Ref ID': safeTxHash,
+    Payment_Screenshot_File: paymentScreenshotLabel,
     'Customer Name': safeCustomerName,
     'Delivery Email': rawEmail || 'Not provided',
+    Customer_Country: safeCountry,
     ...(safeTelegram ? { Telegram: safeTelegram } : {}),
+    Order_Page_URL: orderPageUrl,
     ...(safeNotes ? { Notes: safeNotes } : {}),
   };
 
@@ -565,8 +586,13 @@ export async function sendIncompleteOrderEmail(
   const safeTotal = Number(data.totalAmount || 0).toFixed(2);
   const safePayment = sanitizeSingleLine(data.paymentMethodSummary, 140);
   const safeTelegram = sanitizeSingleLine(data.telegramUsername, 120);
+  const safeCountry = sanitizeSingleLine(data.country, 80) || 'Not specified';
   const safeNotes = sanitizeMultiLine(data.orderNotes, 800);
   const safeTxHash = sanitizeSingleLine(data.txHash, 200);
+  const orderPageUrl = getOrderPageUrl();
+  const paymentScreenshotLabel = data.screenshotFileName
+    ? `${sanitizeSingleLine(data.screenshotFileName, 120)} (Attached before cancel)`
+    : 'Not uploaded';
 
   const discountLabel =
     data.couponCode && data.discountPercent
@@ -592,6 +618,9 @@ export async function sendIncompleteOrderEmail(
     customerName: safeCustomerName || undefined,
     deliveryEmail: rawEmail || undefined,
     telegramUsername: safeTelegram || undefined,
+    customerCountry: safeCountry,
+    paymentScreenshotFile: paymentScreenshotLabel,
+    orderPageUrl,
     orderNotes: safeNotes || undefined,
   };
 
@@ -605,10 +634,13 @@ export async function sendIncompleteOrderEmail(
     'Selected Items': sanitizeMultiLine(itemsText, 2000),
     'Total Unpaid': discountLabel ? `$${safeTotal} USD (${discountLabel})` : `$${safeTotal} USD`,
     'Payment Method': safePayment,
+    Payment_Screenshot_File: paymentScreenshotLabel,
     'Customer Name': safeCustomerName || 'Not provided',
     'Delivery Email': rawEmail || 'Not provided',
+    Customer_Country: safeCountry,
     ...(safeTelegram ? { Telegram: safeTelegram } : {}),
     ...(safeTxHash ? { 'TxHash / Ref ID': safeTxHash } : {}),
+    Order_Page_URL: orderPageUrl,
     ...(safeNotes ? { Notes: safeNotes } : {}),
   };
 
@@ -634,6 +666,9 @@ export async function sendIncompleteOrderEmail(
     customerName: safeCustomerName || undefined,
     deliveryEmail: rawEmail || undefined,
     telegramUsername: safeTelegram || undefined,
+    customerCountry: safeCountry,
+    paymentScreenshotFile: paymentScreenshotLabel,
+    orderPageUrl,
     orderNotes: safeNotes || undefined,
     timestamp,
   });
