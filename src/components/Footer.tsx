@@ -292,7 +292,7 @@ export const Footer: React.FC<FooterProps> = ({
               Accepted Payment Gateways
             </h4>
             <p className="text-[11px] text-slate-400 mb-2.5">
-              Crypto, Skrill &amp; Bank Transfer:
+              Crypto &amp; Skrill E-Wallet:
             </p>
             
             {/* 1st: Crypto Networks Grid */}
@@ -308,13 +308,11 @@ export const Footer: React.FC<FooterProps> = ({
               ))}
             </div>
 
-            {/* Skrill & Bank Transfer in 2-Column Grid */}
-            <div className="grid grid-cols-2 gap-1.5 mb-2.5">
-              <div className="px-2 py-1 rounded-lg border bg-[#811241]/25 text-rose-300 border-rose-500/30 text-[10px] font-bold flex items-center justify-center text-center">
-                <span>Skrill (USD)</span>
-              </div>
-              <div className="px-2 py-1 rounded-lg border bg-blue-500/15 text-blue-300 border-blue-500/30 text-[10px] font-bold flex items-center justify-center text-center">
-                <span>Bank Transfer</span>
+            {/* Skrill E-Wallet Badge */}
+            <div className="mb-2.5">
+              <div className="px-2 py-1.5 rounded-lg border bg-[#811241]/25 text-rose-300 border-rose-500/30 text-[10px] font-bold flex items-center justify-between">
+                <span>Skrill E-Wallet (USD)</span>
+                <span className="text-[9px] opacity-80 font-mono">Instant</span>
               </div>
             </div>
 

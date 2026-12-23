@@ -194,7 +194,7 @@ export const SeoAnalyticsModal: React.FC<SeoAnalyticsModalProps> = ({
       "@id": "https://buypvagmail.com/#store",
       "name": "BuyPvaGmail Marketplace",
       "priceRange": "$2.50 - $48.00",
-      "paymentAccepted": "Cryptocurrency USDT, Bitcoin, Bank Transfer, PayPal",
+      "paymentAccepted": "Cryptocurrency USDT, Bitcoin, Skrill",
       "aggregateRating": {
         "@type": "AggregateRating",
         "ratingValue": "4.98",

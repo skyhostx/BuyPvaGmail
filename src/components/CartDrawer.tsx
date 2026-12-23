@@ -506,7 +506,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <span>7-Day Replacement Warranty</span>
                 </div>
                 <span>•</span>
-                <span>Crypto &amp; Bank Transfer</span>
+                <span>Crypto &amp; Skrill</span>
               </div>
             </div>
           )}

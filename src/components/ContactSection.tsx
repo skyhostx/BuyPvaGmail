@@ -127,7 +127,7 @@ export const ContactSection: React.FC = () => {
               <div>
                 <h4 className="text-base font-bold text-slate-900">Direct Email Desk</h4>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  For formal invoices, corporate bank transfer requests, and API access.
+                  For formal invoices, bulk agency quotes, and API access.
                 </p>
                 <a href="mailto:support@buypvagmail.com" className="inline-block text-xs font-bold text-blue-600 hover:underline mt-2">
                   support@buypvagmail.com

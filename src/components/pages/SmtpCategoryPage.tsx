@@ -206,7 +206,7 @@ export const SmtpCategoryPage: React.FC<SmtpCategoryPageProps> = ({
     },
     {
       q: 'How fast will I receive my SMTP credentials after payment?',
-      a: 'Delivery is instant (typically under 60 seconds). Once your cryptocurrency, Skrill, or bank payment is confirmed, the secure credentials manifest (Host, Port, Username, Password, API Keys, and DNS guide) is made available immediately for on-screen view and encrypted TXT/CSV download.'
+      a: 'Delivery is instant (typically under 60 seconds). Once your cryptocurrency or Skrill payment is confirmed, the secure credentials manifest (Host, Port, Username, Password, API Keys, and DNS guide) is made available immediately for on-screen view and encrypted TXT/CSV download.'
     },
     {
       q: 'What is your 7-day replacement warranty for SMTP services?',
