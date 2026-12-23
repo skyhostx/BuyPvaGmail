@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   Copy,
   QrCode,
-  Upload,
   AlertTriangle,
   RefreshCw,
   Flame,
@@ -45,6 +44,7 @@ interface OrderModalProps {
   initialProduct?: ServiceProduct;
   initialQuantity?: number;
   initialPackageId?: string;
+  initialStep?: 1 | 2;
   cartItems?: CartItem[];
   isCartCheckout?: boolean;
   cartDiscountPercent?: number;
@@ -299,6 +299,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
   initialProduct,
   initialQuantity,
   initialPackageId,
+  initialStep = 1,
   cartItems = [],
   isCartCheckout = false,
   cartDiscountPercent = 0,
@@ -339,17 +340,13 @@ export const OrderModal: React.FC<OrderModalProps> = ({
   const [copiedSkrillEmail, setCopiedSkrillEmail] = useState(false);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
 
-  // Step 4 State: Verification & Upload
+  // Step 4 State: Verification
   const [txHash, setTxHash] = useState('');
-  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
-  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [verifyError, setVerifyError] = useState('');
 
   // Completed Order State
   const [completedOrder, setCompletedOrder] = useState<OrderDetails | null>(null);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Refs to reliably track incomplete / cancelled order attempts without duplicate alerts
   const wasOpenRef = useRef<boolean>(false);
@@ -373,7 +370,6 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     couponCode?: string;
     discountPercent?: number;
     txHash: string;
-    screenshotFileName?: string;
   } | null>(null);
 
   // Active Crypto definition
@@ -406,8 +402,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
         snapshot.deliveryEmail.trim() ||
         snapshot.telegramUsername.trim() ||
         snapshot.orderNotes.trim() ||
-        snapshot.txHash.trim() ||
-        snapshot.screenshotFileName
+        snapshot.txHash.trim()
     );
 
     const shouldNotify =
@@ -441,7 +436,6 @@ export const OrderModal: React.FC<OrderModalProps> = ({
         couponCode: snapshot.couponCode,
         discountPercent: snapshot.discountPercent,
         txHash: snapshot.txHash,
-        screenshotFileName: snapshot.screenshotFileName,
         lastStepReached: getStepLabel(maxStepReachedRef.current, snapshot.isCartMode),
         cancellationReason: reason
       },
@@ -461,8 +455,6 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     setTelegramUsername('');
     setOrderNotes('');
     setTxHash('');
-    setScreenshotFile(null);
-    setScreenshotPreview(null);
     setContactError('');
     setVerifyError('');
     setIsSubmitting(false);
@@ -528,8 +520,13 @@ export const OrderModal: React.FC<OrderModalProps> = ({
 
     if (isCartCheckout && cartItems && cartItems.length > 0) {
       setCheckoutMode('cart');
+      setCurrentStep(1);
     } else {
       setCheckoutMode('single');
+      if (initialStep === 2) {
+        setCurrentStep(2);
+        maxStepReachedRef.current = 2;
+      }
     }
 
       const prod = initialProduct || detailedServicesData[0];
@@ -565,7 +562,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
           setSelectedPackageId(matchedVariant?.id || detailedProd.packages?.[0]?.id || detailedProd.variants?.[0]?.id);
         }
       }
-  }, [isOpen, isCartCheckout, cartItems.length, initialProduct, initialQuantity, initialPackageId]);
+  }, [isOpen, isCartCheckout, cartItems.length, initialProduct, initialQuantity, initialPackageId, initialStep]);
 
   // Generate real original QR code for the active crypto deposit address
   useEffect(() => {
@@ -681,8 +678,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     totalAmount: effectiveTotal,
     couponCode: isCartMode ? (effectiveCartCouponCode || undefined) : undefined,
     discountPercent: isCartMode ? effectiveCartDiscountPercent : currentPricing.discountPercent,
-    txHash,
-    screenshotFileName: screenshotFile?.name
+    txHash
   };
 
   // Copy address handler
@@ -711,32 +707,6 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     }
     setContactError('');
     setCurrentStep(3);
-  };
-
-  // Screenshot Upload handlers
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setScreenshotFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setScreenshotPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleDropFile = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files?.[0];
-    if (file) {
-      setScreenshotFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setScreenshotPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
   };
 
   // Submit Order
@@ -795,8 +765,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       paymentDestinationDetails,
       subtotalAmount: isCartMode ? cartSubtotal : currentPricing.totalPrice,
       couponCode: isCartMode ? (effectiveCartCouponCode || undefined) : undefined,
-      discountPercent: isCartMode ? effectiveCartDiscountPercent : currentPricing.discountPercent,
-      screenshotFile
+      discountPercent: isCartMode ? effectiveCartDiscountPercent : currentPricing.discountPercent
     }).catch(() => {
       // Background dispatch error handled internally with automatic fallback
     });
@@ -1393,7 +1362,38 @@ Please provide delivery.`;
           {/* ========================================================================= */}
           {!completedOrder && currentStep === 2 && (
             <div className="space-y-5">
-              
+
+              {/* Selected Package / Order Summary Strip */}
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                    Selected Order Package
+                  </span>
+                  <div className="mt-0.5 space-y-0.5">
+                    {currentOrderItems.map((item, idx) => (
+                      <div key={`${item.product.id}-${item.packageId || idx}`} className="text-xs sm:text-sm leading-snug">
+                        <span className="font-black text-slate-900">{item.product.name}</span>
+                        <span className="text-slate-400"> — </span>
+                        <span className="font-extrabold text-indigo-700">{item.packageName}</span>
+                        <span className="font-bold text-slate-600"> (x{item.quantity})</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
+                  <span className="text-lg sm:text-xl font-black text-red-600 tabular-nums">
+                    ${effectiveTotal} USD
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep(1)}
+                    className="text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                  >
+                    Change Package
+                  </button>
+                </div>
+              </div>
+
               {/* Notice Banner */}
               <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3.5 flex items-center gap-3 text-blue-900 text-xs">
                 <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
@@ -1939,74 +1939,6 @@ Please provide delivery.`;
                   onChange={(e) => setTxHash(e.target.value)}
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-hidden font-bold"
                 />
-              </div>
-
-              {/* Upload Payment Screenshot Area */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  {paymentMode === 'skrill'
-                    ? 'UPLOAD SKRILL PAYMENT SCREENSHOT / RECEIPT (OPTIONAL FOR FASTER VERIFICATION)'
-                    : 'UPLOAD PAYMENT SCREENSHOT (OPTIONAL FOR FASTER VERIFICATION)'}
-                </label>
-                
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileChange}
-                  accept="image/png, image/jpeg, image/gif, image/webp, application/pdf"
-                  className="hidden"
-                />
-
-                {!screenshotPreview ? (
-                  <div
-                    onClick={() => fileInputRef.current?.click()}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={handleDropFile}
-                    className="border-2 border-dashed border-blue-300 hover:border-blue-500 bg-blue-50/30 hover:bg-blue-50/60 rounded-2xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center space-y-2"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shadow-xs">
-                      <Upload className="w-5 h-5 stroke-[2.2]" />
-                    </div>
-                    <div>
-                      <span className="text-sm font-black text-blue-700 block">
-                        Click to upload payment screenshot / receipt
-                      </span>
-                      <span className="text-xs text-slate-500 font-medium">
-                        PNG, JPG, PDF up to 10MB
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="border border-slate-200 bg-slate-50 rounded-2xl p-3 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={screenshotPreview}
-                        alt="Payment Proof"
-                        className="w-14 h-14 object-cover rounded-xl border border-slate-200 shadow-xs"
-                      />
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-slate-900 truncate max-w-[200px]">
-                          {screenshotFile?.name || 'Payment_Proof.png'}
-                        </span>
-                        <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
-                          <Check className="w-3 h-3" /> Proof attached
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setScreenshotFile(null);
-                        setScreenshotPreview(null);
-                      }}
-                      className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
-                      title="Remove attachment"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
               </div>
 
               {/* Order Summary Confirmation Card */}

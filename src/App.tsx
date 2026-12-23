@@ -392,6 +392,7 @@ export default function App() {
   const [orderModalProduct, setOrderModalProduct] = useState<ServiceProduct>(servicesData[0]);
   const [orderModalQuantity, setOrderModalQuantity] = useState<number>(1);
   const [orderModalPackageId, setOrderModalPackageId] = useState<string | undefined>(undefined);
+  const [orderModalInitialStep, setOrderModalInitialStep] = useState<1 | 2>(1);
   const [isCartCheckout, setIsCartCheckout] = useState(false);
   const [cartDiscountPercent, setCartDiscountPercent] = useState(0);
   const [cartCouponCode, setCartCouponCode] = useState('');
@@ -1485,6 +1486,7 @@ export default function App() {
     setOrderModalProduct(product);
     setOrderModalQuantity(quantity);
     setOrderModalPackageId(packageId);
+    setOrderModalInitialStep(2);
     setIsOrderModalOpen(true);
 
     // GA4 Enhanced E-commerce track intent
@@ -1542,6 +1544,7 @@ export default function App() {
 
   const handleOpenOrderModal = (productId?: string) => {
     setIsCartCheckout(false);
+    setOrderModalInitialStep(1);
     if (productId) {
       const found = servicesData.find((p) => p.id === productId);
       if (found) {
@@ -1823,6 +1826,7 @@ export default function App() {
             onProceedToCheckout={(discountPercent, couponCode) => {
               setIsCartOpen(false);
               setIsCartCheckout(true);
+              setOrderModalInitialStep(1);
               setCartDiscountPercent(discountPercent || 0);
               setCartCouponCode(couponCode || '');
               setIsOrderModalOpen(true);
@@ -1836,10 +1840,12 @@ export default function App() {
             onClose={() => {
               setIsOrderModalOpen(false);
               setIsCartCheckout(false);
+              setOrderModalInitialStep(1);
             }}
             initialProduct={orderModalProduct}
             initialQuantity={orderModalQuantity}
             initialPackageId={orderModalPackageId}
+            initialStep={orderModalInitialStep}
             cartItems={cart.length > 0 ? cart : []}
             isCartCheckout={isCartCheckout}
             cartDiscountPercent={cartDiscountPercent}
