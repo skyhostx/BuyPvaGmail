@@ -352,6 +352,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Refs to reliably track incomplete / cancelled order attempts without duplicate alerts
+  const wasOpenRef = useRef<boolean>(false);
   const maxStepReachedRef = useRef<1 | 2 | 3 | 4>(1);
   const incompleteNotifiedRef = useRef<boolean>(false);
   const orderFinalizedRef = useRef<boolean>(false);
@@ -510,16 +511,26 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     };
   }, [isOpen, completedOrder]);
 
-  // Sync initial product and reset session on open
+  // Sync initial product and reset session ONLY when modal freshly opens (closed -> open)
   useEffect(() => {
-    if (isOpen) {
-      handleResetOrder();
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
 
-      if (isCartCheckout && cartItems && cartItems.length > 0) {
-        setCheckoutMode('cart');
-      } else {
-        setCheckoutMode('single');
-      }
+    // Do not reset or jump away if modal is already open (e.g. cart cleared after order submission)
+    if (wasOpenRef.current) {
+      return;
+    }
+
+    wasOpenRef.current = true;
+    handleResetOrder();
+
+    if (isCartCheckout && cartItems && cartItems.length > 0) {
+      setCheckoutMode('cart');
+    } else {
+      setCheckoutMode('single');
+    }
 
       const prod = initialProduct || detailedServicesData[0];
       const targetServiceId = prod.id || 'usa-gmail-accounts';
@@ -554,7 +565,6 @@ export const OrderModal: React.FC<OrderModalProps> = ({
           setSelectedPackageId(matchedVariant?.id || detailedProd.packages?.[0]?.id || detailedProd.variants?.[0]?.id);
         }
       }
-    }
   }, [isOpen, isCartCheckout, cartItems.length, initialProduct, initialQuantity, initialPackageId]);
 
   // Generate real original QR code for the active crypto deposit address

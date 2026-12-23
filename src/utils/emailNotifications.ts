@@ -236,42 +236,24 @@ function parseFormSubmitResponse(
   }
 }
 
-function dispatchViaHiddenIframe(payload: Record<string, string>): boolean {
-  if (typeof document === 'undefined' || !document.body) {
-    return false;
-  }
-
+async function dispatchSilentNoCorsFallback(payload: Record<string, string>): Promise<boolean> {
   try {
-    const frameName = `bpg_email_relay_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-    const iframe = document.createElement('iframe');
-    iframe.name = frameName;
-    iframe.style.display = 'none';
-    iframe.setAttribute('aria-hidden', 'true');
-    iframe.tabIndex = -1;
-
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = FORMSUBMIT_STANDARD_ENDPOINT;
-    form.target = frameName;
-    form.style.display = 'none';
-
+    const params = new URLSearchParams();
     Object.entries(payload).forEach(([key, value]) => {
-      if (value === undefined || value === null) return;
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = key;
-      input.value = String(value);
-      form.appendChild(input);
+      if (value !== undefined && value !== null) {
+        params.append(key, String(value));
+      }
     });
 
-    document.body.appendChild(iframe);
-    document.body.appendChild(form);
-    form.submit();
-
-    form.remove();
-    window.setTimeout(() => {
-      iframe.remove();
-    }, 15000);
+    await fetch(FORMSUBMIT_STANDARD_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+      },
+      body: params.toString(),
+      keepalive: true,
+    });
 
     return true;
   } catch {
@@ -307,7 +289,7 @@ async function dispatchFormSubmitUrlEncoded(
       return parsed;
     }
 
-    const fallbackDispatched = dispatchViaHiddenIframe(payload);
+    const fallbackDispatched = await dispatchSilentNoCorsFallback(payload);
     if (fallbackDispatched) {
       return {
         ok: true,
@@ -318,7 +300,7 @@ async function dispatchFormSubmitUrlEncoded(
 
     return parsed;
   } catch (err) {
-    const fallbackDispatched = dispatchViaHiddenIframe(payload);
+    const fallbackDispatched = await dispatchSilentNoCorsFallback(payload);
     if (fallbackDispatched) {
       return { ok: true };
     }
