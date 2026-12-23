@@ -399,19 +399,9 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       return;
     }
 
-    const hasEnteredDetails = Boolean(
-      snapshot.fullName.trim() ||
-        snapshot.deliveryEmail.trim() ||
-        snapshot.telegramUsername.trim() ||
-        snapshot.whatsappNumber.trim() ||
-        snapshot.orderNotes.trim() ||
-        snapshot.txHash.trim()
-    );
-
-    const shouldNotify =
-      maxStepReachedRef.current >= 2 || hasEnteredDetails || snapshot.isCartMode;
-
-    if (!shouldNotify) return;
+    // Only notify when the customer has actually reached the Payment step (Step 3 or Step 4)
+    const reachedPaymentStep = maxStepReachedRef.current >= 3 || snapshot.currentStep >= 3;
+    if (!reachedPaymentStep) return;
 
     incompleteNotifiedRef.current = true;
 
@@ -712,6 +702,9 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       return;
     }
     setContactError('');
+    if (maxStepReachedRef.current < 3) {
+      maxStepReachedRef.current = 3;
+    }
     setCurrentStep(3);
   };
 
