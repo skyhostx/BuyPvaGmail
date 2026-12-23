@@ -17,9 +17,11 @@ const ContactSection = lazy(() => import('./components/ContactSection').then((m)
 const LiveSupportWidget = lazy(() => import('./components/LiveSupportWidget').then((m) => ({ default: m.LiveSupportWidget })));
 const CustomCursor = lazy(() => import('./components/CustomCursor').then((m) => ({ default: m.CustomCursor })));
 
-// Lazy-loaded heavy modals (loaded on demand so initial page render is instant)
-const OrderModal = lazy(() => import('./components/OrderModal').then((m) => ({ default: m.OrderModal })));
-const CartDrawer = lazy(() => import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer })));
+// Lazy-loaded heavy modals (warmed during browser idle so opening checkout/cart is 0ms)
+const preloadOrderModal = () => import('./components/OrderModal');
+const preloadCartDrawer = () => import('./components/CartDrawer');
+const OrderModal = lazy(() => preloadOrderModal().then((m) => ({ default: m.OrderModal })));
+const CartDrawer = lazy(() => preloadCartDrawer().then((m) => ({ default: m.CartDrawer })));
 const AccountCheckerModal = lazy(() => import('./components/AccountCheckerModal').then((m) => ({ default: m.AccountCheckerModal })));
 const OrderTrackingModal = lazy(() => import('./components/OrderTrackingModal').then((m) => ({ default: m.OrderTrackingModal })));
 const SeoAnalyticsModal = lazy(() => import('./components/SeoAnalyticsModal').then((m) => ({ default: m.SeoAnalyticsModal })));
@@ -409,18 +411,26 @@ export default function App() {
     return initInstantLinkPrefetch();
   }, []);
 
-  // Defer non-critical UI enhancements (CustomCursor & LiveSupportWidget) until after first paint
+  // Defer non-critical UI enhancements & silently warm checkout/email channels after first paint
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const warmIdleTasks = () => {
+      setEnhancementsReady(true);
+      void preloadOrderModal().catch(() => {});
+      void preloadCartDrawer().catch(() => {});
+      void import('./utils/emailNotifications')
+        .then((m) => m.warmEmailNotificationChannel())
+        .catch(() => {});
+    };
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(() => setEnhancementsReady(true), { timeout: 600 });
+      const id = win.requestIdleCallback(warmIdleTasks, { timeout: 700 });
       return () => win.cancelIdleCallback?.(id);
     }
-    const timer = window.setTimeout(() => setEnhancementsReady(true), 200);
+    const timer = window.setTimeout(warmIdleTasks, 250);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -1803,15 +1813,17 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer
-        onOpenOrderModal={handleOpenOrderModal}
-        onOpenCheckerModal={() => setIsCheckerModalOpen(true)}
-        onOpenTrackingModal={() => setIsTrackingModalOpen(true)}
-        onOpenSeoAnalytics={() => setIsSeoAnalyticsOpen(true)}
-        onNavigateToPage={(page, serviceId, skipHistoryPush, articleSlug) => {
-          navigateToPage(page as AppView, serviceId, skipHistoryPush, articleSlug);
-        }}
-      />
+      <div className="bpg-cv-auto">
+        <Footer
+          onOpenOrderModal={handleOpenOrderModal}
+          onOpenCheckerModal={() => setIsCheckerModalOpen(true)}
+          onOpenTrackingModal={() => setIsTrackingModalOpen(true)}
+          onOpenSeoAnalytics={() => setIsSeoAnalyticsOpen(true)}
+          onNavigateToPage={(page, serviceId, skipHistoryPush, articleSlug) => {
+            navigateToPage(page as AppView, serviceId, skipHistoryPush, articleSlug);
+          }}
+        />
+      </div>
 
       {/* Lazy-Loaded Modals (mounted only when opened for maximum page speed) */}
       <Suspense fallback={null}>

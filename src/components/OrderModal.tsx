@@ -770,8 +770,6 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       // Background dispatch error handled internally with automatic fallback
     });
 
-    await new Promise((resolve) => window.setTimeout(resolve, 220));
-
     setIsSubmitting(false);
     setCompletedOrder(order);
     if (onOrderSuccess) onOrderSuccess(order);

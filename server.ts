@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'fs';
 import nodemailer from 'nodemailer';
 import path from 'path';
 import zlib from 'zlib';
@@ -122,6 +123,10 @@ async function sendViaResend(params: {
     subject: params.subject,
     html: params.html,
     text: params.text,
+    headers: {
+      'X-Priority': '1',
+      Importance: 'high',
+    },
   };
 
   if (params.replyTo && isValidEmail(params.replyTo)) {
@@ -154,6 +159,44 @@ async function sendViaResend(params: {
   return { ok: true };
 }
 
+type PooledTransporter = ReturnType<typeof nodemailer.createTransport>;
+let cachedSmtpKey = '';
+let cachedSmtpTransporter: PooledTransporter | null = null;
+
+function getPooledSmtpTransporter(host: string, port: number, user: string, pass: string): PooledTransporter {
+  const key = `${host}:${port}:${user}`;
+  if (cachedSmtpTransporter && cachedSmtpKey === key) {
+    return cachedSmtpTransporter;
+  }
+
+  if (cachedSmtpTransporter) {
+    try {
+      cachedSmtpTransporter.close();
+    } catch {
+      // ignore close errors
+    }
+  }
+
+  cachedSmtpKey = key;
+  cachedSmtpTransporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    pool: true,
+    maxConnections: 3,
+    maxMessages: 100,
+    connectionTimeout: 6000,
+    greetingTimeout: 5000,
+    socketTimeout: 10000,
+    auth: {
+      user,
+      pass,
+    },
+  });
+
+  return cachedSmtpTransporter;
+}
+
 async function sendViaSmtp(params: {
   subject: string;
   html: string;
@@ -169,17 +212,8 @@ async function sendViaSmtp(params: {
 
   const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
   const smtpPort = Number(process.env.SMTP_PORT) || 465;
-  const secure = smtpPort === 465;
 
-  const transporter = nodemailer.createTransport({
-    host: smtpHost,
-    port: smtpPort,
-    secure,
-    auth: {
-      user: smtpUser,
-      pass: smtpPass,
-    },
-  });
+  const transporter = getPooledSmtpTransporter(smtpHost, smtpPort, smtpUser, smtpPass);
 
   await transporter.sendMail({
     from: `"BuyPvaGmail Orders" <${smtpUser}>`,
@@ -188,6 +222,11 @@ async function sendViaSmtp(params: {
     subject: params.subject,
     text: params.text,
     html: params.html,
+    priority: 'high',
+    headers: {
+      'X-Priority': '1 (Highest)',
+      Importance: 'high',
+    },
     attachments: params.attachment
       ? [
           {
@@ -206,6 +245,13 @@ async function createServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '6mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+    const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, emailConfigured: hasSmtp || hasResend });
+  });
 
   app.post('/api/send-order-email', async (req, res) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
@@ -383,17 +429,114 @@ async function createServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+    const assetsDir = path.resolve(distDir, 'assets');
 
-    // Lightweight built-in gzip compression for HTML/JS/CSS/JSON/SVG responses
+    // In-memory compressed cache for immutable hashed /assets/* JS/CSS/SVG files
+    interface CachedAsset {
+      contentType: string;
+      br?: Buffer;
+      gzip?: Buffer;
+    }
+    const assetCache = new Map<string, CachedAsset>();
+    const MAX_CACHED_ASSETS = 80;
+    const ASSET_MIME_TYPES: Record<string, string> = {
+      '.js': 'application/javascript; charset=utf-8',
+      '.mjs': 'application/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.svg': 'image/svg+xml; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+    };
+
+    app.get('/assets/:filename', async (req, res, next) => {
+      const filename = req.params.filename;
+      if (!filename || filename.includes('/') || filename.includes('\\') || filename.includes('..')) {
+        next();
+        return;
+      }
+      const ext = path.extname(filename).toLowerCase();
+      const contentType = ASSET_MIME_TYPES[ext];
+      if (!contentType) {
+        next();
+        return;
+      }
+
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      const encoding: 'br' | 'gzip' | null = acceptEncoding.includes('br')
+        ? 'br'
+        : acceptEncoding.includes('gzip')
+          ? 'gzip'
+          : null;
+      if (!encoding) {
+        next();
+        return;
+      }
+
+      const resolvedPath = path.resolve(assetsDir, filename);
+      if (!resolvedPath.startsWith(`${assetsDir}${path.sep}`)) {
+        next();
+        return;
+      }
+
+      try {
+        let entry = assetCache.get(filename);
+        if (!entry) {
+          const raw = await fs.promises.readFile(resolvedPath);
+          entry = { contentType };
+          if (assetCache.size >= MAX_CACHED_ASSETS) {
+            const firstKey = assetCache.keys().next().value;
+            if (firstKey) assetCache.delete(firstKey);
+          }
+          assetCache.set(filename, entry);
+
+          if (encoding === 'br') {
+            entry.br = zlib.brotliCompressSync(raw, {
+              params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 },
+            });
+          } else {
+            entry.gzip = zlib.gzipSync(raw, { level: 6 });
+          }
+        } else if (encoding === 'br' && !entry.br) {
+          const raw = await fs.promises.readFile(resolvedPath);
+          entry.br = zlib.brotliCompressSync(raw, {
+            params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 },
+          });
+        } else if (encoding === 'gzip' && !entry.gzip) {
+          const raw = await fs.promises.readFile(resolvedPath);
+          entry.gzip = zlib.gzipSync(raw, { level: 6 });
+        }
+
+        const payload = encoding === 'br' ? entry.br : entry.gzip;
+        if (!payload) {
+          next();
+          return;
+        }
+
+        res.setHeader('Content-Type', entry.contentType);
+        res.setHeader('Content-Encoding', encoding);
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.setHeader('Content-Length', String(payload.length));
+        res.status(200).end(payload);
+      } catch {
+        next();
+      }
+    });
+
+    // Built-in Brotli + gzip compression for remaining HTML/JS/CSS/JSON/SVG responses
     app.use((req, res, next) => {
       const acceptEncoding = String(req.headers['accept-encoding'] || '');
-      if (!acceptEncoding.includes('gzip') || req.method === 'HEAD') {
+      const encoding: 'br' | 'gzip' | null = acceptEncoding.includes('br')
+        ? 'br'
+        : acceptEncoding.includes('gzip')
+          ? 'gzip'
+          : null;
+      if (!encoding || req.method === 'HEAD') {
         next();
         return;
       }
       const origWrite = res.write.bind(res);
       const origEnd = res.end.bind(res);
-      let gzipStream: zlib.Gzip | null = null;
+      let compressStream: zlib.BrotliCompress | zlib.Gzip | null = null;
       let shouldCompress: boolean | null = null;
 
       const checkCompressible = () => {
@@ -405,29 +548,34 @@ async function createServer() {
           /^(text\/|application\/(javascript|json|xml|xhtml\+xml)|image\/svg\+xml)/i.test(ct);
         if (shouldCompress) {
           res.removeHeader('content-length');
-          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Content-Encoding', encoding);
           res.setHeader('Vary', 'Accept-Encoding');
-          gzipStream = zlib.createGzip({ level: 6 });
-          gzipStream.on('data', (chunk) => origWrite(chunk));
-          gzipStream.on('end', () => origEnd());
+          compressStream =
+            encoding === 'br'
+              ? zlib.createBrotliCompress({
+                  params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 },
+                })
+              : zlib.createGzip({ level: 6 });
+          compressStream.on('data', (chunk) => origWrite(chunk));
+          compressStream.on('end', () => origEnd());
         }
         return shouldCompress;
       };
 
-      res.write = ((chunk: unknown, encoding?: BufferEncoding, cb?: (error: Error | null | undefined) => void) => {
-        if (checkCompressible() && gzipStream) {
-          return gzipStream.write(chunk as Buffer, encoding as BufferEncoding, cb);
+      res.write = ((chunk: unknown, enc?: BufferEncoding, cb?: (error: Error | null | undefined) => void) => {
+        if (checkCompressible() && compressStream) {
+          return compressStream.write(chunk as Buffer, enc as BufferEncoding, cb);
         }
-        return origWrite(chunk as Buffer, encoding as BufferEncoding, cb);
+        return origWrite(chunk as Buffer, enc as BufferEncoding, cb);
       }) as typeof res.write;
 
-      res.end = ((chunk?: unknown, encoding?: BufferEncoding, cb?: () => void) => {
-        if (checkCompressible() && gzipStream) {
-          if (chunk) gzipStream.write(chunk as Buffer, encoding as BufferEncoding);
-          gzipStream.end(cb);
+      res.end = ((chunk?: unknown, enc?: BufferEncoding, cb?: () => void) => {
+        if (checkCompressible() && compressStream) {
+          if (chunk) compressStream.write(chunk as Buffer, enc as BufferEncoding);
+          compressStream.end(cb);
           return res;
         }
-        return origEnd(chunk as Buffer, encoding as BufferEncoding, cb);
+        return origEnd(chunk as Buffer, enc as BufferEncoding, cb);
       }) as typeof res.end;
 
       next();

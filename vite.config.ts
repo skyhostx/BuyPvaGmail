@@ -15,7 +15,9 @@ export default defineConfig(() => {
     build: {
       target: 'es2020',
       cssCodeSplit: true,
+      cssMinify: 'esbuild',
       minify: 'esbuild',
+      modulePreload: { polyfill: false },
       reportCompressedSize: false,
       rollupOptions: {
         output: {
@@ -33,6 +35,9 @@ export default defineConfig(() => {
               if (id.includes('qrcode') || id.includes('canvas-confetti')) {
                 return 'vendor-checkout';
               }
+            }
+            if (id.includes('/src/data/servicesData')) {
+              return 'data-services';
             }
             if (id.includes('/src/data/blogData')) {
               return 'data-blog';

@@ -152,6 +152,41 @@ export interface EmailNotificationResult {
 }
 
 let backendEmailUnavailable = false;
+let backendProbed = false;
+
+/**
+ * Lightweight idle probe so we know BEFORE checkout whether /api/send-order-email
+ * is configured — eliminating any 1-2s fallback wait when submitting an order.
+ */
+export function warmEmailNotificationChannel(): void {
+  if (typeof window === 'undefined' || backendProbed) return;
+  backendProbed = true;
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 1200) : null;
+
+  fetch('/api/health', {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    signal: controller?.signal,
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        backendEmailUnavailable = true;
+        return;
+      }
+      const data = await res.json().catch(() => null);
+      if (!data?.emailConfigured) {
+        backendEmailUnavailable = true;
+      }
+    })
+    .catch(() => {
+      backendEmailUnavailable = true;
+    })
+    .finally(() => {
+      if (timer !== null) window.clearTimeout(timer);
+    });
+}
 
 /**
  * Primary channel: Backend /api/send-order-email sending full colorful HTML email
@@ -163,7 +198,7 @@ async function tryBackendHtmlEmail(
 ): Promise<boolean> {
   if (typeof window === 'undefined' || backendEmailUnavailable) return false;
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? window.setTimeout(() => controller.abort(), 1500) : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 900) : null;
 
   try {
     const response = await fetch(BACKEND_EMAIL_ENDPOINT, {
@@ -193,7 +228,51 @@ async function tryBackendHtmlEmail(
 }
 
 /**
- * Optional client-side colorful HTML delivery via EmailJS (works even on static GitHub Pages
+ * Instant (1-2s) static-site delivery via Web3Forms if VITE_WEB3FORMS_ACCESS_KEY is configured.
+ */
+async function tryWeb3FormsInstantEmail(
+  payload: Record<string, string>,
+  options?: { keepalive?: boolean }
+): Promise<boolean> {
+  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env || {};
+  const accessKey = env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+  if (!accessKey) return false;
+
+  try {
+    const cleanBody: Record<string, string> = {
+      access_key: accessKey,
+      from_name: WEBSITE_BRAND_NAME,
+      subject: payload._subject || `[${WEBSITE_BRAND_NAME}] Order Notification`,
+    };
+    if (payload._replyto) {
+      cleanBody.replyto = payload._replyto;
+    }
+    Object.entries(payload).forEach(([k, v]) => {
+      if (!k.startsWith('_') && v !== undefined && v !== null) {
+        cleanBody[k] = String(v);
+      }
+    });
+
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(cleanBody),
+      keepalive: Boolean(options?.keepalive),
+    });
+
+    if (!response.ok) return false;
+    const data = await response.json().catch(() => null);
+    return Boolean(data?.success);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Optional client-side colorful HTML delivery via EmailJS (1-2s instant delivery on static sites
  * when VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, and VITE_EMAILJS_PUBLIC_KEY are set).
  */
 async function tryEmailJsHtmlEmail(params: {
@@ -291,21 +370,20 @@ async function dispatchFormSubmitUrlEncoded(
   payload: Record<string, string>,
   options?: { keepalive?: boolean }
 ): Promise<EmailNotificationResult> {
-  const params = new URLSearchParams();
-  Object.entries(payload).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      params.append(key, String(value));
-    }
-  });
+  // Fast-path: If Web3Forms instant key is configured, deliver in 1-2s directly
+  const sentViaWeb3Forms = await tryWeb3FormsInstantEmail(payload, options);
+  if (sentViaWeb3Forms) {
+    return { ok: true };
+  }
 
   try {
     const response = await fetch(FORMSUBMIT_AJAX_ENDPOINT, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        'Content-Type': 'application/json',
       },
-      body: params.toString(),
+      body: JSON.stringify(payload),
       keepalive: Boolean(options?.keepalive),
     });
 
@@ -341,8 +419,30 @@ function dispatchBeaconOrKeepalive(
   backendBody: Record<string, unknown>,
   formSubmitPayload: Record<string, string>
 ): EmailNotificationResult {
-  // Attempt backend colorful HTML endpoint with keepalive first, and also queue FormSubmit beacon if no backend handles it
+  const sendImmediateFallbackBeacon = () => {
+    void tryWeb3FormsInstantEmail(formSubmitPayload, { keepalive: true }).then((sent) => {
+      if (sent) return;
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const formData = new FormData();
+        Object.entries(formSubmitPayload).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            formData.append(key, String(value));
+          }
+        });
+        navigator.sendBeacon(FORMSUBMIT_STANDARD_ENDPOINT, formData);
+      } else {
+        void dispatchSilentNoCorsFallback(formSubmitPayload);
+      }
+    });
+  };
+
   try {
+    // If we already know no backend SMTP/Resend is configured, fire fallback immediately on ms 0
+    if (backendEmailUnavailable) {
+      sendImmediateFallbackBeacon();
+      return { ok: true };
+    }
+
     void fetch(BACKEND_EMAIL_ENDPOINT, {
       method: 'POST',
       headers: {
@@ -360,15 +460,7 @@ function dispatchBeaconOrKeepalive(
         throw new Error('fallback');
       })
       .catch(() => {
-        if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-          const formData = new FormData();
-          Object.entries(formSubmitPayload).forEach(([key, value]) => {
-            if (value !== undefined && value !== null) {
-              formData.append(key, String(value));
-            }
-          });
-          navigator.sendBeacon(FORMSUBMIT_STANDARD_ENDPOINT, formData);
-        }
+        sendImmediateFallbackBeacon();
       });
 
     return { ok: true };
