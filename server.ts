@@ -1,6 +1,7 @@
 import express from 'express';
 import nodemailer from 'nodemailer';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import {
   renderColorfulOrderEmailHtml,
@@ -369,12 +370,79 @@ async function createServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+
+    // Lightweight built-in gzip compression for HTML/JS/CSS/JSON/SVG responses
+    app.use((req, res, next) => {
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      if (!acceptEncoding.includes('gzip') || req.method === 'HEAD') {
+        next();
+        return;
+      }
+      const origWrite = res.write.bind(res);
+      const origEnd = res.end.bind(res);
+      let gzipStream: zlib.Gzip | null = null;
+      let shouldCompress: boolean | null = null;
+
+      const checkCompressible = () => {
+        if (shouldCompress !== null) return shouldCompress;
+        const ct = String(res.getHeader('content-type') || '');
+        const alreadyEncoded = Boolean(res.getHeader('content-encoding'));
+        shouldCompress =
+          !alreadyEncoded &&
+          /^(text\/|application\/(javascript|json|xml|xhtml\+xml)|image\/svg\+xml)/i.test(ct);
+        if (shouldCompress) {
+          res.removeHeader('content-length');
+          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Vary', 'Accept-Encoding');
+          gzipStream = zlib.createGzip({ level: 6 });
+          gzipStream.on('data', (chunk) => origWrite(chunk));
+          gzipStream.on('end', () => origEnd());
+        }
+        return shouldCompress;
+      };
+
+      res.write = ((chunk: unknown, encoding?: BufferEncoding, cb?: (error: Error | null | undefined) => void) => {
+        if (checkCompressible() && gzipStream) {
+          return gzipStream.write(chunk as Buffer, encoding as BufferEncoding, cb);
+        }
+        return origWrite(chunk as Buffer, encoding as BufferEncoding, cb);
+      }) as typeof res.write;
+
+      res.end = ((chunk?: unknown, encoding?: BufferEncoding, cb?: () => void) => {
+        if (checkCompressible() && gzipStream) {
+          if (chunk) gzipStream.write(chunk as Buffer, encoding as BufferEncoding);
+          gzipStream.end(cb);
+          return res;
+        }
+        return origEnd(chunk as Buffer, encoding as BufferEncoding, cb);
+      }) as typeof res.end;
+
+      next();
+    });
+
+    // Long-term immutable caching for Vite hashed /assets and /images; revalidate HTML
+    app.use(
+      express.static(distDir, {
+        etag: true,
+        lastModified: true,
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`) || filePath.includes(`${path.sep}images${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+          }
+        },
+      })
+    );
+
     app.use((req, res, next) => {
       if (req.method !== 'GET' || req.path.startsWith('/api/')) {
         next();
         return;
       }
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

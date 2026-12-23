@@ -438,6 +438,10 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleSubmenuServiceClick = (serviceId: string) => {
     setServicesDropdownOpen(false);
+    setSmtpDropdownOpen(false);
+    setReviewDropdownOpen(false);
+    setSmmDropdownOpen(false);
+    setAccountDropdownOpen(false);
     setMobileMenuOpen(false);
     setActiveSection('services');
     

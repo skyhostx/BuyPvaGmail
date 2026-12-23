@@ -7,6 +7,12 @@ button,
   touch-action: manipulation;
 }
 
+/* Skip layout and paint work for below-the-fold sections until near viewport */
+.bpg-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
 /* Top instant-navigation progress bar */
 #bpg-top-nav-bar {
   position: fixed;
@@ -272,9 +278,8 @@ html {
   will-change: transform;
 }
 
-/* Subtle scroll parallax wrapper for decorative Hero aura */
+/* Subtle scroll parallax wrapper for decorative Hero aura (updated directly on layer by ScrollMotionEngine) */
 .bpg-parallax-layer {
-  transform: translate3d(0, calc(var(--bpg-scroll-y, 0px) * 0.14), 0);
   will-change: transform;
 }
 

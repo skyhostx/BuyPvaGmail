@@ -5,12 +5,11 @@ interface ScrollMotionEngineProps {
 }
 
 /**
- * Lightweight, GPU-composited scroll animation & progress engine:
- * 1. Drives a sleek top reading/scroll progress bar via scaleX (compositor-only).
- * 2. Updates --bpg-scroll-y for smooth decorative Hero/section parallax on scroll.
- * 3. Automatically discovers sections, cards, headings, and feature tiles across all pages
- *    using IntersectionObserver + MutationObserver and reveals them with smooth staggered motion.
- * 4. Guarantees zero invisible traps (above-the-fold elements show immediately, reduced-motion is honored).
+ * Lightweight, zero-thrash GPU-composited scroll animation & progress engine:
+ * 1. Caches document height (recomputed on resize/DOM mutation, never on every scroll frame).
+ * 2. Updates parallax directly on .bpg-parallax-layer elements instead of documentElement
+ *    to avoid full-DOM style recalculation on every scroll frame.
+ * 3. Batches all getBoundingClientRect() reads BEFORE DOM class/style writes to avoid layout thrashing.
  */
 export const ScrollMotionEngine: React.FC<ScrollMotionEngineProps> = ({ viewKey }) => {
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -20,26 +19,36 @@ export const ScrollMotionEngine: React.FC<ScrollMotionEngineProps> = ({ viewKey 
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
+    let cachedDocHeight = 0;
+    let cachedParallaxLayers: HTMLElement[] = [];
+
+    const refreshMetrics = () => {
+      cachedDocHeight = Math.max(
+        0,
+        Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) -
+          window.innerHeight
+      );
+      cachedParallaxLayers = reducedMotion
+        ? []
+        : Array.from(document.querySelectorAll<HTMLElement>('.bpg-parallax-layer'));
+    };
 
     const updateScrollVisuals = () => {
       rafId = 0;
       const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-      const docHeight =
-        Math.max(
-          document.documentElement.scrollHeight,
-          document.body.scrollHeight
-        ) - window.innerHeight;
-
-      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      const progress =
+        cachedDocHeight > 0 ? Math.min(1, Math.max(0, scrollTop / cachedDocHeight)) : 0;
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
         progressBarRef.current.style.opacity = scrollTop > 12 ? '1' : '0';
       }
 
-      if (!reducedMotion) {
-        const clampedParallax = Math.min(scrollTop, 900);
-        document.documentElement.style.setProperty('--bpg-scroll-y', `${clampedParallax}px`);
+      if (!reducedMotion && cachedParallaxLayers.length > 0) {
+        const offset = Math.min(scrollTop, 900) * 0.14;
+        for (let i = 0; i < cachedParallaxLayers.length; i++) {
+          cachedParallaxLayers[i].style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+        }
       }
     };
 
@@ -49,15 +58,21 @@ export const ScrollMotionEngine: React.FC<ScrollMotionEngineProps> = ({ viewKey 
       }
     };
 
+    const onResize = () => {
+      refreshMetrics();
+      onScroll();
+    };
+
+    refreshMetrics();
     updateScrollVisuals();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     if (reducedMotion || typeof IntersectionObserver === 'undefined') {
       return () => {
         if (rafId) window.cancelAnimationFrame(rafId);
         window.removeEventListener('scroll', onScroll);
-        window.removeEventListener('resize', onScroll);
+        window.removeEventListener('resize', onResize);
       };
     }
 
@@ -79,8 +94,8 @@ export const ScrollMotionEngine: React.FC<ScrollMotionEngineProps> = ({ viewKey 
         }
       },
       {
-        rootMargin: '0px 0px -6% 0px',
-        threshold: 0.06
+        rootMargin: '0px 0px -4% 0px',
+        threshold: 0.05,
       }
     );
 
@@ -90,50 +105,42 @@ export const ScrollMotionEngine: React.FC<ScrollMotionEngineProps> = ({ viewKey 
       return Boolean(el.querySelector('[class*="sticky"]'));
     };
 
-    const registerTarget = (
-      el: HTMLElement,
-      delayMs: number,
-      variant: 'up' | 'left' | 'right' | 'zoom' = 'up'
-    ) => {
-      if (observed.has(el)) return;
-      if (el.closest('[role="dialog"], .fixed, #home')) return;
-      if (hasStickyDescendantOrSelf(el)) return;
-
-      observed.add(el);
-
-      const rect = el.getBoundingClientRect();
-      // Above-the-fold or already passed elements reveal instantly with zero flash
-      if (rect.top < window.innerHeight * 0.92) {
-        return;
-      }
-
-      el.style.setProperty('--bpg-delay', `${Math.min(delayMs, 360)}ms`);
-      el.classList.add('bpg-reveal');
-      if (variant === 'left') el.classList.add('bpg-reveal-left');
-      else if (variant === 'right') el.classList.add('bpg-reveal-right');
-      else if (variant === 'zoom') el.classList.add('bpg-reveal-zoom');
-
-      pendingElements.add(el);
-      observer.observe(el);
-    };
+    interface CandidateTarget {
+      el: HTMLElement;
+      delayMs: number;
+      variant: 'up' | 'left' | 'right' | 'zoom';
+    }
 
     const scanPage = () => {
+      refreshMetrics();
+
       const main = document.querySelector('main');
       const footer = document.querySelector('footer');
       const roots: Element[] = [];
       if (main) roots.push(main);
       if (footer) roots.push(footer);
 
+      const candidates: CandidateTarget[] = [];
+      const seenInBatch = new Set<HTMLElement>();
+
+      const queueCandidate = (
+        el: HTMLElement,
+        delayMs: number,
+        variant: 'up' | 'left' | 'right' | 'zoom' = 'up'
+      ) => {
+        if (observed.has(el) || seenInBatch.has(el)) return;
+        if (el.closest('[role="dialog"], .fixed, #home')) return;
+        if (hasStickyDescendantOrSelf(el)) return;
+        seenInBatch.add(el);
+        candidates.push({ el, delayMs, variant });
+      };
+
       for (const root of roots) {
-        // 1. Section headers (titles & intros)
         const headers = root.querySelectorAll<HTMLElement>(
           'section > div > div.text-center, section > div > div.mb-12, section > div > div.mb-14'
         );
-        headers.forEach((header) => {
-          registerTarget(header, 0, 'up');
-        });
+        headers.forEach((header) => queueCandidate(header, 0, 'up'));
 
-        // 2. Grid cards & tiles with smooth staggered cascade
         const grids = root.querySelectorAll<HTMLElement>('.grid');
         grids.forEach((grid) => {
           if (grid.closest('#home, [role="dialog"], .fixed')) return;
@@ -143,46 +150,67 @@ export const ScrollMotionEngine: React.FC<ScrollMotionEngineProps> = ({ viewKey 
           if (children.length < 2 || children.length > 24) return;
 
           children.forEach((child, idx) => {
-            const colDelay = (idx % 4) * 75;
-            const variant =
-              children.length === 2
-                ? idx === 0
-                  ? 'left'
-                  : 'right'
-                : 'up';
-            registerTarget(child, colDelay, variant);
+            const colDelay = (idx % 4) * 55;
+            const variant = children.length === 2 ? (idx === 0 ? 'left' : 'right') : 'up';
+            queueCandidate(child, colDelay, variant);
           });
         });
 
-        // 3. Large showcase containers (calculators, CTA banners, FAQ accordion lists)
         const showcaseBlocks = root.querySelectorAll<HTMLElement>(
           'section .rounded-3xl, section details, section article'
         );
         showcaseBlocks.forEach((block, idx) => {
-          registerTarget(block, (idx % 3) * 65, 'zoom');
+          queueCandidate(block, (idx % 3) * 50, 'zoom');
         });
+      }
+
+      if (candidates.length === 0) return;
+
+      // Batch ALL geometric reads first (zero layout thrashing)
+      const viewportCutoff = window.innerHeight * 0.92;
+      const toAnimate: CandidateTarget[] = [];
+      for (let i = 0; i < candidates.length; i++) {
+        const item = candidates[i];
+        observed.add(item.el);
+        if (item.el.getBoundingClientRect().top >= viewportCutoff) {
+          toAnimate.push(item);
+        }
+      }
+
+      // Batch ALL DOM class/style writes afterward
+      for (let i = 0; i < toAnimate.length; i++) {
+        const { el, delayMs, variant } = toAnimate[i];
+        el.style.setProperty('--bpg-delay', `${Math.min(delayMs, 260)}ms`);
+        el.classList.add('bpg-reveal');
+        if (variant === 'left') el.classList.add('bpg-reveal-left');
+        else if (variant === 'right') el.classList.add('bpg-reveal-right');
+        else if (variant === 'zoom') el.classList.add('bpg-reveal-zoom');
+        pendingElements.add(el);
+        observer.observe(el);
       }
     };
 
-    // Initial scan after first paint
-    const scanTimer = window.setTimeout(scanPage, 40);
+    const scanTimer = window.setTimeout(scanPage, 60);
 
-    // Watch for lazy-loaded pages or dynamic filter updates inside <main>
     let mutationTimer = 0;
     const mainEl = document.querySelector('main');
     const mutationObserver = new MutationObserver(() => {
       if (mutationTimer) window.clearTimeout(mutationTimer);
       mutationTimer = window.setTimeout(() => {
         scanPage();
-        // Safety sweep: ensure anything currently visible is revealed
+        // Batch reads then writes for safety sweep
+        const cutoff = window.innerHeight * 0.95;
+        const readyToReveal: HTMLElement[] = [];
         pendingElements.forEach((el) => {
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.95) {
-            revealElement(el);
-            observer.unobserve(el);
+          if (el.getBoundingClientRect().top < cutoff) {
+            readyToReveal.push(el);
           }
         });
-      }, 60);
+        readyToReveal.forEach((el) => {
+          revealElement(el);
+          observer.unobserve(el);
+        });
+      }, 80);
     });
 
     if (mainEl) {
@@ -194,7 +222,7 @@ export const ScrollMotionEngine: React.FC<ScrollMotionEngineProps> = ({ viewKey 
       if (mutationTimer) window.clearTimeout(mutationTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       observer.disconnect();
       mutationObserver.disconnect();
     };

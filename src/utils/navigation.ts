@@ -1,6 +1,57 @@
 import type { MouseEvent } from 'react';
 
-const prefetchedUrls = new Set<string>();
+type RoutePreloader = () => Promise<unknown>;
+
+const preloadedChunks = new Set<string>();
+const routePreloaders = new Map<string, RoutePreloader>();
+
+/**
+ * Registers lazy JS chunk preloaders so hovering or focusing any internal link
+ * warms the target page chunk in memory before the click even finishes.
+ */
+export function registerRoutePreloaders(map: Record<string, RoutePreloader>): void {
+  Object.entries(map).forEach(([key, loader]) => {
+    routePreloaders.set(key, loader);
+  });
+}
+
+function resolveRouteKeyFromPath(href: string): string | null {
+  const clean = href.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  if (clean === '/') return 'home';
+  if (
+    clean.startsWith('/gmail/') ||
+    clean.startsWith('/smtp/') ||
+    clean.startsWith('/review/') ||
+    clean.startsWith('/reviews/') ||
+    clean.startsWith('/smm/') ||
+    clean.startsWith('/account/') ||
+    clean.startsWith('/accounts/') ||
+    clean.startsWith('/services/') ||
+    clean.startsWith('/service/')
+  ) {
+    return 'service-detail';
+  }
+  if (clean === '/gmail' || clean === '/services' || clean === '/products' || clean === '/shop') {
+    return 'services-catalog';
+  }
+  if (clean === '/smtp' || clean === '/smtp-accounts' || clean === '/smtp-services') return 'smtp';
+  if (clean === '/review' || clean === '/reviews') return 'review';
+  if (clean === '/smm' || clean === '/smm-services') return 'smm';
+  if (clean === '/account' || clean === '/accounts') return 'account';
+  if (clean === '/pricing') return 'pricing';
+  if (clean === '/about' || clean === '/about-us') return 'about';
+  if (clean === '/blog' || clean.startsWith('/blog/') || clean === '/guides' || clean.startsWith('/guides/')) {
+    return 'blog';
+  }
+  if (clean === '/faq') return 'faq';
+  if (clean === '/contact') return 'contact';
+  if (clean === '/privacy' || clean === '/privacy-policy') return 'privacy';
+  if (clean === '/terms' || clean === '/terms-of-service') return 'terms';
+  if (clean === '/warranty' || clean === '/warranty-guidelines') return 'warranty';
+  if (clean === '/sitemap' || clean === '/html-sitemap') return 'sitemap';
+  if (clean === '/instant-indexing') return 'instant-indexing';
+  return null;
+}
 
 /**
  * Checks whether a mouse click event is modified by keyboard modifier keys
@@ -29,25 +80,25 @@ export function isSafeInternalPath(href: string | null | undefined): href is str
 }
 
 /**
- * Prefetches an internal route's HTML document on hover/touch/focus
- * so clicking opens the page almost instantaneously even on full page reload.
+ * Preloads the target route's lazy JS chunk on hover/touch/focus
+ * for instantaneous zero-reload SPA transitions.
  */
 export function prefetchInternalRoute(href: string | null | undefined): void {
-  if (typeof document === 'undefined' || !isSafeInternalPath(href)) return;
-  const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (href === currentFull || prefetchedUrls.has(href)) return;
+  if (typeof window === 'undefined' || !isSafeInternalPath(href)) return;
+  const routeKey = resolveRouteKeyFromPath(href);
+  if (!routeKey || preloadedChunks.has(routeKey)) return;
 
-  prefetchedUrls.add(href);
+  const loader = routePreloaders.get(routeKey);
+  if (!loader) return;
 
-  const link = document.createElement('link');
-  link.rel = 'prefetch';
-  link.as = 'document';
-  link.href = href;
-  document.head.appendChild(link);
+  preloadedChunks.add(routeKey);
+  void loader().catch(() => {
+    preloadedChunks.delete(routeKey);
+  });
 }
 
 /**
- * Initializes global passive hover/focus/touchstart prefetching for all internal links.
+ * Initializes global passive hover/focus/touchstart chunk preloading for all internal links.
  */
 export function initInstantLinkPrefetch(): () => void {
   if (typeof document === 'undefined') return () => {};
@@ -74,54 +125,38 @@ export function initInstantLinkPrefetch(): () => void {
   };
 }
 
-function showTopNavigationProgress(): void {
-  if (typeof document === 'undefined') return;
-  let bar = document.getElementById('bpg-top-nav-bar');
-  if (!bar) {
-    bar = document.createElement('div');
-    bar.id = 'bpg-top-nav-bar';
-    document.body.appendChild(bar);
+/**
+ * Updates browser URL instantaneously via History API (no slow full-page reload).
+ */
+export function pushSpaHistory(targetUrl: string, state?: Record<string, unknown>): void {
+  if (typeof window === 'undefined' || !isSafeInternalPath(targetUrl)) return;
+  const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (currentFull !== targetUrl) {
+    window.history.pushState(state || {}, '', targetUrl);
   }
-  // Force reflow so transition kicks off immediately on click
-  void bar.offsetWidth;
-  bar.classList.add('active');
 }
 
 /**
- * Navigates to a validated internal path using an immediate full browser reload.
- * If already on the exact same URL, forces a full page reload.
+ * Kept for backwards compatibility; delegates to instant SPA navigation where possible.
  */
 export function navigateWithFullReload(targetUrl: string): void {
   if (!isSafeInternalPath(targetUrl)) {
     return;
   }
-  showTopNavigationProgress();
-  const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (currentFull === targetUrl) {
-    window.location.reload();
-  } else {
-    window.location.assign(targetUrl);
-  }
+  pushSpaHistory(targetUrl);
+  window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
 /**
- * Link click handler that allows Ctrl+Click, Cmd+Click, Shift+Click, and middle-click
- * to open in a new tab/window natively, while performing an instant full browser reload
- * for standard left clicks on internal page links and logos.
+ * Instant SPA link click handler:
+ * - Allows Ctrl+Click, Cmd+Click, Shift+Click, and middle-click to open natively in a new tab.
+ * - Uses zero-reload React SPA navigation on normal left clicks for 0ms page transitions.
  */
 export function handleLinkClick(
   e: MouseEvent<HTMLElement>,
   onNavigate: () => void
 ): void {
   if (isModifiedEvent(e)) {
-    // Let the browser perform its native default action (e.g. open in new tab)
-    return;
-  }
-
-  const href = e.currentTarget.getAttribute('href');
-  if (isSafeInternalPath(href)) {
-    e.preventDefault();
-    navigateWithFullReload(href);
     return;
   }
 

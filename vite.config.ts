@@ -15,6 +15,8 @@ export default defineConfig(() => {
     build: {
       target: 'es2020',
       cssCodeSplit: true,
+      minify: 'esbuild',
+      reportCompressedSize: false,
       rollupOptions: {
         output: {
           manualChunks(id) {
@@ -31,6 +33,12 @@ export default defineConfig(() => {
               if (id.includes('qrcode') || id.includes('canvas-confetti')) {
                 return 'vendor-checkout';
               }
+            }
+            if (id.includes('/src/data/blogData')) {
+              return 'data-blog';
+            }
+            if (id.includes('/src/data/serviceSeoContent')) {
+              return 'data-seo';
             }
           },
         },

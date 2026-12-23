@@ -2,18 +2,20 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ServicesSection } from './components/ServicesSection';
-import { WhyChooseUs } from './components/WhyChooseUs';
-import { ComparisonSection } from './components/ComparisonSection';
-import { TieredPricing } from './components/TieredPricing';
-import { ReviewsSection } from './components/ReviewsSection';
-import { GuidesSection } from './components/GuidesSection';
-import { FaqSection } from './components/FaqSection';
-import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { LiveSupportWidget } from './components/LiveSupportWidget';
 import { FloatingSocialButtons } from './components/FloatingSocialButtons';
-import { CustomCursor } from './components/CustomCursor';
 import { ScrollMotionEngine } from './components/ScrollMotionEngine';
+
+// Lazy-loaded below-the-fold homepage sections (keeps first paint & initial JS tiny)
+const WhyChooseUs = lazy(() => import('./components/WhyChooseUs').then((m) => ({ default: m.WhyChooseUs })));
+const ComparisonSection = lazy(() => import('./components/ComparisonSection').then((m) => ({ default: m.ComparisonSection })));
+const TieredPricing = lazy(() => import('./components/TieredPricing').then((m) => ({ default: m.TieredPricing })));
+const ReviewsSection = lazy(() => import('./components/ReviewsSection').then((m) => ({ default: m.ReviewsSection })));
+const GuidesSection = lazy(() => import('./components/GuidesSection').then((m) => ({ default: m.GuidesSection })));
+const FaqSection = lazy(() => import('./components/FaqSection').then((m) => ({ default: m.FaqSection })));
+const ContactSection = lazy(() => import('./components/ContactSection').then((m) => ({ default: m.ContactSection })));
+const LiveSupportWidget = lazy(() => import('./components/LiveSupportWidget').then((m) => ({ default: m.LiveSupportWidget })));
+const CustomCursor = lazy(() => import('./components/CustomCursor').then((m) => ({ default: m.CustomCursor })));
 
 // Lazy-loaded heavy modals (loaded on demand so initial page render is instant)
 const OrderModal = lazy(() => import('./components/OrderModal').then((m) => ({ default: m.OrderModal })));
@@ -22,34 +24,54 @@ const AccountCheckerModal = lazy(() => import('./components/AccountCheckerModal'
 const OrderTrackingModal = lazy(() => import('./components/OrderTrackingModal').then((m) => ({ default: m.OrderTrackingModal })));
 const SeoAnalyticsModal = lazy(() => import('./components/SeoAnalyticsModal').then((m) => ({ default: m.SeoAnalyticsModal })));
 
-// Lazy-loaded standalone pages (code-split per route for instant page loads)
-const ServicesCatalogPage = lazy(() => import('./components/pages/ServicesCatalogPage').then((m) => ({ default: m.ServicesCatalogPage })));
-const ServiceDetailPage = lazy(() => import('./components/pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage })));
-const PricingPage = lazy(() => import('./components/pages/PricingPage').then((m) => ({ default: m.PricingPage })));
-const AboutUsPage = lazy(() => import('./components/pages/AboutUsPage').then((m) => ({ default: m.AboutUsPage })));
-const BlogPage = lazy(() => import('./components/pages/BlogPage').then((m) => ({ default: m.BlogPage })));
-const FaqPage = lazy(() => import('./components/pages/FaqPage').then((m) => ({ default: m.FaqPage })));
-const ContactPage = lazy(() => import('./components/pages/ContactPage').then((m) => ({ default: m.ContactPage })));
-const PrivacyPolicyPage = lazy(() => import('./components/pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
-const TermsOfServicePage = lazy(() => import('./components/pages/TermsOfServicePage').then((m) => ({ default: m.TermsOfServicePage })));
-const WarrantyGuidelinesPage = lazy(() => import('./components/pages/WarrantyGuidelinesPage').then((m) => ({ default: m.WarrantyGuidelinesPage })));
-const SitemapPage = lazy(() => import('./components/pages/SitemapPage').then((m) => ({ default: m.SitemapPage })));
-const NotFoundPage = lazy(() => import('./components/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
-const InstantIndexingPage = lazy(() => import('./components/pages/InstantIndexingPage').then((m) => ({ default: m.InstantIndexingPage })));
-const SmtpCategoryPage = lazy(() => import('./components/pages/SmtpCategoryPage').then((m) => ({ default: m.SmtpCategoryPage })));
-const ReviewCategoryPage = lazy(() => import('./components/pages/ReviewCategoryPage').then((m) => ({ default: m.ReviewCategoryPage })));
-const SmmCategoryPage = lazy(() => import('./components/pages/SmmCategoryPage').then((m) => ({ default: m.SmmCategoryPage })));
-const AccountCategoryPage = lazy(() => import('./components/pages/AccountCategoryPage').then((m) => ({ default: m.AccountCategoryPage })));
+// Preloadable standalone page chunk importers (warmed on hover/touch for 0ms transitions)
+const pageLoaders = {
+  'services-catalog': () => import('./components/pages/ServicesCatalogPage'),
+  'service-detail': () => import('./components/pages/ServiceDetailPage'),
+  pricing: () => import('./components/pages/PricingPage'),
+  about: () => import('./components/pages/AboutUsPage'),
+  blog: () => import('./components/pages/BlogPage'),
+  faq: () => import('./components/pages/FaqPage'),
+  contact: () => import('./components/pages/ContactPage'),
+  privacy: () => import('./components/pages/PrivacyPolicyPage'),
+  terms: () => import('./components/pages/TermsOfServicePage'),
+  warranty: () => import('./components/pages/WarrantyGuidelinesPage'),
+  sitemap: () => import('./components/pages/SitemapPage'),
+  'not-found': () => import('./components/pages/NotFoundPage'),
+  'instant-indexing': () => import('./components/pages/InstantIndexingPage'),
+  smtp: () => import('./components/pages/SmtpCategoryPage'),
+  review: () => import('./components/pages/ReviewCategoryPage'),
+  smm: () => import('./components/pages/SmmCategoryPage'),
+  account: () => import('./components/pages/AccountCategoryPage'),
+};
+
+const ServicesCatalogPage = lazy(() => pageLoaders['services-catalog']().then((m) => ({ default: m.ServicesCatalogPage })));
+const ServiceDetailPage = lazy(() => pageLoaders['service-detail']().then((m) => ({ default: m.ServiceDetailPage })));
+const PricingPage = lazy(() => pageLoaders.pricing().then((m) => ({ default: m.PricingPage })));
+const AboutUsPage = lazy(() => pageLoaders.about().then((m) => ({ default: m.AboutUsPage })));
+const BlogPage = lazy(() => pageLoaders.blog().then((m) => ({ default: m.BlogPage })));
+const FaqPage = lazy(() => pageLoaders.faq().then((m) => ({ default: m.FaqPage })));
+const ContactPage = lazy(() => pageLoaders.contact().then((m) => ({ default: m.ContactPage })));
+const PrivacyPolicyPage = lazy(() => pageLoaders.privacy().then((m) => ({ default: m.PrivacyPolicyPage })));
+const TermsOfServicePage = lazy(() => pageLoaders.terms().then((m) => ({ default: m.TermsOfServicePage })));
+const WarrantyGuidelinesPage = lazy(() => pageLoaders.warranty().then((m) => ({ default: m.WarrantyGuidelinesPage })));
+const SitemapPage = lazy(() => pageLoaders.sitemap().then((m) => ({ default: m.SitemapPage })));
+const NotFoundPage = lazy(() => pageLoaders['not-found']().then((m) => ({ default: m.NotFoundPage })));
+const InstantIndexingPage = lazy(() => pageLoaders['instant-indexing']().then((m) => ({ default: m.InstantIndexingPage })));
+const SmtpCategoryPage = lazy(() => pageLoaders.smtp().then((m) => ({ default: m.SmtpCategoryPage })));
+const ReviewCategoryPage = lazy(() => pageLoaders.review().then((m) => ({ default: m.ReviewCategoryPage })));
+const SmmCategoryPage = lazy(() => pageLoaders.smm().then((m) => ({ default: m.SmmCategoryPage })));
+const AccountCategoryPage = lazy(() => pageLoaders.account().then((m) => ({ default: m.AccountCategoryPage })));
 
 import { initGoogleAnalytics, trackPageView, trackAddToCart, trackRemoveFromCart, trackPurchase } from './utils/analytics';
 
 import { ServiceProduct, CartItem } from './types';
 import { servicesData, detailedServicesData, getServiceById } from './data/servicesData';
-import { blogGuides } from './data/blogData';
+import { isKnownBlogSlug } from './data/blogSlugs';
 import { calculateProductPricing, sanitizeCart } from './utils/pricing';
 import { isSmtpProduct, isReviewProduct, isSmmProduct, isAccountProduct, getServiceIdFromSlugOrId, getServiceSlug, getProductPath, getProductFullUrl, getProductSeoTitle } from './utils/urlHelpers';
-import { navigateWithFullReload, initInstantLinkPrefetch } from './utils/navigation';
-import { Check, ShoppingBag } from 'lucide-react';
+import { pushSpaHistory, initInstantLinkPrefetch, registerRoutePreloaders } from './utils/navigation';
+import { Check } from 'lucide-react';
 
 export type AppView = 
   | 'home' 
@@ -192,9 +214,8 @@ function getInitialRoute(): { view: AppView; serviceId: string; invalidPath?: st
       const parts = effectivePath.split('/');
       if (parts[2]) {
         const slug = decodeURIComponent(parts[2]);
-        const matchedGuide = blogGuides.find((g) => g.slug === slug);
-        if (matchedGuide) {
-          return { view: 'blog', serviceId: 'usa-gmail-accounts', articleSlug: matchedGuide.slug };
+        if (isKnownBlogSlug(slug)) {
+          return { view: 'blog', serviceId: 'usa-gmail-accounts', articleSlug: slug };
         } else {
           return { view: 'not-found', serviceId: 'usa-gmail-accounts', invalidPath: effectivePath };
         }
@@ -210,9 +231,8 @@ function getInitialRoute(): { view: AppView; serviceId: string; invalidPath?: st
       if (directMatched) {
         return { view: 'service-detail', serviceId: directMatched.id };
       }
-      const directGuide = blogGuides.find((g) => g.slug === decodedSegment);
-      if (directGuide) {
-        return { view: 'blog', serviceId: 'usa-gmail-accounts', articleSlug: directGuide.slug };
+      if (isKnownBlogSlug(decodedSegment)) {
+        return { view: 'blog', serviceId: 'usa-gmail-accounts', articleSlug: decodedSegment };
       }
     }
 
@@ -380,14 +400,33 @@ export default function App() {
   const [isTrackingModalOpen, setIsTrackingModalOpen] = useState(false);
   const [isSeoAnalyticsOpen, setIsSeoAnalyticsOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [enhancementsReady, setEnhancementsReady] = useState(false);
 
-  // Prefetch internal links on hover/touch for near-instant full-page opens
+  // Register lazy page chunk preloaders and hover/touch intent prefetcher for 0ms navigation
   useEffect(() => {
+    registerRoutePreloaders(pageLoaders);
     return initInstantLinkPrefetch();
+  }, []);
+
+  // Defer non-critical UI enhancements (CustomCursor & LiveSupportWidget) until after first paint
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => setEnhancementsReady(true), { timeout: 600 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setEnhancementsReady(true), 200);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // SEO & Dynamic Metadata Engine (Title, Meta Description, Canonical, OG Tags & Robots)
   useEffect(() => {
+    let cancelled = false;
+    const applySeoMetadata = async () => {
     try {
       let pageTitle = 'Buy PVA Gmail Accounts (2008–2025 Aged & USA Verified) | BuyPvaGmail';
       let pageDesc = 'Buy 100% Phone Verified (PVA) USA Aged Gmail Accounts (2008–2025). Clean residential IPs, recovery email & 2FA secret key included. Instant auto-delivery & 7-day warranty.';
@@ -424,22 +463,11 @@ export default function App() {
         pageDesc = 'Wholesale pricing tiers for marketing agencies and lead generators. Up to 30% volume discount on bulk orders of verified USA & aged Gmail accounts.';
         pageUrl = 'https://buypvagmail.com/pricing';
       } else if (currentView === 'blog') {
-        if (selectedArticleSlug) {
-          const matchedGuide = blogGuides.find((g) => g.slug === selectedArticleSlug);
-          if (matchedGuide) {
-            pageTitle = `${matchedGuide.title} | BuyPvaGmail`;
-            pageDesc = matchedGuide.excerpt;
-            pageUrl = `https://buypvagmail.com/blog/${matchedGuide.slug}`;
-          } else {
-            pageTitle = 'Gmail Warmup Guides & Agency SOP Protocols | BuyPvaGmail';
-            pageDesc = 'Expert guides on anti-detect browser setup, residential proxy configuration, 2FA TOTP login, and warming protocols for maximum inbox delivery.';
-            pageUrl = 'https://buypvagmail.com/blog';
-          }
-        } else {
-          pageTitle = 'Gmail Warmup Guides & Agency SOP Protocols | BuyPvaGmail';
-          pageDesc = 'Expert guides on anti-detect browser setup, residential proxy configuration, 2FA TOTP login, and warming protocols for maximum inbox delivery.';
-          pageUrl = 'https://buypvagmail.com/blog';
-        }
+        pageTitle = 'Gmail Warmup Guides & Agency SOP Protocols | BuyPvaGmail';
+        pageDesc = 'Expert guides on anti-detect browser setup, residential proxy configuration, 2FA TOTP login, and warming protocols for maximum inbox delivery.';
+        pageUrl = selectedArticleSlug
+          ? `https://buypvagmail.com/blog/${selectedArticleSlug}`
+          : 'https://buypvagmail.com/blog';
       } else if (currentView === 'faq') {
         pageTitle = 'Frequently Asked Questions (FAQ) — Buying PVA Accounts | BuyPvaGmail';
         pageDesc = 'Clear answers on PVA verification methods, replacement guarantees, delivery formats, cryptocurrency checkout, and multi-login security.';
@@ -596,17 +624,6 @@ export default function App() {
           "name": "Guides & Blog",
           "item": "https://buypvagmail.com/blog"
         });
-        if (selectedArticleSlug) {
-          const guide = blogGuides.find((g) => g.slug === selectedArticleSlug);
-          if (guide) {
-            breadcrumbItems.push({
-              "@type": "ListItem",
-              "position": 3,
-              "name": guide.title,
-              "item": `https://buypvagmail.com/blog/${guide.slug}`
-            });
-          }
-        }
       } else if (currentView !== 'home') {
         const cleanName = currentView.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
         breadcrumbItems.push({
@@ -699,11 +716,22 @@ export default function App() {
         productScript.remove();
       }
 
-      // Inject / Update Dynamic BlogPosting Structured Data (Schema.org) for Google & Bing Indexing
+      // Inject / Update Dynamic BlogPosting Structured Data (Schema.org) lazily only on article views
       let articleScript = document.getElementById('dynamic-article-schema');
       if (currentView === 'blog' && selectedArticleSlug) {
+        const { blogGuides } = await import('./data/blogData');
+        if (cancelled) return;
         const guide = blogGuides.find((g) => g.slug === selectedArticleSlug);
         if (guide) {
+          const articleTitle = `${guide.title} | BuyPvaGmail`;
+          document.title = articleTitle;
+          setMeta('name', 'description', guide.excerpt);
+          setMeta('name', 'title', articleTitle);
+          setMeta('property', 'og:title', articleTitle);
+          setMeta('property', 'og:description', guide.excerpt);
+          setMeta('name', 'twitter:title', articleTitle);
+          setMeta('name', 'twitter:description', guide.excerpt);
+
           if (!articleScript) {
             articleScript = document.createElement('script');
             articleScript.id = 'dynamic-article-schema';
@@ -755,10 +783,15 @@ export default function App() {
       }
 
       // Trigger Google Analytics 4 SPA page view telemetry
-      trackPageView(pageUrl.replace('https://buypvagmail.com', '') || '/', pageTitle);
+      trackPageView(pageUrl.replace('https://buypvagmail.com', '') || '/', document.title || pageTitle);
     } catch {
       // ignore
     }
+    };
+    void applySeoMetadata();
+    return () => {
+      cancelled = true;
+    };
   }, [currentView, selectedServiceId, selectedArticleSlug]);
 
   // Canonicalize address bar URL for SMTP or legacy paths
@@ -1107,18 +1140,17 @@ export default function App() {
           const parts = effectivePath.split('/');
           if (parts[2]) {
             const slug = decodeURIComponent(parts[2]);
-            const matchedGuide = blogGuides.find((g) => g.slug === slug);
-            if (matchedGuide) {
-              setSelectedArticleSlug(matchedGuide.slug);
+            if (isKnownBlogSlug(slug)) {
+              setSelectedArticleSlug(slug);
               setCurrentView('blog');
               setActiveSection('blog');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.scrollTo({ top: 0, behavior: 'auto' });
               return;
             } else {
               setCurrentView('not-found');
               setActiveSection('not-found');
               setInvalidPath(effectivePath);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.scrollTo({ top: 0, behavior: 'auto' });
               return;
             }
           }
@@ -1246,7 +1278,6 @@ export default function App() {
       }
     };
 
-    handleUrlRouting();
     window.addEventListener('popstate', handleUrlRouting);
     window.addEventListener('hashchange', handleUrlRouting);
     return () => {
@@ -1368,11 +1399,10 @@ export default function App() {
     }
 
     if (!skipHistoryPush) {
-      navigateWithFullReload(targetUrl);
-      return;
+      pushSpaHistory(targetUrl, { view, serviceId });
     }
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const isSameCartItem = (item: CartItem, productId: string, packageId?: string) => {
@@ -1529,8 +1559,12 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans antialiased selection:bg-blue-600 selection:text-white">
       
-      {/* Stylish Zero-Lag Desktop Custom Cursor */}
-      <CustomCursor />
+      {/* Stylish Zero-Lag Desktop Custom Cursor (deferred after first paint) */}
+      {enhancementsReady && (
+        <Suspense fallback={null}>
+          <CustomCursor />
+        </Suspense>
+      )}
 
       {/* GPU-Accelerated Scroll Progress & Reveal Motion Engine */}
       <ScrollMotionEngine viewKey={currentView} />
@@ -1722,34 +1756,44 @@ export default function App() {
               onExploreServicePage={(serviceId) => navigateToPage('service-detail', serviceId)}
             />
 
-            {/* Why 6,940+ Agencies Choose BuyPvaGmail */}
-            <WhyChooseUs />
+            {/* Below-the-fold sections lazy-loaded & skipped until near viewport */}
+            <Suspense fallback={null}>
+              <div className="bpg-cv-auto">
+                <WhyChooseUs />
+              </div>
 
-            {/* BuyPvaGmail.com vs Cheap VoIP Suppliers */}
-            <ComparisonSection
-              onOrderClick={() => handleOpenOrderModal()}
-            />
+              <div className="bpg-cv-auto">
+                <ComparisonSection
+                  onOrderClick={() => handleOpenOrderModal()}
+                />
+              </div>
 
-            {/* Transparent Tiered Agency Rates */}
-            <TieredPricing
-              onOrderBatch={(product, qty) => {
-                const detailed = detailedServicesData.find((p) => p.id === product.id) || product;
-                const matched = detailed.packages?.find((p) => p.quantity === qty);
-                handleQuickBuy(product, qty, matched?.id);
-              }}
-            />
+              <div className="bpg-cv-auto">
+                <TieredPricing
+                  onOrderBatch={(product, qty) => {
+                    const detailed = detailedServicesData.find((p) => p.id === product.id) || product;
+                    const matched = detailed.packages?.find((p) => p.quantity === qty);
+                    handleQuickBuy(product, qty, matched?.id);
+                  }}
+                />
+              </div>
 
-            {/* Trusted by Leaders in Digital Growth (Testimonials & Proof) */}
-            <ReviewsSection />
+              <div className="bpg-cv-auto">
+                <ReviewsSection />
+              </div>
 
-            {/* Blog & 50+ Guides */}
-            <GuidesSection />
+              <div className="bpg-cv-auto">
+                <GuidesSection />
+              </div>
 
-            {/* FAQ */}
-            <FaqSection />
+              <div className="bpg-cv-auto">
+                <FaqSection />
+              </div>
 
-            {/* Contact Section */}
-            <ContactSection />
+              <div className="bpg-cv-auto">
+                <ContactSection />
+              </div>
+            </Suspense>
           </>
         )}
         </Suspense>
@@ -1848,8 +1892,12 @@ export default function App() {
         )}
       </Suspense>
 
-      {/* 24/7 Live Support Bubble (Left) */}
-      <LiveSupportWidget />
+      {/* 24/7 Live Support Bubble (Left, deferred after first paint) */}
+      {enhancementsReady && (
+        <Suspense fallback={null}>
+          <LiveSupportWidget />
+        </Suspense>
+      )}
 
       {/* Floating Telegram & WhatsApp Buttons (Right) */}
       <FloatingSocialButtons />
