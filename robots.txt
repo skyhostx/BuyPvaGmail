@@ -2,8 +2,6 @@ User-agent: *
 Allow: /
 Allow: /assets/
 Allow: /images/
-Allow: /*.css$
-Allow: /*.js$
 Disallow: /api/
 Disallow: /checkout
 Disallow: /cart
@@ -11,14 +9,10 @@ Disallow: /orders
 Disallow: /dashboard
 Disallow: /admin
 
-# Primary Sitemaps for Search Consoles
-Sitemap: https://buypvagmail.com/sitemap.xml
+# Primary Sitemap Index (clean, zero-duplicate canonical URLs)
 Sitemap: https://buypvagmail.com/sitemap_index.xml
-Sitemap: https://buypvagmail.com/product-sitemap.xml
-Sitemap: https://buypvagmail.com/post-sitemap.xml
-Sitemap: https://buypvagmail.com/page-sitemap.xml
 
-# Search Engine Bot Rules
+# Explicit Search Engine & AI Crawler Access
 User-agent: Googlebot
 Allow: /
 
