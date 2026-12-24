@@ -37,6 +37,7 @@ import { calculateProductPricing, resolveFullPackageName } from '../utils/pricin
 import { GmailLogo } from './GmailLogo';
 import { TELEGRAM_SUPPORT_URL } from '../utils/contactLinks';
 import { sendOrderSummaryEmail, sendIncompleteOrderEmail } from '../utils/emailNotifications';
+import { allocateNextOrderId, saveOrderToLocalHistory } from '../utils/orderId';
 
 interface OrderModalProps {
   isOpen: boolean;
@@ -710,6 +711,9 @@ export const OrderModal: React.FC<OrderModalProps> = ({
 
   // Submit Order
   const handleSubmitOrder = async () => {
+    if (isSubmitting || orderFinalizedRef.current) {
+      return;
+    }
     if (!txHash.trim()) {
       setVerifyError(
         paymentMode === 'skrill'
@@ -723,7 +727,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     orderFinalizedRef.current = true;
     incompleteNotifiedRef.current = true;
 
-    const orderId = 'BPG-' + Math.floor(100000 + Math.random() * 900000);
+    const orderId = await allocateNextOrderId();
 
     let paymentLabel = activeCrypto.symbol;
     let paymentMethodSummary = `Crypto (${activeCrypto.networkTitle})`;
@@ -750,6 +754,8 @@ export const OrderModal: React.FC<OrderModalProps> = ({
       date: new Date().toLocaleDateString(),
       status: 'delivered'
     };
+
+    saveOrderToLocalHistory(order);
 
     // Dispatch order notification immediately in the background so checkout completes instantly
     void sendOrderSummaryEmail({
@@ -805,7 +811,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
           .join('\n')
       : `- ${activeProduct.name} — Package: ${fullSinglePackageName} (x${selectedQuantity}) — $${effectiveTotal} USD`;
 
-    const message = `Hello, I completed order ${completedOrder.orderId}.
+    const message = `Hello, I completed order #${completedOrder.orderId}.
 
 Ordered Items & Full Packages:
 ${itemsSummary}
@@ -2063,7 +2069,7 @@ Please provide delivery.`;
               <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-2.5 text-xs">
                 <div className="flex justify-between text-slate-600">
                   <span>Order Reference:</span>
-                  <span className="font-mono font-bold text-slate-900">{completedOrder.orderId}</span>
+                  <span className="font-mono font-bold text-slate-900">#{completedOrder.orderId}</span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 text-slate-600">
                   <span className="shrink-0">Service &amp; Full Package:</span>

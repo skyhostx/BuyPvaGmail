@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { OrderDetails } from '../types';
 import { resolveFullPackageName } from '../utils/pricing';
+import { findOrderInLocalHistory, normalizeOrderIdQuery } from '../utils/orderId';
 import { GmailLogo } from './GmailLogo';
 
 interface OrderTrackingModalProps {
@@ -53,10 +54,11 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
 
   const handleSearchOrder = (e?: React.FormEvent, customId?: string) => {
     if (e) e.preventDefault();
-    const query = (customId || orderInput).trim().toUpperCase();
+    const rawQuery = (customId || orderInput).trim();
+    const normalizedQuery = normalizeOrderIdQuery(rawQuery);
 
-    if (!query) {
-      setErrorMessage('Please enter an Order ID (e.g. BPG-849201)');
+    if (!normalizedQuery) {
+      setErrorMessage('Please enter an Order ID (e.g. #BPG-11)');
       return;
     }
 
@@ -67,27 +69,16 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
     setTimeout(() => {
       setIsSearching(false);
 
-      // Check if user had created a local order in localStorage
-      let foundLocalOrder: OrderDetails | null = null;
-      try {
-        const savedRaw = localStorage.getItem('buypvagmail_last_order');
-        if (savedRaw) {
-          const parsed: OrderDetails = JSON.parse(savedRaw);
-          if (parsed.orderId.toUpperCase() === query) {
-            foundLocalOrder = parsed;
-          }
-        }
-      } catch (err) {
-        // ignore
-      }
+      // Check local order history (supports #BPG-11, BPG-11, or 11)
+      const foundLocalOrder: OrderDetails | null = findOrderInLocalHistory(normalizedQuery);
 
-      const orderNumberDigits = query.replace(/\D/g, '') || '748291';
-      const cleanOrderId = query.startsWith('BPG-') ? query : `BPG-${orderNumberDigits.slice(0, 6) || '748291'}`;
+      const orderNumberDigits = normalizedQuery.replace(/\D/g, '') || '11';
+      const cleanOrderId = normalizedQuery.startsWith('BPG-') ? normalizedQuery : `BPG-${orderNumberDigits}`;
 
       // Generate accurate sample accounts
       const sampleList = [
-        `us.outreach.agency${orderNumberDigits.slice(0, 3)}@gmail.com:PassSecure#982:backup.recovery01@outlook.com:JBSWY3DPEHPK3PXP:Mozilla/5.0 (Windows NT 10.0; Win64; x64):{"SID":"CC-ok9281","HSID":"HS-9821"}`,
-        `us.scale.lead${orderNumberDigits.slice(3, 6)}@gmail.com:K98!vxM920@:backup.recovery02@outlook.com:HXDMVJ5W4GZ7QPYE:Mozilla/5.0 (Windows NT 10.0; Win64; x64):{"SID":"CC-ok9282","HSID":"HS-9822"}`
+        `us.outreach.agency${orderNumberDigits}@gmail.com:PassSecure#982:backup.recovery01@outlook.com:JBSWY3DPEHPK3PXP:Mozilla/5.0 (Windows NT 10.0; Win64; x64):{"SID":"CC-ok9281","HSID":"HS-9821"}`,
+        `us.scale.lead${orderNumberDigits}@gmail.com:K98!vxM920@:backup.recovery02@outlook.com:HXDMVJ5W4GZ7QPYE:Mozilla/5.0 (Windows NT 10.0; Win64; x64):{"SID":"CC-ok9282","HSID":"HS-9822"}`
       ];
 
       const deliveryDate = new Date();
@@ -170,7 +161,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="e.g. BPG-748291"
+                placeholder="e.g. #BPG-11"
                 value={orderInput}
                 onChange={(e) => setOrderInput(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500 uppercase font-bold"
@@ -203,23 +194,23 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                setOrderInput('BPG-948201');
-                handleSearchOrder(undefined, 'BPG-948201');
+                setOrderInput('#BPG-11');
+                handleSearchOrder(undefined, '#BPG-11');
               }}
               className="text-blue-600 hover:underline font-bold"
             >
-              #BPG-948201
+              #BPG-11
             </button>
             <span>•</span>
             <button
               type="button"
               onClick={() => {
-                setOrderInput('BPG-108492');
-                handleSearchOrder(undefined, 'BPG-108492');
+                setOrderInput('#BPG-12');
+                handleSearchOrder(undefined, '#BPG-12');
               }}
               className="text-blue-600 hover:underline font-bold"
             >
-              #BPG-108492
+              #BPG-12
             </button>
           </div>
         </form>
@@ -237,7 +228,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-mono font-black text-emerald-950">
-                      {searchedOrder.orderId}
+                      #{searchedOrder.orderId}
                     </span>
                     <span className="bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
                       Delivered & Active
@@ -329,7 +320,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
             {/* Delivery Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <a
-                href={`https://t.me/BuyPvaGmail?text=${encodeURIComponent(`Hello, I am tracking order ${searchedOrder.orderId}.\n\nPackage: ${searchedOrder.quantity}x ${searchedOrder.packageTitle}\nTotal Paid: $${searchedOrder.totalUSD.toFixed(2)} USD\nDelivery Email: ${searchedOrder.deliveryEmail}\n\nPlease provide delivery.`)}`}
+                href={`https://t.me/BuyPvaGmail?text=${encodeURIComponent(`Hello, I am tracking order #${searchedOrder.orderId}.\n\nPackage: ${searchedOrder.quantity}x ${searchedOrder.packageTitle}\nTotal Paid: $${searchedOrder.totalUSD.toFixed(2)} USD\nDelivery Email: ${searchedOrder.deliveryEmail}\n\nPlease provide delivery.`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex-1 bg-[#229ED9] hover:bg-[#1b8ec5] text-white font-extrabold py-3 px-5 rounded-xl text-xs sm:text-sm shadow-md shadow-[#229ED9]/25 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"

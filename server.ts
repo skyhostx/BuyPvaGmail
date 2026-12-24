@@ -16,6 +16,59 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const RECIPIENT_EMAIL = (process.env.ORDER_NOTIFICATION_EMAIL || 'onlinespay247@gmail.com').trim();
 
+// Persistent sequential Order ID counter (initialized at 10 so completed orders start at #BPG-11, #BPG-12, #BPG-13...)
+const ORDER_COUNTER_BASELINE = 10;
+const ORDER_COUNTER_DIR = path.resolve(__dirname, 'data');
+const ORDER_COUNTER_FILE = path.join(ORDER_COUNTER_DIR, 'order-counter.json');
+
+function loadInitialOrderCounter(): number {
+  try {
+    if (!fs.existsSync(ORDER_COUNTER_FILE)) {
+      return ORDER_COUNTER_BASELINE;
+    }
+    const raw = fs.readFileSync(ORDER_COUNTER_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as { lastOrderNumber?: unknown };
+    const value = Number(parsed?.lastOrderNumber);
+    if (Number.isInteger(value) && value >= ORDER_COUNTER_BASELINE) {
+      return value;
+    }
+  } catch {
+    // Fallback to baseline if counter file is unreadable or corrupt
+  }
+  return ORDER_COUNTER_BASELINE;
+}
+
+let currentOrderNumber = loadInitialOrderCounter();
+
+function persistOrderCounter(nextNumber: number): void {
+  try {
+    fs.mkdirSync(ORDER_COUNTER_DIR, { recursive: true });
+    const payload = JSON.stringify(
+      { lastOrderNumber: nextNumber, updatedAt: new Date().toISOString() },
+      null,
+      2
+    );
+    const tmpFile = `${ORDER_COUNTER_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, payload, 'utf8');
+    try {
+      fs.renameSync(tmpFile, ORDER_COUNTER_FILE);
+    } catch {
+      fs.writeFileSync(ORDER_COUNTER_FILE, payload, 'utf8');
+    }
+  } catch {
+    // Non-fatal: in-memory counter remains monotonic for this process
+  }
+}
+
+function allocateNextOrderId(): { number: number; orderId: string } {
+  currentOrderNumber = Math.max(ORDER_COUNTER_BASELINE, currentOrderNumber) + 1;
+  persistOrderCounter(currentOrderNumber);
+  return {
+    number: currentOrderNumber,
+    orderId: `BPG-${currentOrderNumber}`,
+  };
+}
+
 const ALLOWED_ATTACHMENT_MIMES = new Set([
   'image/png',
   'image/jpeg',
@@ -352,6 +405,21 @@ async function createServer() {
     res.json(payload);
   });
 
+  app.post('/api/orders/next-id', (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!checkRateLimit(ip)) {
+      res.status(429).json({ ok: false, error: 'Too many requests' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    const allocated = allocateNextOrderId();
+    res.json({
+      ok: true,
+      number: allocated.number,
+      orderId: allocated.orderId,
+    });
+  });
+
   app.post('/api/indexnow', async (req, res) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     if (!checkRateLimit(ip)) {
@@ -448,7 +516,7 @@ async function createServer() {
         const orderId =
           cleanLine(payload.orderId, 50) ||
           (type === 'completed'
-            ? `BPG-${Math.floor(100000 + Math.random() * 900000)}`
+            ? allocateNextOrderId().orderId
             : `BPG-UNPAID-${Math.floor(100000 + Math.random() * 900000)}`);
         const totalAmount = Math.max(0, Number(payload.totalAmount) || 0);
         const paymentMethod = cleanLine(payload.paymentMethod, 120) || 'Crypto';
