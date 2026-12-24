@@ -198,7 +198,7 @@ async function tryBackendHtmlEmail(
 ): Promise<boolean> {
   if (typeof window === 'undefined' || backendEmailUnavailable) return false;
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? window.setTimeout(() => controller.abort(), 900) : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 6000) : null;
 
   try {
     const response = await fetch(BACKEND_EMAIL_ENDPOINT, {

@@ -163,8 +163,21 @@ type PooledTransporter = ReturnType<typeof nodemailer.createTransport>;
 let cachedSmtpKey = '';
 let cachedSmtpTransporter: PooledTransporter | null = null;
 
+function getNormalizedSmtpConfig(): { host: string; port: number; user: string; pass: string } | null {
+  const user = process.env.SMTP_USER?.trim() || '';
+  const rawPass = process.env.SMTP_PASS?.trim() || '';
+  if (!user || !rawPass) return null;
+
+  const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+  const port = Number(process.env.SMTP_PORT) || 465;
+  // Google displays 16-char App Passwords with spaces ("xxxx xxxx xxxx xxxx"); strip spaces for Gmail SMTP
+  const pass = host.toLowerCase().includes('gmail') ? rawPass.replace(/\s+/g, '') : rawPass;
+
+  return { host, port, user, pass };
+}
+
 function getPooledSmtpTransporter(host: string, port: number, user: string, pass: string): PooledTransporter {
-  const key = `${host}:${port}:${user}`;
+  const key = `${host}:${port}:${user}:${pass.length}`;
   if (cachedSmtpTransporter && cachedSmtpKey === key) {
     return cachedSmtpTransporter;
   }
@@ -185,9 +198,9 @@ function getPooledSmtpTransporter(host: string, port: number, user: string, pass
     pool: true,
     maxConnections: 3,
     maxMessages: 100,
-    connectionTimeout: 6000,
-    greetingTimeout: 5000,
-    socketTimeout: 10000,
+    connectionTimeout: 8000,
+    greetingTimeout: 6000,
+    socketTimeout: 12000,
     auth: {
       user,
       pass,
@@ -204,39 +217,82 @@ async function sendViaSmtp(params: {
   replyTo?: string;
   attachment?: ParsedAttachment | null;
 }): Promise<{ ok: boolean; error?: string }> {
-  const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
-  if (!smtpUser || !smtpPass) {
+  const cfg = getNormalizedSmtpConfig();
+  if (!cfg) {
     return { ok: false, error: 'SMTP not configured' };
   }
 
-  const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
-  const smtpPort = Number(process.env.SMTP_PORT) || 465;
+  const transporter = getPooledSmtpTransporter(cfg.host, cfg.port, cfg.user, cfg.pass);
 
-  const transporter = getPooledSmtpTransporter(smtpHost, smtpPort, smtpUser, smtpPass);
+  try {
+    await transporter.sendMail({
+      from: `"BuyPvaGmail Orders" <${cfg.user}>`,
+      to: RECIPIENT_EMAIL,
+      replyTo: params.replyTo && isValidEmail(params.replyTo) ? params.replyTo : undefined,
+      subject: params.subject,
+      text: params.text,
+      html: params.html,
+      priority: 'high',
+      headers: {
+        'X-Priority': '1 (Highest)',
+        Importance: 'high',
+      },
+      attachments: params.attachment
+        ? [
+            {
+              filename: params.attachment.filename,
+              content: params.attachment.content,
+              contentType: params.attachment.contentType,
+            },
+          ]
+        : undefined,
+    });
 
-  await transporter.sendMail({
-    from: `"BuyPvaGmail Orders" <${smtpUser}>`,
-    to: RECIPIENT_EMAIL,
-    replyTo: params.replyTo && isValidEmail(params.replyTo) ? params.replyTo : undefined,
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'SMTP send failed',
+    };
+  }
+}
+
+async function sendViaWeb3FormsServer(params: {
+  subject: string;
+  text: string;
+  replyTo?: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const accessKey = (process.env.WEB3FORMS_ACCESS_KEY || process.env.VITE_WEB3FORMS_ACCESS_KEY)?.trim();
+  if (!accessKey) return { ok: false, error: 'Web3Forms not configured' };
+
+  const body: Record<string, string> = {
+    access_key: accessKey,
+    from_name: 'BuyPvaGmail Orders',
     subject: params.subject,
-    text: params.text,
-    html: params.html,
-    priority: 'high',
+    message: params.text,
+  };
+  if (params.replyTo && isValidEmail(params.replyTo)) {
+    body.replyto = params.replyTo;
+  }
+
+  const response = await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
     headers: {
-      'X-Priority': '1 (Highest)',
-      Importance: 'high',
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
     },
-    attachments: params.attachment
-      ? [
-          {
-            filename: params.attachment.filename,
-            content: params.attachment.content,
-            contentType: params.attachment.contentType,
-          },
-        ]
-      : undefined,
+    body: JSON.stringify(body),
   });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    return { ok: false, error: `Web3Forms HTTP ${response.status}: ${errText.slice(0, 140)}` };
+  }
+
+  const data = (await response.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+  if (!data?.success) {
+    return { ok: false, error: data?.message || 'Web3Forms rejected submission' };
+  }
 
   return { ok: true };
 }
@@ -246,11 +302,54 @@ async function createServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '6mb' }));
 
-  app.get('/api/health', (_req, res) => {
-    const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+  // Pre-warm pooled SMTP connection at startup so the very first order sends in <1s
+  const startupSmtp = getNormalizedSmtpConfig();
+  if (startupSmtp) {
+    const transporter = getPooledSmtpTransporter(
+      startupSmtp.host,
+      startupSmtp.port,
+      startupSmtp.user,
+      startupSmtp.pass
+    );
+    transporter.verify().catch(() => {
+      // Non-fatal: will retry on send
+    });
+  }
+
+  app.get('/api/health', async (req, res) => {
+    const smtpCfg = getNormalizedSmtpConfig();
+    const hasSmtp = Boolean(smtpCfg);
     const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
+    const hasWeb3Forms = Boolean(
+      (process.env.WEB3FORMS_ACCESS_KEY || process.env.VITE_WEB3FORMS_ACCESS_KEY)?.trim()
+    );
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ ok: true, emailConfigured: hasSmtp || hasResend });
+
+    const payload: Record<string, unknown> = {
+      ok: true,
+      emailConfigured: hasSmtp || hasResend || hasWeb3Forms,
+      providers: {
+        smtp: hasSmtp,
+        resend: hasResend,
+        web3forms: hasWeb3Forms,
+      },
+    };
+
+    // Allow localhost-only SMTP handshake verification (?verify=1) without exposing secrets
+    const remoteIp = req.socket.remoteAddress || '';
+    const isLocal = remoteIp === '127.0.0.1' || remoteIp === '::1' || remoteIp === '::ffff:127.0.0.1';
+    if (isLocal && req.query.verify === '1' && smtpCfg) {
+      try {
+        const transporter = getPooledSmtpTransporter(smtpCfg.host, smtpCfg.port, smtpCfg.user, smtpCfg.pass);
+        await transporter.verify();
+        payload.smtpVerified = true;
+      } catch (err) {
+        payload.smtpVerified = false;
+        payload.smtpError = err instanceof Error ? err.message : 'SMTP verify failed';
+      }
+    }
+
+    res.json(payload);
   });
 
   app.post('/api/indexnow', async (req, res) => {
@@ -303,14 +402,17 @@ async function createServer() {
       return;
     }
 
-    const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+    const hasSmtp = Boolean(getNormalizedSmtpConfig());
     const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
+    const hasWeb3Forms = Boolean(
+      (process.env.WEB3FORMS_ACCESS_KEY || process.env.VITE_WEB3FORMS_ACCESS_KEY)?.trim()
+    );
 
-    if (!hasSmtp && !hasResend) {
+    if (!hasSmtp && !hasResend && !hasWeb3Forms) {
       res.status(503).json({
         ok: false,
         notConfigured: true,
-        error: 'HTML email provider (SMTP_USER/SMTP_PASS or RESEND_API_KEY) is not configured',
+        error: 'HTML email provider (SMTP_USER/SMTP_PASS, RESEND_API_KEY, or WEB3FORMS_ACCESS_KEY) is not configured',
       });
       return;
     }
@@ -445,16 +547,43 @@ async function createServer() {
         return;
       }
 
-      const result = hasResend
-        ? await sendViaResend({ subject, html, text, replyTo, attachment })
-        : await sendViaSmtp({ subject, html, text, replyTo, attachment });
+      const errors: string[] = [];
+      let deliveredProvider: string | null = null;
 
-      if (!result.ok) {
-        res.status(502).json(result);
+      // Prefer pooled SMTP first when configured (direct Gmail delivery with full HTML & no domain sandbox limits)
+      if (hasSmtp) {
+        const smtpRes = await sendViaSmtp({ subject, html, text, replyTo, attachment });
+        if (smtpRes.ok) {
+          deliveredProvider = 'smtp';
+        } else if (smtpRes.error) {
+          errors.push(smtpRes.error);
+        }
+      }
+
+      if (!deliveredProvider && hasResend) {
+        const resendRes = await sendViaResend({ subject, html, text, replyTo, attachment });
+        if (resendRes.ok) {
+          deliveredProvider = 'resend';
+        } else if (resendRes.error) {
+          errors.push(resendRes.error);
+        }
+      }
+
+      if (!deliveredProvider && hasWeb3Forms) {
+        const w3fRes = await sendViaWeb3FormsServer({ subject, text, replyTo });
+        if (w3fRes.ok) {
+          deliveredProvider = 'web3forms';
+        } else if (w3fRes.error) {
+          errors.push(w3fRes.error);
+        }
+      }
+
+      if (!deliveredProvider) {
+        res.status(502).json({ ok: false, error: errors.join(' | ') || 'All email providers failed' });
         return;
       }
 
-      res.json({ ok: true, provider: hasResend ? 'resend' : 'smtp' });
+      res.json({ ok: true, provider: deliveredProvider });
     } catch (err) {
       res.status(500).json({
         ok: false,
