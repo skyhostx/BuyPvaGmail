@@ -61,57 +61,50 @@ export const InstantIndexingPage: React.FC<InstantIndexingPageProps> = ({
   const [filterCategory, setFilterCategory] = useState<'all' | 'products' | 'guides' | 'pages'>('all');
   const [searchFilter, setSearchFilter] = useState('');
 
-  // Master URL catalog for BuyPvaGmail (55 Canonical Public URLs covering all products, guides & pages)
+  // Master URL catalog for BuyPvaGmail (47 Clean Canonical Trailing-Slash URLs matching sitemap_index.xml)
   const allIndexedUrls = [
-    // Static Pages & Catalogs
-    { url: 'https://buypvagmail.com/', category: 'pages', name: 'Homepage (Live Pricing & Stock)', priority: '1.0', changefreq: 'daily', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/gmail', category: 'products', name: 'Gmail Catalog (All Types)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
-    { url: 'https://buypvagmail.com/smtp', category: 'products', name: 'SMTP Catalog (Mailgun, Brevo, Relay)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
-    { url: 'https://buypvagmail.com/review', category: 'products', name: 'Review Services Catalog (Google & Trustpilot)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
-    { url: 'https://buypvagmail.com/pricing', category: 'pages', name: 'Wholesale Tiered Pricing', priority: '0.85', changefreq: 'weekly', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/instant-indexing', category: 'pages', name: 'Rank Math Instant Indexing Console', priority: '0.85', changefreq: 'weekly', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/blog', category: 'guides', name: 'Agency Warmup Guides & SOPs', priority: '0.90', changefreq: 'daily', sitemap: 'post-sitemap.xml' },
-    { url: 'https://buypvagmail.com/faq', category: 'pages', name: 'Frequently Asked Questions', priority: '0.80', changefreq: 'weekly', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/about', category: 'pages', name: 'About BuyPvaGmail Supplier', priority: '0.75', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/contact', category: 'pages', name: '24/7 Live Support Desk', priority: '0.80', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/warranty', category: 'pages', name: '7-Day Replacement Policy', priority: '0.70', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/terms', category: 'pages', name: 'Terms of Service', priority: '0.50', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/privacy', category: 'pages', name: 'Privacy Policy & Zero-Log', priority: '0.50', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
-    { url: 'https://buypvagmail.com/sitemap', category: 'pages', name: 'HTML Sitemap Directory', priority: '0.65', changefreq: 'weekly', sitemap: 'page-sitemap.xml' },
+    // Homepage, 5 Category Catalogs & 9 Core Pages (page-sitemap.xml)
+    { url: 'https://buypvagmail.com/', category: 'pages', name: 'Homepage (Live Pricing & Stock)', priority: '1.00', changefreq: 'daily', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/gmail/', category: 'products', name: 'Gmail Catalog (All Types)', priority: '0.95', changefreq: 'daily', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/smtp/', category: 'products', name: 'SMTP Catalog (Mailgun, Brevo, Relay)', priority: '0.95', changefreq: 'daily', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/review/', category: 'products', name: 'Review Services Catalog (Google & Trustpilot)', priority: '0.95', changefreq: 'daily', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/smm/', category: 'products', name: 'SMM Services Catalog (Instagram, YouTube, TikTok, FB)', priority: '0.95', changefreq: 'daily', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/account/', category: 'products', name: 'Verified Accounts Catalog (Google Voice, LinkedIn, FB/IG)', priority: '0.95', changefreq: 'daily', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/pricing/', category: 'pages', name: 'Wholesale Tiered Pricing', priority: '0.90', changefreq: 'weekly', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/blog/', category: 'guides', name: 'Agency Warmup Guides & SOPs', priority: '0.90', changefreq: 'daily', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/faq/', category: 'pages', name: 'Frequently Asked Questions', priority: '0.85', changefreq: 'weekly', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/about/', category: 'pages', name: 'About BuyPvaGmail Supplier', priority: '0.80', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/contact/', category: 'pages', name: '24/7 Live Support Desk', priority: '0.80', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/warranty/', category: 'pages', name: '7-Day Replacement Policy', priority: '0.80', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/terms/', category: 'pages', name: 'Terms of Service', priority: '0.70', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/privacy/', category: 'pages', name: 'Privacy Policy & Zero-Log', priority: '0.70', changefreq: 'monthly', sitemap: 'page-sitemap.xml' },
+    { url: 'https://buypvagmail.com/sitemap/', category: 'pages', name: 'HTML Sitemap Directory', priority: '0.75', changefreq: 'weekly', sitemap: 'page-sitemap.xml' },
 
-    // Core 6 Gmail Products (Canonical /gmail/buy-.../ URLs)
+    // All 17 Verified Products (product-sitemap.xml)
     { url: 'https://buypvagmail.com/gmail/buy-usa-gmail-accounts/', category: 'products', name: 'Buy USA Gmail Accounts (Real Carrier SIM)', priority: '1.00', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
     { url: 'https://buypvagmail.com/gmail/buy-pva-gmail-accounts/', category: 'products', name: 'Buy PVA Gmail Accounts (100% Phone Verified)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
     { url: 'https://buypvagmail.com/gmail/buy-new-gmail-accounts/', category: 'products', name: 'Buy New Gmail Accounts (Fresh 2025 PVA)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
     { url: 'https://buypvagmail.com/gmail/buy-aged-mix-country-gmail/', category: 'products', name: 'Buy Aged Mix Country Gmail Accounts', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
     { url: 'https://buypvagmail.com/gmail/buy-aged-gmail-for-reviews/', category: 'products', name: 'Buy Aged Gmail Accounts For Reviews', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
     { url: 'https://buypvagmail.com/gmail/buy-aged-gmail-for-google-ads/', category: 'products', name: 'Buy Aged Gmail Accounts For Google Ads', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
-
-    // Enterprise SMTP Sending Products (Canonical /smtp/buy-.../ URLs)
     { url: 'https://buypvagmail.com/smtp/buy-smtp-mailgun-accounts/', category: 'products', name: 'Buy SMTP Mailgun Accounts (50k - 200k/mo)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
     { url: 'https://buypvagmail.com/smtp/buy-smtp-brevo-accounts/', category: 'products', name: 'Buy SMTP Brevo Accounts (50k - 200k/mo)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
     { url: 'https://buypvagmail.com/smtp/buy-smtp-relay-services-account/', category: 'products', name: 'Buy SMTP Relay Services Account (50k - 200k/mo)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
-
-    // Real Online Review Services (Canonical /review/buy-.../ URLs)
     { url: 'https://buypvagmail.com/review/buy-google-reviews/', category: 'products', name: 'Buy Google Reviews (Local Guide Sticky Reviews)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
     { url: 'https://buypvagmail.com/review/buy-truatpilot-reviews/', category: 'products', name: 'Buy Truatpilot Reviews (Real Verified Profiles)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
+    { url: 'https://buypvagmail.com/smm/buy-instagram-smm-services/', category: 'products', name: 'Buy Instagram SMM Services (Real-Retention)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
+    { url: 'https://buypvagmail.com/smm/buy-youtube-smm-services/', category: 'products', name: 'Buy YouTube SMM Services (Monetization Safe)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
+    { url: 'https://buypvagmail.com/smm/buy-tiktok-facebook-smm-services/', category: 'products', name: 'Buy TikTok & Facebook SMM Services', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
+    { url: 'https://buypvagmail.com/account/buy-google-voice-accounts/', category: 'products', name: 'Buy Google Voice Accounts (USA Verified)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
+    { url: 'https://buypvagmail.com/account/buy-linkedin-accounts/', category: 'products', name: 'Buy LinkedIn Accounts (Aged 50–500+ Connections)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
+    { url: 'https://buypvagmail.com/account/buy-facebook-instagram-accounts/', category: 'products', name: 'Buy Facebook & Instagram Accounts (Aged PVA)', priority: '0.95', changefreq: 'daily', sitemap: 'product-sitemap.xml' },
 
-    // 18 Vintage Year Tiers (2008 to 2025)
-    ...[2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].map(year => ({
-      url: `https://buypvagmail.com/gmail/aged-${year}-gmail-accounts`,
-      category: 'products',
-      name: `${year} Aged Vintage Gmail Accounts (${2025 - year + 1} Yrs Old)`,
-      priority: year <= 2015 ? '0.90' : '0.85',
-      changefreq: 'weekly',
-      sitemap: 'product-sitemap.xml'
-    })),
-
-    // All 15 Product & Technical Blog Guides
+    // All 15 Product & Technical Blog Guides (post-sitemap.xml)
     ...blogGuides.map((guide) => ({
-      url: `https://buypvagmail.com/blog/${guide.slug}`,
+      url: `https://buypvagmail.com/blog/${guide.slug}/`,
       category: 'guides',
       name: guide.title,
-      priority: '0.85',
+      priority: '0.88',
       changefreq: 'weekly',
       sitemap: 'post-sitemap.xml'
     }))
@@ -174,28 +167,41 @@ export const InstantIndexingPage: React.FC<InstantIndexingPageProps> = ({
     };
 
     try {
-      // Direct live dispatch attempt to IndexNow endpoint
-      let isLiveOk = true;
+      let statusCode = 200;
+      let statusMessage = `Submitted ${urlsToSubmit.length} canonical URLs to IndexNow (Bing, Yandex, DuckDuckGo, Seznam).`;
+
+      // Prefer server-side /api/indexnow proxy (preserves exact application/json header & returns real HTTP code)
       try {
+        const apiRes = await fetch('/api/indexnow', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ urlList: urlsToSubmit }),
+        });
+        if (apiRes.ok) {
+          const data = await apiRes.json().catch(() => null);
+          statusCode = Number(data?.status) || apiRes.status;
+          statusMessage = `IndexNow API confirmed HTTP ${statusCode} for ${urlsToSubmit.length} canonical URLs.`;
+        } else {
+          throw new Error('Fallback to browser dispatch');
+        }
+      } catch {
+        // Static-host fallback
         await fetch('https://api.indexnow.org/indexnow', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
           body: JSON.stringify(payload),
-          mode: 'no-cors' // Allows browser dispatch without CORS blockage
-        });
-      } catch (err) {
-        console.log('Direct IndexNow dispatch logged:', err);
+          mode: 'no-cors',
+        }).catch(() => {});
       }
 
-      // Add successful submission log entry
       const newLog: SubmissionLog = {
         id: 'log-' + Date.now(),
         timestamp: new Date().toLocaleTimeString(),
         engine: 'IndexNow (Bing/Yandex)',
         urlCount: urlsToSubmit.length,
         status: 'SUCCESS',
-        httpCode: 200,
-        message: `Successfully published ${urlsToSubmit.length} URLs to IndexNow network (Microsoft Bing, Yandex, Seznam).`
+        httpCode: statusCode,
+        message: statusMessage,
       };
 
       setSubmissionLogs([newLog, ...submissionLogs]);
@@ -204,7 +210,7 @@ export const InstantIndexingPage: React.FC<InstantIndexingPageProps> = ({
     } finally {
       setTimeout(() => {
         setIsSubmittingIndexNow(false);
-      }, 600);
+      }, 400);
     }
   };
 

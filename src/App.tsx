@@ -452,69 +452,70 @@ export default function App() {
       } else if (currentView === 'services-catalog') {
         pageTitle = 'PVA & Aged Gmail Accounts Catalog (USA, Global, 2008–2025) | BuyPvaGmail';
         pageDesc = 'Explore our verified inventory of USA PVA, 2008–2025 Aged Mix, Google Maps Review, and Google Ads media buying Gmail accounts with instant delivery.';
-        pageUrl = 'https://buypvagmail.com/gmail';
+        pageUrl = 'https://buypvagmail.com/gmail/';
       } else if (currentView === 'smtp') {
         pageTitle = 'Buy SMTP Accounts (Mailgun, Brevo, Dedicated Relay) | 50k-200k/mo - BuyPvaGmail';
         pageDesc = 'Buy pre-warmed high-deliverability SMTP accounts (Mailgun, Brevo & Dedicated Relays). 50k to 200k monthly sending limits, clean IPs, and SPF/DKIM/DMARC configured.';
-        pageUrl = 'https://buypvagmail.com/smtp';
+        pageUrl = 'https://buypvagmail.com/smtp/';
       } else if (currentView === 'review') {
         pageTitle = 'Buy Google & Trustpilot Reviews (Local Guide & Verified Accounts) | BuyPvaGmail';
         pageDesc = 'Buy sticky Google Maps and Trustpilot reviews from aged Local Guide profiles and verified accounts. Guaranteed high stick rate and 7-day replacement warranty.';
-        pageUrl = 'https://buypvagmail.com/review';
+        pageUrl = 'https://buypvagmail.com/review/';
       } else if (currentView === 'smm') {
         pageTitle = 'Buy SMM Services (Instagram, YouTube, TikTok & Facebook Growth) | BuyPvaGmail';
         pageDesc = 'High-retention SMM growth packs for Instagram followers, YouTube monetization subscribers & watch hours, TikTok Live-ready followers, and Facebook Page likes.';
-        pageUrl = 'https://buypvagmail.com/smm';
+        pageUrl = 'https://buypvagmail.com/smm/';
       } else if (currentView === 'account') {
         pageTitle = 'Buy Verified Accounts (Google Voice, Aged LinkedIn, Facebook & Instagram) | BuyPvaGmail';
         pageDesc = 'Order USA verified Google Voice numbers, outreach-ready aged LinkedIn accounts (50+ to 500+ connections), and aged Facebook & Instagram PVA profiles with 2FA & cookies.';
-        pageUrl = 'https://buypvagmail.com/account';
+        pageUrl = 'https://buypvagmail.com/account/';
       } else if (currentView === 'pricing') {
         pageTitle = 'PVA Gmail Wholesale Pricing & Tiered Volume Discounts | BuyPvaGmail';
         pageDesc = 'Wholesale pricing tiers for marketing agencies and lead generators. Up to 30% volume discount on bulk orders of verified USA & aged Gmail accounts.';
-        pageUrl = 'https://buypvagmail.com/pricing';
+        pageUrl = 'https://buypvagmail.com/pricing/';
       } else if (currentView === 'blog') {
         pageTitle = 'Gmail Warmup Guides & Agency SOP Protocols | BuyPvaGmail';
         pageDesc = 'Expert guides on anti-detect browser setup, residential proxy configuration, 2FA TOTP login, and warming protocols for maximum inbox delivery.';
         pageUrl = selectedArticleSlug
-          ? `https://buypvagmail.com/blog/${selectedArticleSlug}`
-          : 'https://buypvagmail.com/blog';
+          ? `https://buypvagmail.com/blog/${selectedArticleSlug}/`
+          : 'https://buypvagmail.com/blog/';
       } else if (currentView === 'faq') {
         pageTitle = 'Frequently Asked Questions (FAQ) — Buying PVA Accounts | BuyPvaGmail';
         pageDesc = 'Clear answers on PVA verification methods, replacement guarantees, delivery formats, cryptocurrency checkout, and multi-login security.';
-        pageUrl = 'https://buypvagmail.com/faq';
+        pageUrl = 'https://buypvagmail.com/faq/';
       } else if (currentView === 'about') {
         pageTitle = 'About Us — Authoritative Supplier of Verified PVA Gmail | BuyPvaGmail';
         pageDesc = 'Learn how BuyPvaGmail delivers carrier SIM-verified and aged Gmail accounts to over 6,940+ digital marketing agencies and media buyers worldwide.';
-        pageUrl = 'https://buypvagmail.com/about';
+        pageUrl = 'https://buypvagmail.com/about/';
       } else if (currentView === 'contact') {
         pageTitle = 'Contact 24/7 Support Desk — Telegram, WhatsApp & Email | BuyPvaGmail';
         pageDesc = 'Connect with our live technical support desk on Telegram (@BuyPvaGmail) and WhatsApp (+1-253-408-0049) for instant account support and bulk quotes.';
-        pageUrl = 'https://buypvagmail.com/contact';
+        pageUrl = 'https://buypvagmail.com/contact/';
       } else if (currentView === 'privacy') {
         pageTitle = 'Privacy Policy — Confidentiality & Order Data Protection | BuyPvaGmail';
         pageDesc = 'Read our customer data protection protocols, zero-log policy, and encrypted checkout security standards.';
-        pageUrl = 'https://buypvagmail.com/privacy';
+        pageUrl = 'https://buypvagmail.com/privacy/';
       } else if (currentView === 'terms') {
         pageTitle = 'Terms of Service — PVA Delivery & Usage Policy | BuyPvaGmail';
         pageDesc = 'Official service agreement, delivery specifications, acceptable usage guidelines, and warranty terms.';
-        pageUrl = 'https://buypvagmail.com/terms';
+        pageUrl = 'https://buypvagmail.com/terms/';
       } else if (currentView === 'warranty') {
         pageTitle = '7-Day Free Replacement Guarantee & Warranty Policy | BuyPvaGmail';
         pageDesc = 'Comprehensive 7-day 1-to-1 account replacement policy covering login checkpoints, password invalidations, and disabled states.';
-        pageUrl = 'https://buypvagmail.com/warranty';
+        pageUrl = 'https://buypvagmail.com/warranty/';
       } else if (currentView === 'sitemap') {
         pageTitle = 'HTML Sitemap Index — All Pages, Services & Guides | BuyPvaGmail';
         pageDesc = 'Complete directory of all BuyPvaGmail verified product tiers, 2008–2025 vintage accounts, technical guides, and legal resources.';
-        pageUrl = 'https://buypvagmail.com/sitemap';
+        pageUrl = 'https://buypvagmail.com/sitemap/';
       } else if (currentView === 'instant-indexing') {
-        pageTitle = 'Rank Math SEO Instant Indexing Console & API Fast Dispatcher | BuyPvaGmail';
-        pageDesc = 'Directly dispatch fast indexing notifications to Google Indexing API v3, Microsoft Bing, and Yandex via IndexNow Protocol with verified cryptographic keys.';
-        pageUrl = 'https://buypvagmail.com/instant-indexing';
+        pageTitle = 'Instant Indexing Console | BuyPvaGmail';
+        pageDesc = 'Internal SEO indexing diagnostic and IndexNow submission console for BuyPvaGmail.';
+        pageUrl = 'https://buypvagmail.com/instant-indexing/';
+        isRobotsIndex = false;
       } else if (currentView === 'not-found') {
         pageTitle = '404 - Page Not Found | BuyPvaGmail';
         pageDesc = 'The requested page could not be located. Search our inventory of verified USA PVA and 2008–2025 aged Gmail accounts.';
-        pageUrl = 'https://buypvagmail.com/404';
+        pageUrl = 'https://buypvagmail.com/404/';
         isRobotsIndex = false;
       }
 
@@ -585,7 +586,7 @@ export default function App() {
           "@type": "ListItem",
           "position": 2,
           "name": isAccount ? "Account Services" : isSmm ? "SMM Services" : isReview ? "Review Accounts" : isSmtp ? "SMTP Accounts" : "Gmail",
-          "item": isAccount ? "https://buypvagmail.com/account" : isSmm ? "https://buypvagmail.com/smm" : isReview ? "https://buypvagmail.com/review" : isSmtp ? "https://buypvagmail.com/smtp" : "https://buypvagmail.com/gmail"
+          "item": isAccount ? "https://buypvagmail.com/account/" : isSmm ? "https://buypvagmail.com/smm/" : isReview ? "https://buypvagmail.com/review/" : isSmtp ? "https://buypvagmail.com/smtp/" : "https://buypvagmail.com/gmail/"
         });
         breadcrumbItems.push({
           "@type": "ListItem",
@@ -598,42 +599,42 @@ export default function App() {
           "@type": "ListItem",
           "position": 2,
           "name": "Gmail Catalog",
-          "item": "https://buypvagmail.com/gmail"
+          "item": "https://buypvagmail.com/gmail/"
         });
       } else if (currentView === 'smtp') {
         breadcrumbItems.push({
           "@type": "ListItem",
           "position": 2,
           "name": "SMTP Accounts",
-          "item": "https://buypvagmail.com/smtp"
+          "item": "https://buypvagmail.com/smtp/"
         });
       } else if (currentView === 'review') {
         breadcrumbItems.push({
           "@type": "ListItem",
           "position": 2,
           "name": "Review Accounts",
-          "item": "https://buypvagmail.com/review"
+          "item": "https://buypvagmail.com/review/"
         });
       } else if (currentView === 'smm') {
         breadcrumbItems.push({
           "@type": "ListItem",
           "position": 2,
           "name": "SMM Services",
-          "item": "https://buypvagmail.com/smm"
+          "item": "https://buypvagmail.com/smm/"
         });
       } else if (currentView === 'account') {
         breadcrumbItems.push({
           "@type": "ListItem",
           "position": 2,
           "name": "Account Services",
-          "item": "https://buypvagmail.com/account"
+          "item": "https://buypvagmail.com/account/"
         });
       } else if (currentView === 'blog') {
         breadcrumbItems.push({
           "@type": "ListItem",
           "position": 2,
           "name": "Guides & Blog",
-          "item": "https://buypvagmail.com/blog"
+          "item": "https://buypvagmail.com/blog/"
         });
       } else if (currentView !== 'home') {
         const cleanName = currentView.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -1336,73 +1337,73 @@ export default function App() {
     } else if (view === 'services-catalog') {
       setCurrentView('services-catalog');
       setActiveSection('services');
-      targetUrl = '/gmail';
+      targetUrl = '/gmail/';
     } else if (view === 'smtp') {
       setCurrentView('smtp');
       setActiveSection('smtp');
-      targetUrl = '/smtp';
+      targetUrl = '/smtp/';
     } else if (view === 'review') {
       setCurrentView('review');
       setActiveSection('review');
-      targetUrl = '/review';
+      targetUrl = '/review/';
     } else if (view === 'smm') {
       setCurrentView('smm');
       setActiveSection('smm');
-      targetUrl = '/smm';
+      targetUrl = '/smm/';
     } else if (view === 'account') {
       setCurrentView('account');
       setActiveSection('account');
-      targetUrl = '/account';
+      targetUrl = '/account/';
     } else if (view === 'pricing') {
       setCurrentView('pricing');
       setActiveSection('pricing');
-      targetUrl = '/pricing';
+      targetUrl = '/pricing/';
     } else if (view === 'about') {
       setCurrentView('about');
       setActiveSection('about');
-      targetUrl = '/about';
+      targetUrl = '/about/';
     } else if (view === 'blog') {
       setCurrentView('blog');
       setActiveSection('blog');
       if (articleSlug) {
         setSelectedArticleSlug(articleSlug);
-        targetUrl = `/blog/${articleSlug}`;
+        targetUrl = `/blog/${articleSlug}/`;
       } else {
         setSelectedArticleSlug(null);
-        targetUrl = '/blog';
+        targetUrl = '/blog/';
       }
     } else if (view === 'faq') {
       setCurrentView('faq');
       setActiveSection('faq');
-      targetUrl = '/faq';
+      targetUrl = '/faq/';
     } else if (view === 'contact') {
       setCurrentView('contact');
       setActiveSection('contact');
-      targetUrl = '/contact';
+      targetUrl = '/contact/';
     } else if (view === 'privacy') {
       setCurrentView('privacy');
       setActiveSection('privacy');
-      targetUrl = '/privacy';
+      targetUrl = '/privacy/';
     } else if (view === 'terms') {
       setCurrentView('terms');
       setActiveSection('terms');
-      targetUrl = '/terms';
+      targetUrl = '/terms/';
     } else if (view === 'warranty') {
       setCurrentView('warranty');
       setActiveSection('warranty');
-      targetUrl = '/warranty';
+      targetUrl = '/warranty/';
     } else if (view === 'sitemap') {
       setCurrentView('sitemap');
       setActiveSection('sitemap');
-      targetUrl = '/sitemap';
+      targetUrl = '/sitemap/';
     } else if (view === 'instant-indexing') {
       setCurrentView('instant-indexing');
       setActiveSection('sitemap');
-      targetUrl = '/instant-indexing';
+      targetUrl = '/instant-indexing/';
     } else if (view === 'not-found') {
       setCurrentView('not-found');
       setActiveSection('not-found');
-      targetUrl = '/404';
+      targetUrl = '/404/';
     } else {
       setCurrentView('home');
       setActiveSection('home');

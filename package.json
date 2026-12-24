@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server.ts",
-    "build": "node scripts/generate-favicons.js && vite build && node scripts/generate-routes.js",
+    "build": "node scripts/generate-favicons.js && vite build && tsx scripts/generate-routes.ts",
     "preview": "vite preview",
     "lint": "tsc --noEmit"
   },

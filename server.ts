@@ -253,6 +253,49 @@ async function createServer() {
     res.json({ ok: true, emailConfigured: hasSmtp || hasResend });
   });
 
+  app.post('/api/indexnow', async (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!checkRateLimit(ip)) {
+      res.status(429).json({ ok: false, error: 'Too many requests' });
+      return;
+    }
+
+    try {
+      const rawList = Array.isArray(req.body?.urlList) ? req.body.urlList : [];
+      const validUrls = rawList
+        .filter((u: unknown): u is string => typeof u === 'string' && u.startsWith('https://buypvagmail.com/'))
+        .slice(0, 100);
+
+      if (validUrls.length === 0) {
+        res.status(400).json({ ok: false, error: 'At least one valid https://buypvagmail.com/ URL is required' });
+        return;
+      }
+
+      const key = 'c4b8e21a97df43fba8e1467026723709';
+      const upstream = await fetch('https://api.indexnow.org/indexnow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({
+          host: 'buypvagmail.com',
+          key,
+          keyLocation: `https://buypvagmail.com/${key}.txt`,
+          urlList: validUrls,
+        }),
+      });
+
+      res.json({
+        ok: upstream.status >= 200 && upstream.status < 300,
+        status: upstream.status,
+        submitted: validUrls.length,
+      });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'IndexNow request failed',
+      });
+    }
+  });
+
   app.post('/api/send-order-email', async (req, res) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     if (!checkRateLimit(ip)) {
@@ -603,8 +646,16 @@ async function createServer() {
         next();
         return;
       }
+      // Unknown routes return real HTTP 404 (not soft-404 HTTP 200 index.html) so Google Search Console never flags soft-404s
+      const notFoundPath = path.join(distDir, '404.html');
+      res.status(404);
       res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(path.join(distDir, 'index.html'));
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+      if (fs.existsSync(notFoundPath)) {
+        res.sendFile(notFoundPath);
+      } else {
+        res.sendFile(path.join(distDir, 'index.html'));
+      }
     });
   }
 
